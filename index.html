@@ -19,7 +19,7 @@
 <meta name="twitter:image" content="https://nowyouhavelanded.com/og.png">
 <link rel="canonical" href="https://nowyouhavelanded.com/">
 <link rel="manifest" href="/manifest.json">
-<meta name="build" content="20261127033026">
+<meta name="build" content="20261201141011">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1460,7 +1460,7 @@ const EU = () => { const c = C(), lang = L.lang, shared = Math.round(RENT()*0.75
    {l:"Point, smile, and nod", fx:{peace:-4}, r:"You leave with something you did not ask for and a strong promise to yourself to learn the language."},
    {l:"Use Google Translate out loud", fx:{peace:2, future:1}, r:"Your phone speaks for you. The cashier replies to the phone, not to you."},
    {l:"Message your old French teacher", fx:{home:4, peace:3}, r:"She laughs for a full minute, then says, \"I told all of you.\" She sends you a list of verbs."}]},
- {day:6, art:'car', text: {late:`Your train is twenty minutes late, and the people around you are furious. In ${O()}, this would count as early.`,
+ {day:6, art:'car', when: s => pickV('eu6',grow(s,1,'2026-12-02'))===0, text: {late:`Your train is twenty minutes late, and the people around you are furious. In ${O()}, this would count as early.`,
    strike:`The trains are on strike today. Nobody around you is surprised. Your ${STU() ? 'lecture' : 'shift'} starts in an hour.`,
    bike:`In ${T()}, everybody cycles. Children, grandmothers, and a man carrying a fridge. You have not ridden a bicycle since primary school.`,
    punctual:`The train leaves at 8:03. You arrive at 8:04 and watch it go, perfectly on time. Nobody here waits for anybody.`,
@@ -1469,6 +1469,11 @@ const EU = () => { const c = C(), lang = L.lang, shared = Math.round(RENT()*0.75
    {l:"Buy a second-hand bike", fx:{cash:-A(70), peace:3, future:2}, r: L.move==='bike' ? "You fall twice on day one. By day ten you ride with one hand and a phone in the other, like a local." : "You cycle everywhere. Your legs are now European."},
    {l:"Buy the monthly pass", fx:{cash:-A(50), peace:4}, r:"The pass lives in your wallet next to your mother's photo. Both of them get you through the day."},
    {l:"Walk and save the money", fx:{peace:-5, future:1}, r:"You learn the city on foot. Your shoes learn it too."}]},
+ {day:6, art:'car', when: s => (!s.daily || s.daily >= '2026-12-02') && pickV('eu6',grow(s,1,'2026-12-02'))===1, text:`Two men in plain clothes stand up on the tram and flash badges. They want tickets. You bought one, and you forgot to stamp it.`,
+  choices:[
+   {l:"Use your most innocent face", fx:{cash:-A(60), peace:-4}, r:`That face has worked on every teacher since primary school. It fails here. The fine is ${M(A(60))}, and he is very polite about it.`},
+   {l:`"Oga, I just land!"`, fx:{peace:3, home:2}, r:"He understands none of it. The airport tag still hanging from your bag says enough, and he waves you on with a small smile."},
+   {l:"Jump off at the next stop", fx:{cash:-A(60), peace:-6}, r:"You leave like a man in a Nollywood chase scene. He was getting off at that stop too, so you pay the same fine with a racing heart."}]},
  STU() ? {day:8, text: EN() ? "Your student visa allows part-time work. Every part-time job wants \"Irish experience\", which you cannot get without a part-time job." : `Your student permit allows part-time work. Every part-time job ad in ${T()} wants ${lang}.`,
   choices:[
    {l:"Deliver food on a bike", fx:{peace:-6}, set:{job:'campus'}, r:"The app does not care what language you speak. The rain does not care either."},
@@ -1504,11 +1509,16 @@ const EU = () => { const c = C(), lang = L.lang, shared = Math.round(RENT()*0.75
    {l:"Whisper to the whole family", fx:{peace:-2, home:2}, r:`You turn the volume down and whisper. ${c.mum} thinks you have been kidnapped and asks you to blink twice if you need help.`},
    {l:"Apologise with chin chin", fx:{peace:3, future:2}, r:"You knock on her door the next morning with a small bag of chin chin. She asks for the recipe. Quiet hours now start at 10:30, for you only."},
    {l:"Finish the call at full volume", fx:{peace:-4, home:3}, r:"Your uncle prays for you loudly for eleven minutes. The next morning there is a note on the noticeboard, and everybody in the building knows who it is for."}]},
- {day:14, from:c.mum, sub:`${c.home} · voice note`, text:`${cap(c.endear)}, so this Europe, is it the same as London? Why didn't you just go to the UK like your cousin?`,
+ {day:14, from:c.mum, sub:`${c.home} · voice note`, when: s => pickV('eu14',grow(s,1,'2026-12-02'))===0, text:`${cap(c.endear)}, so this Europe, is it the same as London? Why didn't you just go to the UK like your cousin?`,
   choices:[
    {l:"Explain that Europe is many countries", fx:{home:-1, peace:2}, r:"She listens patiently. Then she tells everybody you are in London."},
    {l:"Say yes, it is basically London", fx:{home:3, peace:3}, r:"She is happy. Your aunty asks you to check on her son in Manchester."},
    {l:"Send her a photo of the city", fx:{home:4}, r:"She says it looks \"very old\". She means it as a compliment, mostly."}]},
+ {day:14, from:c.mum, sub:`${c.home} · voice note`, when: s => (!s.daily || s.daily >= '2026-12-02') && pickV('eu14',grow(s,1,'2026-12-02'))===1, text:`${cap(c.endear)}, ${c.aunty} lands in Paris on Saturday for a conference. ${L.name==='France' ? 'It is the same country, so just go and pick her up.' : 'It is all Europe, so just take a bus and pick her up.'}`,
+  choices:[
+   {l:"Send her the distance on a map", fx:{home:-2, peace:2}, r:"You circle the distance in red and send it. The reply comes in one minute. \"So Paris is too far for your own aunty?\""},
+   {l:"Take the coach overnight", fx:{cash:-A(60), peace:-4, home:5}, r:"Hours on a coach for one hug at arrivals. She hands you a pack of chin chin and her suitcase, in that order."},
+   {l:`Book her a taxi, ${M(A(40))}`, fx:{cash:-A(40), home:3}, r:"You book it from your phone. She tells the whole family you sent her a driver, and your account takes the applause quietly."}]},
  {day:15, auto:'pay1'},
  contribution(),
  {day:18, text: EN() ? `You have a fever, and the next GP appointment in ${T()} is in eleven days.` : `You have a fever, and the pharmacist only speaks ${lang}. You explain your symptoms by pointing at your body and making noises.`,
