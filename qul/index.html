@@ -223,6 +223,12 @@ h1,h2{font:800 clamp(26px,5vw,36px)/1.08 Archivo,sans-serif;margin:0 0 8px;text-
 </style>
 
 <style>
+.jamal{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px}
+.jamal .cam{font-size:42px;line-height:1;flex:none;animation:hop .5s}
+.jamal p{margin:0;flex:1;background:#fff6dc;border:2px solid #ebd292;border-radius:16px;border-top-left-radius:4px;padding:8px 12px;font-size:15px;font-weight:500}
+@keyframes hop{50%{transform:translateY(-6px) rotate(-6deg)}}
+.w small{display:block;font:12px/1.2 Rubik,sans-serif;color:var(--soft);direction:ltr;margin-top:-2px;padding-bottom:4px}
+.bub .en{font-size:14px;color:var(--soft)}
 .verdict{text-align:center}
 .verdict .big{font-size:64px;line-height:1}
 .verdict h2{margin-top:6px}
@@ -263,7 +269,7 @@ const FRAMES=[
 const PERSONS=[['I','ْتُ'],['you (to a man)','ْتَ'],['you (to a woman)','ْتِ'],['he','َ'],['she','َتْ'],['we','ْنَا']];
 const VERBS={nzl:{r:['ن','ز','ل'],en:'stayed'},wsl:{r:['و','ص','ل'],en:'arrived'},ktb:{r:['ك','ت','ب'],en:'wrote'},dhb:{r:['ذ','ه','ب'],en:'went'},drs:{r:['د','ر','س'],en:'studied'}};
 const forge=(v,p)=>{const r=VERBS[v].r;return r[0]+'َ'+r[1]+'َ'+r[2]+PERSONS[p][1]};
-const FORGE_Q=[['nzl',0],['wsl',5],['ktb',4],['dhb',1],['dhb',2],['drs',0]];
+const FORGE_Q=[['nzl',0],['wsl',5],['ktb',4],['dhb',0]];
 
 /* Build tasks: w = slots in order (a slot can list alternatives), x = wrong tiles that explain themselves */
 const NOTE_M='He is a man';
@@ -432,13 +438,46 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(
 const ear=t=>`<button class="ear" data-say="${esc(t)}" aria-label="Listen">🔊</button>`;
 const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 
+/* ================= Jamal the camel, your guide ================= */
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const J={
+ intro:"Ahlan! I'm Jamal. Yes, a camel called Camel. My parents were not creative. I'll be with you all night.",
+ rush:["Warm-up! You already know this word from your prayers. Find its cousins.","Root hunt! Three of these come from the same three letters. The others are pretending."],
+ rushDone:["All three! Your Quran has been doing push-ups.","Look at you. Hafiz energy.","Found them all. I knew you were the clever one in the family."],
+ frames:["Frames are like jollof. One base, endless versions.","Learn one frame, steal a hundred sentences. Halal stealing."],
+ scene:{airport:"Passport control. Smile. Not too much. He hates that.",taxi:"Taxi time. Rule one: never accept the first price. Rule two: see rule one.",hotel:"Hotel! If he offers an upgrade, check your wallet before your heart.",talk:"Your teacher! Best Arabic now. No pressure. Okay, a little pressure."},
+ build:["Tap the words in order. Arabic goes right to left, like my moods.","Build it. Every word has its meaning underneath, so no stress.","Same as before. Tap, tap, check. You've got this."],
+ right:["Mashallah! Even I'm impressed, and I've walked to Makkah forty times.","Clean. Like a freshly swept masjid floor.","Your Arabic teacher would cry. Happy tears.","Smooth. Smoother than my hump.","Sibawayh is smiling somewhere.","Perfect. I'd give you a date. The fruit, relax.","Who taught you that? Oh right. Me.","Correct! Do I hear a native speaker?"],
+ streak:["Three in a row! Who is this person?","You're on fire. Not literally. It's already hot enough here.","Another one! Should I start calling you Ustadha?"],
+ wrong:["Close! Even camels trip sometimes.","Brave attempt. Wrong, but brave.","Almost! Wallahi, almost.","Not quite. Don't worry, I won't tell your aunty."],
+ fill:["Let me hoof it for you. Read it once, then carry on. No shame here.","Here's the answer. Next time it's yours, insha'Allah."],
+ hint:["Psst. The glowing one.","I'm not saying it's that one. But it's glowing."],
+ say:["Now say it out loud. Nobody's watching. Except me. I'm always watching.","Out loud, please. Your mouth needs practice too.","Say it like you're ordering suya and you're very hungry."],
+ forge:["Every past-tense verb wears the same endings. Learn six, use them on thousands of roots.","Welcome to the Forge. We make verbs here. Hot ones."],
+ forgeRight:["Forged! Blacksmith of verbs.","Hot off the anvil.","That's it. You just conjugated. Tell your friends."],
+ done:{airport:"You got in! The officer almost smiled. I saw it.",taxi:"You survived Abu Salim. Many have not.",hotel:"Key in hand. Bed is near. Fajr is also near. Sorry."}
+};
+const QUIP={'فَرَسٌ':"That's a horse. I'm offended on behalf of all camels.",'سَرِيرٌ':"That's a bed. Tempting after the flight, but no.",'رَسَمَ':"He drew. Same letters, shuffled. Sneaky, right?",
+ 'جَارٌ':"Your neighbour! Lovely person, wrong root.",'رَجَاءٌ':"Hope. Keep the hope, drop the tile.",'جَرَى':"He ran. Like you will when you hear the taxi price.",
+ 'زَلْزَلَةٌ':"Earthquake! Great surah, wrong root.",'لَازِمٌ':"Necessary. What's necessary is the right root.",'نَزَعَ':"Ooh, close. ن ز and then ع. Tricky."};
+/* the meaning shown under each word tile */
+const GLOSS={'السَّلَامُ':'peace','عَلَيْكُمْ':'upon you','عَلَيْكِ':'upon you (woman)','تَفَضَّلْ':'here you go','تَفَضَّلِي':'here you go (woman)','جَوَازُ':'passport','سَفَرِي':'my travel','سَفَرُكَ':'your travel',
+ 'أَنَا':'I','مِنْ':'from','نَيْجِيرِيَا':'Nigeria','أَمْرِيكَا':'America','بِرِيطَانِيَا':'Britain','كَنَدَا':'Canada','فِي':'in','مَلَابِسُ':'clothes','فَقَطْ':'only','كَثِيرٌ':'a lot','فِيهَا':'in it','فِيهِ':'in it (masc.)','غَارِي':'garri','طَعَامٌ':'food','إِلَى':'to',
+ 'جِئْتُ':'I came','جَاءَ':'he came','لِلْعُمْرَةِ':'for Umrah','لِلدِّرَاسَةِ':'to study','ثَلَاثِينَ':'thirty','يَوْمًا':'days','يَوْمٌ':'a day','إِنْ':'if','شَاءَ':'wills','اللهُ':'God','جَزَاكَ':'reward you','جَزَاكِ':'reward you (woman)','خَيْرًا':'with good',
+ 'فُنْدُقِ':'hotel','النُّورِ':'Al-Nur','فَضْلِكَ':'your kindness','فَضْلِكِ':'your kindness (woman)','كَمِ':'how much','الْأُجْرَةُ':'the fare','الْأَجْرُ':'the reward','هَلِ':'is...?','الطَّرِيقُ':'the road','طَوِيلٌ':'long','طَوِيلَةٌ':'long (fem.)',
+ 'هَٰذَا':'this','هَٰذِهِ':'this (fem.)','أَرْبَعُونَ':'forty','حَسَنًا':'okay','لَا':'no','بَأْسَ':'problem','اتَّفَقْنَا':'deal!','شُكْرًا':'thanks','جَزِيلًا':'very much','جَزِيلٌ':'plenty','عِنْدِي':'I have','عِنْدَكَ':'you have','حَجْزٌ':'a booking',
+ 'نَعَمْ':'yes','زِيَارَتِي':'my visit','زِيَارَتُكَ':'your visit','الْأُولَى':'the first','طَبْعًا':'of course','مَتَى':'when','أَيْنَ':'where','الْفُطُورُ':'breakfast','الْمِصْعَدُ':'the elevator','تُصْبِحُ':'may you wake','تُصْبِحِينَ':'may you wake (woman)','عَلَى':'upon','خَيْرٍ':'goodness',
+ 'لَكِنَّهَا':'but it was','جَمِيلَةٌ':'beautiful','مُرِيحَةٌ':'comfortable','مُرِيحٌ':'comfortable (masc.)','الْحَمْدُ':'praise','لِلّٰهِ':'to God','أُرِيدُ':'I want','يُرِيدُ':'he wants','أَنْ':'to','أَتَكَلَّمَ':'speak','الْعَرَبِيَّةَ':'Arabic','أَفْهَمَ':'understand','الْقُرْآنَ':'the Quran',
+ 'نَزَلْتُ':'I stayed','نَزَلَ':'he stayed','نَزَلْنَا':'we stayed','الدَّرْسُ':'the class','سَأَكُونُ':'I will be','هُنَاكَ':'there','وَفِيكَ':'and in you','وَفِيكِ':'and in you (woman)','بَارَكَ':'bless'};
+const JM=t=>`<div class="jamal" id="jm"><span class="cam">🐪</span><p>${esc(t)}</p></div>`;
+function jm(t){const b=$('#jm');if(!b)return;b.innerHTML=`<span class="cam">🐪</span><p></p>`;b.querySelector('p').textContent=t}
+
 /* ================= intro ================= */
 function intro(){
   st.phase='intro';save();meters();setPicture(-1,'🧳');
-  $('#play').innerHTML=`<div class="card">
-   <h1>Survive your first night in Madinah.</h1>
-   <p class="sub">Build every sentence yourself. Then say it out loud.</p>
-   <div class="rules"><div><b>🧩</b>Build sentences</div><div><b>💰</b>Don't get overcharged</div><div><b>😎</b>Keep your cool</div></div>
+  $('#play').innerHTML=`<div class="card">${JM(J.intro)}
+   <h1>Your first night in Madinah.</h1>
+   <p class="sub">Build little sentences, say them out loud, don't get overcharged. That's it.</p>
    <div class="pick">
      <button data-g="f" aria-pressed="${st.g==='f'}"><span class="e">🧕🏽</span>I'm a sister</button>
      <button data-g="m" aria-pressed="${st.g==='m'}"><span class="e">🧔🏽</span>I'm a brother</button>
@@ -448,28 +487,22 @@ function intro(){
   $('#go').onclick=()=>{const g=st.g;st=fresh();st.g=g;track('begin');rootRush(0)};
 }
 
-/* ================= Root Rush ================= */
-let rrTimer=null;
+/* ================= Root Rush (no timer, no penalties) ================= */
 function rootRush(i){
   st.scene=i;st.phase='rush';save();meters();setPicture(i,'');
-  const R=ROOTS[i],tiles=shuffle(R.tiles);let found=0,ended=false;
-  $('#play').innerHTML=`<div class="card rr">
-   <h2>Root Rush ⚡</h2>
+  const R=ROOTS[i],tiles=shuffle(R.tiles);let found=0;
+  $('#play').innerHTML=`<div class="card rr">${JM(rnd(J.rush))}
    <div class="verse"><small>${esc(R.from)}</small><div class="ar">${R.ar}</div></div>
-   <div class="rootrow"><div class="root">${R.root.map(r=>`<span>${r}</span>`).join('')}</div><b>Tap the 3 words from this root</b></div>
-   <div class="timer"><i id="rt"></i></div>
+   <div class="rootrow"><div class="root">${R.root.map(r=>`<span>${r}</span>`).join('')}</div><b>Find the 3 words from these letters</b></div>
    <div class="tiles">${tiles.map((t,k)=>`<button class="tile" data-k="${k}"><span class="ar">${esc(t.ar)}</span><small></small></button>`).join('')}</div>
-   <button class="btn" id="go" hidden style="width:100%">Next: new sentence frames 🧩</button></div>`;
-  const bar=$('#rt');bar.style.transition='transform 20s linear';requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.transform='scaleX(0)'));
-  const end=msg=>{if(ended)return;ended=true;clearTimeout(rrTimer);bar.style.transition='none';
-    document.querySelectorAll('.tile').forEach(b=>{const t=tiles[+b.dataset.k];if(t.ok&&!b.classList.contains('yes')){b.classList.add('yes');b.querySelector('small').textContent=t.en}b.disabled=true});
-    st.bag.push(...tiles.filter(t=>t.ok).map(t=>t.ar));save();toast(msg);$('#go').hidden=false;$('#go').focus()};
-  rrTimer=setTimeout(()=>end(found?`⏰ Time! You found ${found} of 3.`:'⏰ Time! Here they are.'),20000);
+   <button class="btn gold" id="go" hidden style="width:100%">Next ▶</button></div>`;
   document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
-    if(ended||b.classList.contains('yes'))return;const t=tiles[+b.dataset.k];
+    if(found===3||b.classList.contains('yes'))return;const t=tiles[+b.dataset.k];
     b.querySelector('small').textContent=t.en;
-    if(t.ok){b.classList.add('yes');found++;bump({stars:5});say(t.ar);if(found===3){burst('+15 ⭐');end('All three! Your Quran is paying off.')}}
-    else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');bump({stars:-2})}
+    if(t.ok){b.classList.add('yes');found++;bump({stars:5});say(t.ar);
+      if(found===3){burst('+15 ⭐');jm(rnd(J.rushDone));st.bag.push(...tiles.filter(t=>t.ok).map(t=>t.ar));save();
+        document.querySelectorAll('.tile').forEach(x=>x.disabled=true);$('#go').hidden=false}}
+    else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');jm(QUIP[t.ar]||rnd(J.wrong))}
   });
   $('#go').onclick=()=>frames(i);
 }
@@ -478,37 +511,35 @@ function rootRush(i){
 function frames(i){
   st.scene=i;st.phase='frames';save();meters();setPicture(i,'');
   const F=FRAMES[i];
-  $('#play').innerHTML=`<div class="card">
-   <h2>New frames 🧩</h2><p class="sub">Swap the blank, and one frame makes a hundred sentences.</p>
+  $('#play').innerHTML=`<div class="card">${JM(rnd(J.frames))}
    <div class="frames">${F.map(f=>`<div class="frame"><span class="ar">${f.f}</span><span class="en">${esc(f.en)}</span>
      <div class="ex">${f.ex.map(e=>`<span>${esc(e)}${ear(e)}</span>`).join('')}</div></div>`).join('')}</div>
-   <button class="btn gold" id="go" style="width:100%">${i===3?'Next: Root Forge 🔨':'Go: '+esc(SCENES[i].name)+' ▶'}</button></div>`;
+   <button class="btn gold" id="go" style="width:100%">${i===3?'Next: the Forge 🔨':'Go: '+esc(SCENES[i].name)+' ▶'}</button></div>`;
   $('#go').onclick=()=>i===3?rootForge():scene(i);
 }
 
 /* ================= Root Forge ================= */
 function rootForge(){
   st.scene=3;st.phase='forge';save();meters();setPicture(3,'');
-  let q=0,miss=0;
-  const ex=['ن','ز','ل'];
-  const head=`<h2>Root Forge 🔨</h2><p class="sub">Every past-tense verb works like this. Learn the endings once, then use them on any root.</p>
+  let q=0;
+  const head=`${JM(rnd(J.forge))}
    <div class="tabl">${PERSONS.map((p,k)=>`<div><span class="ar">${esc(forge('nzl',k).slice(0,5))}<b>${esc(forge('nzl',k).slice(5))}</b></span>${esc(p[0])}</div>`).join('')}</div>`;
   const ask=()=>{
     if(q>=FORGE_Q.length){
-      $('#fz').innerHTML=`<div style="font-size:48px">🔨</div><p class="ask">${miss?`Forged, with ${miss} slip${miss>1?'s':''}.`:'Perfect forge!'}</p>
-        <button class="btn gold" id="go" style="width:100%">Go: ${esc(SCENES[3].name)} ▶</button>`;
+      jm("Done! You now own the endings. Hamid will test you. Kindly. Probably.");
+      $('#fz').innerHTML=`<button class="btn gold" id="go" style="width:100%">Go: ${esc(SCENES[3].name)} ▶</button>`;
       $('#go').onclick=()=>scene(3);return;
     }
     const [v,p]=FORGE_Q[q],V=VERBS[v];
-    const opts=shuffle(PERSONS.map((_,k)=>k)).slice(0,6);
+    const opts=shuffle([p,...shuffle(PERSONS.map((_,k)=>k).filter(k=>k!==p)).slice(0,2)]);
     $('#fz').innerHTML=`<div class="prog">${q+1} of ${FORGE_Q.length}</div>
       <div class="root" style="justify-content:center">${V.r.map(r=>`<span>${r}</span>`).join('')}</div>
-      <p class="ask">"${esc(PERSONS[p][0].replace(/ \(.*\)/,''))} ${esc(V.en)}"${PERSONS[p][0].includes('(')?`<br><small style="font:400 14px Rubik">${esc(PERSONS[p][0].match(/\((.*)\)/)[1])}</small>`:''}</p>
+      <p class="ask">"${esc(PERSONS[p][0].replace(/ \(.*\)/,''))} ${esc(V.en)}"</p>
       <div class="forms">${opts.map(k=>`<button data-k="${k}">${esc(forge(v,k))}</button>`).join('')}</div>`;
     document.querySelectorAll('.forms button').forEach(b=>b.onclick=()=>{
       const k=+b.dataset.k;
-      if(k===p){b.classList.add('yes');say(forge(v,k));bump({stars:5});q++;setTimeout(ask,700)}
-      else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');miss++;bump({stars:-1});toast(`${forge(v,k)} means "${PERSONS[k][0]} ${V.en}".`)}
+      if(k===p){b.classList.add('yes');say(forge(v,k));bump({stars:5});jm(rnd(J.forgeRight));q++;setTimeout(ask,800)}
+      else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');jm(`Ha! That one means "${PERSONS[k][0]} ${V.en}". Look at the ending in the table.`)}
     });
   };
   $('#play').innerHTML=`<div class="card">${head}<div class="forge" id="fz"></div></div>`;
@@ -516,124 +547,122 @@ function rootForge(){
 }
 
 /* ================= the scene ================= */
-let cur=null,patT=null,waits=0;
+let cur=null;
 function scene(i){
   const S=SCENES[i];st.scene=i;st.phase='scene';save();meters();setPicture(i,S.face);
-  $('#play').innerHTML=`<div class="card" id="sc"></div>`;
+  $('#play').innerHTML=`<div class="card">${JM(J.scene[S.id])}<div id="sc"></div></div>`;
   step(i,S.start);
 }
 function npcHTML(S,n){
   if(!n.npc)return'';
   const ar=G(n.npc.ar);
   return `<div class="npc"><div class="bub"><div class="name">${esc(S.npc)}</div><span class="ar">${esc(ar)}</span>
-    <div class="peek"><button data-p="tr">abc ?</button><button data-p="en">English ?</button>${ear(ar)}</div></div></div>`;
+    <div class="en">${esc(n.npc.en)}</div>
+    <div class="peek"><button data-p="tr">abc</button>${ear(ar)}</div></div></div>`;
 }
 function wirePeek(n){
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
-    const p=b.dataset.p;st.peeks++;bump({stars:-1});
-    const s=document.createElement('span');s.className='shown';s.textContent=p==='en'?n.npc.en:G(n.npc.tr);b.replaceWith(s);
+    const s=document.createElement('span');s.className='shown';s.textContent=G(n.npc.tr);b.replaceWith(s);
   });
 }
 function step(i,id){
   const S=SCENES[i];
   if(id==='end'){sceneDone(i);return}
-  const n=S.nodes[id];cur={i,id,n};waits=0;
+  const n=S.nodes[id];cur={i,id,n};
   const w=$('#who');w.classList.remove('talk');void w.offsetWidth;w.classList.add('talk');
   if(n.npc&&st.audio)say(G(n.npc.ar));
   if(n.opts.length>1){
-    $('#sc').innerHTML=`${npcHTML(S,n)}<div class="patience"><i id="pat"></i></div>
-      <p class="goal">What do you say?</p>
+    $('#sc').innerHTML=`${npcHTML(S,n)}
+      <p class="goal">What do you want to say?</p>
       <div class="goals">${n.opts.map((o,k)=>`<button data-k="${k}"><span class="ic">${o.ic}</span>${esc(o.g)}</button>`).join('')}</div>
       <div class="alt"><button id="skipBtn">🤞 Point and hope</button></div>`;
     wirePeek(n);
     document.querySelectorAll('.goals button').forEach(b=>b.onclick=()=>build(+b.dataset.k));
-    $('#skipBtn').onclick=skip;startPatience();
+    $('#skipBtn').onclick=skip;
   }else build(0);
 }
 function build(k){
   const S=SCENES[cur.i],n=cur.n,o=n.opts[k];cur.k=k;cur.tries=0;
   const slots=o.w.map(G);
-  const pool=shuffle([...slots.flatMap(s=>Array.isArray(s)?s:[s]).map(w=>({w})),...(o.x||[]).map(([w,why])=>({w,why}))]).map((t,j)=>Object.assign(t,{id:j}));
+  /* keep it light: at most one wrong tile per sentence */
+  const extra=(o.x||[]).slice(0,1);
+  const pool=shuffle([...slots.flatMap(s=>Array.isArray(s)?s:[s]).map(w=>({w})),...extra.map(([w,why])=>({w,why}))]).map((t,j)=>Object.assign(t,{id:j}));
   cur.pool=pool;cur.slots=slots;cur.placed=[];
-  $('#sc').innerHTML=`${npcHTML(S,n)}<div class="patience"><i id="pat"></i></div>
+  $('#sc').innerHTML=`${npcHTML(S,n)}
     <p class="goal"><span>${o.ic}</span>${esc(o.g)}</p>
     <div class="strip" id="strip"></div>
-    <div class="why" id="why"></div>
-    <div class="pool" id="pool">${pool.map(t=>`<button class="w" data-id="${t.id}">${esc(t.w)}</button>`).join('')}</div>
-    <div class="acts"><button class="btn" id="check">Check ✓</button><button class="btn lite" id="hint">💡 Hint</button></div>
+    <div class="pool" id="pool">${pool.map(t=>`<button class="w" data-id="${t.id}">${esc(t.w)}<small>${esc(GLOSS[t.w]||'')}</small></button>`).join('')}</div>
+    <div class="acts"><button class="btn" id="check">Check ✓</button><button class="btn lite" id="hint">💡 Help</button></div>
     <div class="alt"><button id="skipBtn">🤞 Point and hope</button></div>`;
   wirePeek(n);
+  if(cur.i===0&&cur.id==='a1')jm(J.build[0]);
   $('#pool').onclick=e=>{const b=e.target.closest('.w');if(!b||b.classList.contains('used'))return;place(+b.dataset.id)};
-  $('#strip').onclick=e=>{const b=e.target.closest('.w');if(!b)return;unplace(+b.dataset.id)};
+  $('#strip').onclick=e=>{const b=e.target.closest('.w');if(!b||cur.locked)return;unplace(+b.dataset.id)};
   $('#check').onclick=check;$('#hint').onclick=hint;$('#skipBtn').onclick=skip;
-  if(!$('#pat').dataset.on)startPatience();
 }
 function drawStrip(){
   $('#strip').innerHTML=cur.placed.map(id=>`<button class="w" data-id="${id}">${esc(cur.pool[id].w)}</button>`).join('');
   document.querySelectorAll('#pool .w').forEach(b=>b.classList.toggle('used',cur.placed.includes(+b.dataset.id)));
   document.querySelectorAll('.w.glow').forEach(b=>b.classList.remove('glow'));
-  $('#why').textContent='';
 }
 function place(id){cur.placed.push(id);drawStrip()}
 function unplace(id){cur.placed=cur.placed.filter(x=>x!==id);drawStrip()}
 const fits=(slot,w)=>Array.isArray(slot)?slot.includes(w):slot===w;
 function check(){
+  if(cur.locked){win();return}
   const P=cur.placed.map(id=>cur.pool[id]),S=cur.slots;
+  if(!P.length){jm("Tap some words first. I believe in you, but not that much.");return}
   const ok=P.length===S.length&&P.every((t,j)=>fits(S[j],t.w));
   if(ok){win();return}
   cur.tries++;
-  const bad=P.findIndex((t,j)=>j>=S.length||!fits(S[j],t.w));
-  const why=$('#why');const card=$('#sc');card.style.animation='none';void card.offsetWidth;card.style.animation='shake .4s';
   const wrongTile=P.find(t=>t.why);
-  if(wrongTile){why.textContent='❌ '+wrongTile.why;const el=document.querySelector(`#strip .w[data-id="${wrongTile.id}"]`);if(el)el.classList.add('bad');return}
-  if(P.length<S.length&&bad===-1){why.textContent='Something is missing.';return}
   const need=S.map(s=>Array.isArray(s)?s:[s]);
   const sameWords=P.length===S.length&&P.every(t=>need.some(a=>a.includes(t.w)));
-  why.textContent=sameWords?'Right words, wrong order. Arabic reads right to left ←':'Not quite. Tap 💡 if you are stuck.';
-  if(bad>=0){const el=document.querySelector(`#strip .w[data-id="${P[bad].id}"]`);if(el)el.classList.add('bad')}
+  const reason=wrongTile?wrongTile.why:P.length<S.length?'A word is missing.':sameWords?'Right words, wrong order. Arabic goes right to left.':'One of those words is off.';
+  if(wrongTile){const el=document.querySelector(`#strip .w[data-id="${wrongTile.id}"]`);if(el)el.classList.add('bad')}
+  if(cur.tries>=2){
+    /* second miss: Jamal fills it in, no punishment */
+    const used=new Set();
+    cur.placed=S.map(s=>{const t=cur.pool.find(t=>!used.has(t.id)&&fits(s,t.w));used.add(t.id);return t.id});
+    drawStrip();cur.locked=true;
+    jm(rnd(J.fill)+' ('+reason+')');$('#check').textContent='Got it ▶';$('#hint').hidden=true;return;
+  }
+  jm(rnd(J.wrong)+' '+reason);
 }
 function hint(){
-  st.hints++;bump({stars:-1});
   const P=cur.placed.map(id=>cur.pool[id]),S=cur.slots;
   const bad=P.findIndex((t,j)=>j>=S.length||!fits(S[j],t.w));
-  if(bad>=0){cur.placed=cur.placed.slice(0,bad);drawStrip();$('#why').textContent='💡 Took back the wrong part. Try again.';return}
-  const next=S[P.length];if(next===undefined)return;
+  if(bad>=0){cur.placed=cur.placed.slice(0,bad);drawStrip();jm("I took back the wrong bit. Try again from there.");return}
+  const next=S[P.length];if(next===undefined){jm("It's all there. Press Check!");return}
   const t=cur.pool.find(t=>!cur.placed.includes(t.id)&&fits(next,t.w));
-  if(t){const el=document.querySelector(`#pool .w[data-id="${t.id}"]`);if(el)el.classList.add('glow');$('#why').textContent='💡 Next word is glowing.'}
+  if(t){const el=document.querySelector(`#pool .w[data-id="${t.id}"]`);if(el)el.classList.add('glow');jm(rnd(J.hint))}
 }
-function startPatience(){
-  stopPatience();const bar=$('#pat');if(!bar)return;bar.dataset.on='1';
-  bar.style.transition='none';bar.style.transform='scaleX(1)';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition='transform 45s linear';bar.style.transform='scaleX(0)'}));
-  patT=setTimeout(()=>{if(!cur)return;const S=SCENES[cur.i];toast(S.wait[waits%S.wait.length]);waits++;bump({cool:-3});startPatience()},45000);
-}
-function stopPatience(){clearTimeout(patT);const bar=$('#pat');if(bar)bar.style.transition='none'}
 
 /* a correct sentence: celebrate, then say it out loud */
 function win(){
-  stopPatience();
   const o=cur.n.opts[cur.k];const sentence=cur.placed.map(id=>cur.pool[id].w).join(' ');
-  let pts=cur.tries?5:10;
+  const helped=cur.locked;
+  let pts=helped?3:cur.tries?7:10;
   if(!cur.tries){st.streak++;st.firstTry++;st.best=Math.max(st.best,st.streak)}else st.streak=0;
   const combo=st.streak>=3;if(combo)pts+=5;
   st.built++;
   bump(Object.assign({stars:pts},o.fx||{}));
-  burst(combo?`🔥 ${st.streak} in a row · +${pts} ⭐`:`+${pts} ⭐`);
+  if(!helped)burst(combo?`🔥 ${st.streak} in a row · +${pts} ⭐`:`+${pts} ⭐`);
+  jm(helped?"There you go. Now say it, so it sticks.":combo&&st.streak%3===0?rnd(J.streak):rnd(J.right));
   const i=cur.i,nx=pickOne(o.next),sayLine=o.say;cur=null;
-  setTimeout(()=>sayIt(i,sentence,nx,sayLine),850);
+  setTimeout(()=>sayIt(i,sentence,nx,sayLine),helped?200:850);
 }
 let recStream=null,recorder=null;
 function sayIt(i,sentence,nx,sayLine){
-  const S=SCENES[i];
-  $('#sc').innerHTML=`<div class="say"><p class="goal" style="justify-content:center">🗣️ Now say it out loud</p>
+  $('#sc').innerHTML=`<div class="say"><p class="goal" style="justify-content:center">🗣️ ${esc(rnd(J.say))}</p>
     <span class="ar">${esc(sentence)}</span>
     <div class="sayrow">${arVoice?`<button class="btn lite" id="hear">🔊 Hear it</button>`:''}${canRec?`<button class="rec" id="rec" aria-label="Record yourself">🎙️</button>`:''}</div>
-    <p class="sub" id="rmsg" style="margin:0 0 12px">${canRec?'Record yourself, then hear you and the native voice back to back.':'Say it out loud, like you mean it.'}</p>
-    <div class="acts"><button class="btn gold" id="said">I said it ✓</button><button class="btn lite" id="next">Skip</button></div></div>`;
+    <p class="sub" id="rmsg" style="margin:0 0 12px">${canRec?'Tap 🎙️ to hear yourself next to the native voice.':''}</p>
+    <div class="acts"><button class="btn gold" id="said">I said it 🗣️</button><button class="btn lite" id="next">Next ▶</button></div></div>`;
   if(st.audio)say(sentence);
   const h=$('#hear');if(h)h.onclick=()=>say(sentence);
   const r=$('#rec');if(r)r.onclick=()=>record(sentence);
-  const go=(saidIt)=>{stopRec();if(saidIt){st.said++;bump({stars:3})}if(sayLine)toast(sayLine);step(i,nx)};
+  const go=saidIt=>{stopRec();if(saidIt){st.said++;bump({stars:3})}if(sayLine)jm(sayLine);step(i,nx)};
   $('#said').onclick=()=>go(true);$('#next').onclick=()=>go(false);
 }
 function stopRec(){try{if(recorder&&recorder.state==='recording')recorder.stop()}catch(e){}try{if(recStream)recStream.getTracks().forEach(t=>t.stop())}catch(e){}recStream=null}
@@ -647,18 +676,18 @@ function record(sentence){
       if(!chunks.length){msg.textContent='Nothing recorded. Try again.';return}
       const url=URL.createObjectURL(new Blob(chunks,{type:chunks[0].type||'audio/webm'}));
       const a=new Audio(url);msg.textContent='▶ You…';
-      a.onended=()=>{msg.textContent=arVoice?'▶ Native…':'That was you. Happy with it?';say(sentence,()=>{msg.textContent='Same? Then you said it ✓'})};
+      a.onended=()=>{msg.textContent=arVoice?'▶ Native…':'That was you!';say(sentence,()=>{msg.textContent='Sounded close? Then you said it 🗣️'})};
       a.play().catch(()=>{msg.textContent='Could not play it back here.'})};
     recorder.start();btn.classList.add('on');msg.textContent='Recording… tap again to stop.';
     setTimeout(()=>{if(recorder&&recorder.state==='recording')recorder.stop()},6000);
-  }).catch(()=>{msg.textContent='No microphone access. Just say it out loud.';btn.hidden=true});
+  }).catch(()=>{msg.textContent='No microphone here. Just say it out loud.';btn.hidden=true});
 }
 function skip(){
-  if(!cur)return;stopPatience();
+  if(!cur)return;
   const n=cur.n,sk=n.skip||{t:'You pointed and smiled. It sort of worked.',fx:{cool:-4}};
-  st.skipped++;st.streak=0;bump(sk.fx);toast('🤞 '+sk.t,3400);
+  st.skipped++;st.streak=0;bump(sk.fx);jm('🤞 '+sk.t);
   const i=cur.i,nx=sk.next||pickOne(n.opts[0].next);cur=null;
-  setTimeout(()=>step(i,nx),1300);
+  setTimeout(()=>step(i,nx),1400);
 }
 function sceneDone(i){
   const S=SCENES[i];track('done-'+S.id);
@@ -666,17 +695,16 @@ function sceneDone(i){
   $('#sc').innerHTML=`<div style="text-align:center"><div style="font-size:54px">✅</div><h2>${esc(S.name)} done</h2>
    <p class="sub">💰 ${st.riyals} riyals · 😎 ${st.cool} cool · ⭐ ${st.stars}</p>
    <button class="btn gold" id="go" style="width:100%">${i<2?'Next: Root Rush ⚡':'Meet your teacher 👨🏽‍🏫'}</button></div>`;
-  $('#who').textContent='';
+  $('#who').textContent='';jm(J.done[S.id]);
   $('#go').onclick=()=>i<2?rootRush(i+1):frames(3);
 }
 
 /* ================= verdict ================= */
 function verdict(){
   const sis=st.g!=='m';
-  if(st.skipped===0&&st.hints<=2&&st.said>=st.built-1&&st.cool>=60)return['🏅',sis?'Shaykha in the Making':'Shaykh in the Making','You built every sentence and said it out loud. Madinah is impressed.'];
+  if(st.skipped===0&&st.said>=st.built-1&&st.cool>=60)return['🏅',sis?'Shaykha in the Making':'Shaykh in the Making','You built every sentence and said it out loud. Madinah is impressed.'];
   if(st.skipped>=4)return['🤞','Sign Language Champion','You got through the whole night with fingers and faith.'];
   if(st.riyals<120)return['💸','Tourist Price Payer','Everyone in Madinah ate well tonight. Off your money.'];
-  if(st.hints>=6)return['💡','Hint Collector','The hint button worked harder than you did tonight.'];
   if(st.said<st.built/2)return['🤐','Silent Builder','You built great sentences, then kept them to yourself. Say them out loud!'];
   if(st.best>=5)return['🔥','On a Roll',`${st.best} sentences in a row on the first try.`];
   return['🌙','Solid First Night','You built it, you said it, you slept. Alhamdulillah.'];
