@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-        JSON.stringify({ title: "Today's Landing is ready ✈️", body, url: "/?source=push" }),
+        JSON.stringify({ title: "Today's Landing is ready ✈️", body, url: "/landed/?source=push" }),
       );
       sent++;
     } catch (e) {

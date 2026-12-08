@@ -1,6 +1,6 @@
 # Plays 24 full random games with the leaderboard mocked. Run: python3 tests/full_games.py
 import asyncio, json, random, os
-PAGE = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
+PAGE = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'landed', 'index.html'))
 from playwright.async_api import async_playwright
 posts=[]; issues=[]
 async def run():

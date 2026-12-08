@@ -1,6 +1,13 @@
-# Now You Have Landed: context for new sessions
+# Games by Nafeezie: context for new sessions
 
-Read this, then read index.html, before changing anything.
+## Site layout (since 8 Dec 2026)
+- `/` is the front page, Games by Nafeezie (index.html at the repo root). It introduces the three games. A script at its top sends old game links (?source=, ?about, ?how, ?winners, ?v=) to /landed/ with the same query, so push notifications, the old home screen app and shared links keep working.
+- `/landed/` is Now You Have Landed (landed/index.html). Everything below about "index.html" means this file. Its share links, calendar reminders, manifest start_url, sw.js default and the daily-push edge function point at /landed/. The edge function file is updated in the repo but only takes effect once it is redeployed; until then the root redirect covers it.
+- `/week/` is Wahala Week. `/qul/` is Qul, the Arabic speaking game (browser speech recognition in ar-SA, browser Arabic voice, scripted scenes).
+- Every game links back to `/` with "More games".
+
+
+Read this, then read landed/index.html, before changing the landing game.
 
 ## The game
 - Browser game about a Nigerian's first 30 days in the US, UK, Canada, or Europe. Live at nowyouhavelanded.com.

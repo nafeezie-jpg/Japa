@@ -1522,7 +1522,7 @@ function showEnd(rec, o){
     <button class="go" type="button" id="share">Share my week</button>
     <div class="note" id="sharemsg">Week ${P.week} unlocks tomorrow. 🔥 ${P.streak}-day streak.</div>
     ${homeTipHTML()}
-    <a class="small-link" href="/">Also from us: Now You Have Landed, a story game about life abroad</a>`;
+    <a class="small-link" href="/landed/">Also from us: Now You Have Landed, a story game about life abroad</a><a class="small-link" href="/">More games by Nafeezie</a>`;
   $('over').hidden = false;
   wireHomeTip();
   if(rec.pass){ confetti(); SND.win(); } else SND.lose();
@@ -1626,7 +1626,7 @@ $('help').onclick = () => {
       <p>👥 <b>Same day, same week.</b> Everyone playing today gets the same surprises and roads. Share your week and compare.</p>
     </div><button class="go" type="button">Got it</button></div>`;
   box.querySelector('.go').insertAdjacentHTML('beforebegin', `${homeTipHTML(false)}<div class="hometip"><b class="t">🔁 MOVE MY WEEKS</b><p>Playing on a new phone, or from the home screen? Copy your code here and paste it there.</p><button class="ghost" type="button" id="copycode2">Copy my code</button><button class="ghost" type="button" id="pastecode">Paste a code</button></div><div class="hometip"><b class="t">🔄 START OVER</b><p>Begin again from week 1, with a new place or person.</p><button class="ghost" type="button" id="restart">Start over</button><div id="restartok" hidden><p class="warn">This wipes your weeks, your money, and your progress.</p><button class="go" type="button" id="restartyes">Yes, start over</button></div></div>`);
-  box.querySelector('.box').insertAdjacentHTML('beforeend', '<a class="small-link" href="/" style="text-align:center">Also from us: Now You Have Landed, a story game about life abroad</a>');
+  box.querySelector('.box').insertAdjacentHTML('beforeend', '<a class="small-link" href="/landed/" style="text-align:center">Also from us: Now You Have Landed, a story game about life abroad</a><a class="small-link" href="/" style="text-align:center">More games by Nafeezie</a>');
   document.body.appendChild(box); box.querySelector('.go').onclick = () => box.remove();
   wireHomeTip();
   const cc = box.querySelector('#copycode2');
@@ -1732,7 +1732,7 @@ function doneToday(){
     ${rec ? '<button class="go" type="button" id="share">Share my week</button><div class="note" id="sharemsg"></div>' : ''}
     ${homeTipHTML()}
     <button class="small-link" type="button" id="restart2" style="background:none;border:0;text-decoration:underline">🔄 Start over from week 1</button>
-    <a class="small-link" href="/">Also from us: Now You Have Landed, a story game about life abroad</a>`;
+    <a class="small-link" href="/landed/">Also from us: Now You Have Landed, a story game about life abroad</a><a class="small-link" href="/">More games by Nafeezie</a>`;
   $('over').hidden = false;
   $('restart2').onclick = () => { $('help').click(); setTimeout(() => { const r = document.getElementById('restartok'); if(r){ r.hidden = false; r.scrollIntoView({block:'center'}); } }, 100); };
   wireHomeTip();
