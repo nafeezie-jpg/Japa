@@ -59,7 +59,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 
 <style>
 .stage{position:relative;height:clamp(150px,28vw,230px);background:var(--deep);overflow:hidden}
-.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%}
 .stage g.scn{opacity:0;transition:opacity .8s}.stage g.scn.show{opacity:1}
 .who{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-size:clamp(62px,12vw,92px);line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));transition:transform .3s}
 .who.talk{animation:bob .6s ease 2}
@@ -111,7 +111,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     </g>
   </svg>
   <div class="place" id="place">Madinah · your first night</div>
-  <div class="who" id="who"></div>
+  <div class="slot npc" id="npcSlot" hidden></div><div class="slot me" id="meSlot" hidden></div>
 </section>
 
 <style>
@@ -229,6 +229,30 @@ h1,h2{font:800 clamp(26px,5vw,36px)/1.08 Archivo,sans-serif;margin:0 0 8px;text-
 @keyframes hop{50%{transform:translateY(-6px) rotate(-6deg)}}
 .w small{display:block;font:12px/1.2 Rubik,sans-serif;color:var(--soft);direction:ltr;margin-top:-2px;padding-bottom:4px}
 .bub .en{font-size:14px;color:var(--soft)}
+.slot{position:absolute;bottom:-6px;width:clamp(96px,21vw,150px)}
+.slot.npc{left:max(5vw,8px)}.slot.me{right:max(5vw,8px)}
+.slot svg,.cam svg,.maker .me svg{width:100%;height:auto;display:block}
+.talking{animation:talkbob .33s ease-in-out infinite}
+@keyframes talkbob{50%{transform:translateY(-3px) rotate(-1.5deg)}}
+.hop{animation:hop2 .45s}
+@keyframes hop2{40%{transform:translateY(-8px)}}
+.ghost{opacity:0}
+.jamal .cam{width:74px;font-size:0;animation:none}
+.maker{display:grid;grid-template-columns:140px minmax(0,1fr);gap:14px;align-items:center;margin:8px 0 16px}
+.maker .me{background:var(--goldbg);border-radius:18px;padding:8px 8px 0;overflow:hidden}
+.maker .q{font:800 60px Archivo,sans-serif;text-align:center;color:var(--gold);padding:34px 0}
+.opts2{display:grid;gap:12px}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+.seg button[aria-pressed=true]{border-color:var(--green);background:var(--goldbg)}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--green)}
+@media(max-width:420px){.maker{grid-template-columns:112px minmax(0,1fr)}}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.col{display:grid;gap:8px}
+.pr{min-height:56px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--card);font-weight:600;font-size:16px}
+.pr.ar{font:600 23px "Noto Naskh Arabic",serif}
+.pr.sel{border-color:var(--gold);background:var(--goldbg)}.pr.ok{border-color:var(--green);background:#dff1e8;opacity:.55}
+.pr.no{border-color:var(--bad);background:#f8e1db;animation:shake .4s}
+.w.nw{position:relative}.w.nw::before{content:"new";position:absolute;top:-9px;left:-6px;background:var(--gold);color:#fff;font:700 10px Rubik,sans-serif;padding:1px 6px;border-radius:6px;direction:ltr}
 .verdict{text-align:center}
 .verdict .big{font-size:64px;line-height:1}
 .verdict h2{margin-top:6px}
@@ -385,59 +409,6 @@ const SCENES=[
 const PLACES=['Madinah airport','The road into town','Al-Nur Hotel','Outside the Prophet’s Mosque'];
 const PICS=['airport','taxi','hotel','talk'];
 
-/* ================= state ================= */
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='qul.v3';
-let st=null;
-const fresh=()=>({g:st&&st.g||null,scene:-1,phase:'intro',riyals:300,cool:50,stars:0,built:0,firstTry:0,said:0,skipped:0,peeks:0,hints:0,streak:0,best:0,bag:[],audio:st&&st.audio||false});
-try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!st||typeof st!=='object')st=fresh();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const G=x=>x&&typeof x==='object'&&!Array.isArray(x)?x[st.g||'f']:x;
-const pickOne=a=>Array.isArray(a)?a[Math.floor(Math.random()*a.length)]:a;
-const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function track(n){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'qul-'+n,title:'Qul '+n,event:true})}catch(e){}}
-
-/* ================= meters, toasts, bursts ================= */
-function meters(){
-  $('#meters').hidden=st.phase==='intro';
-  $('#mR').textContent='💰 '+st.riyals;$('#mC').textContent='😎 '+st.cool;$('#mS').textContent='⭐ '+st.stars;
-}
-function bump(fx){
-  if(!fx)return;const map={riyals:'#mR',cool:'#mC',stars:'#mS'};
-  for(const k in fx){if(!fx[k]||!map[k])continue;st[k]=k==='cool'?Math.max(0,Math.min(100,st[k]+fx[k])):Math.max(k==='stars'?0:-999,st[k]+fx[k]);
-    const el=$(map[k]);if(el){el.classList.remove('pop','down');void el.offsetWidth;el.classList.add(fx[k]>0?'pop':'down')}}
-  save();meters();
-}
-let toastT=null;
-function toast(t,ms){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||2800)}
-function burst(sub){
-  const word=st.g==='m'?'أَحْسَنْتَ':'أَحْسَنْتِ';
-  const b=document.createElement('div');b.className='burst';b.innerHTML=`<span class="ar">${word}</span>${sub?`<small>${esc(sub)}</small>`:''}`;
-  document.body.appendChild(b);setTimeout(()=>b.remove(),1200);
-  const cols=['#e0b14a','#2f9a6f','#f3d58a','#ffffff','#1c7a55'];
-  for(let i=0;i<16;i++){const c=document.createElement('i');c.className='conf';c.style.background=cols[i%5];
-    c.style.setProperty('--x',(Math.random()*360-180)+'px');c.style.setProperty('--y',(Math.random()*260-200)+'px');
-    document.body.appendChild(c);setTimeout(()=>c.remove(),1100)}
-}
-function setPicture(i,face){
-  document.querySelectorAll('g.scn').forEach(g=>g.classList.toggle('show',g.id==='g-'+PICS[Math.max(0,Math.min(3,i))]));
-  $('#place').textContent=i<0?'Madinah · your first night':i>3?'Day 1 · done':PLACES[i];
-  $('#who').textContent=face||'';
-}
-
-/* ================= sound ================= */
-const synth=('speechSynthesis' in window)?window.speechSynthesis:null;
-let arVoice=null;
-function pickVoice(){if(!synth)return;const v=synth.getVoices();arVoice=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null;
-  $('#snd').hidden=!arVoice;document.body.classList.toggle('noaudio',!arVoice);$('#snd').setAttribute('aria-pressed',!!st.audio)}
-function say(t,cb){if(!synth||!arVoice){if(cb)cb();return}try{synth.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,''));u.voice=arVoice;u.lang=arVoice.lang;u.rate=.85;if(cb)u.onend=cb;synth.speak(u)}catch(e){if(cb)cb()}}
-$('#snd').onclick=()=>{st.audio=!st.audio;save();$('#snd').setAttribute('aria-pressed',st.audio)};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();say(b.dataset.say)}});
-const ear=t=>`<button class="ear" data-say="${esc(t)}" aria-label="Listen">🔊</button>`;
-const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
-
 /* ================= Jamal the camel, your guide ================= */
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const J={
@@ -469,64 +440,276 @@ const GLOSS={'السَّلَامُ':'peace','عَلَيْكُمْ':'upon you','�
  'نَعَمْ':'yes','زِيَارَتِي':'my visit','زِيَارَتُكَ':'your visit','الْأُولَى':'the first','طَبْعًا':'of course','مَتَى':'when','أَيْنَ':'where','الْفُطُورُ':'breakfast','الْمِصْعَدُ':'the elevator','تُصْبِحُ':'may you wake','تُصْبِحِينَ':'may you wake (woman)','عَلَى':'upon','خَيْرٍ':'goodness',
  'لَكِنَّهَا':'but it was','جَمِيلَةٌ':'beautiful','مُرِيحَةٌ':'comfortable','مُرِيحٌ':'comfortable (masc.)','الْحَمْدُ':'praise','لِلّٰهِ':'to God','أُرِيدُ':'I want','يُرِيدُ':'he wants','أَنْ':'to','أَتَكَلَّمَ':'speak','الْعَرَبِيَّةَ':'Arabic','أَفْهَمَ':'understand','الْقُرْآنَ':'the Quran',
  'نَزَلْتُ':'I stayed','نَزَلَ':'he stayed','نَزَلْنَا':'we stayed','الدَّرْسُ':'the class','سَأَكُونُ':'I will be','هُنَاكَ':'there','وَفِيكَ':'and in you','وَفِيكِ':'and in you (woman)','بَارَكَ':'bless'};
-const JM=t=>`<div class="jamal" id="jm"><span class="cam">🐪</span><p>${esc(t)}</p></div>`;
-function jm(t){const b=$('#jm');if(!b)return;b.innerHTML=`<span class="cam">🐪</span><p></p>`;b.querySelector('p').textContent=t}
+/* ================= state ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='qul.v4';
+let st=null;
+const fresh=()=>({g:st&&st.g||null,skin:st&&st.skin!=null?st.skin:1,outfit:st&&st.outfit!=null?st.outfit:0,seen:st&&st.seen||{},scene:-1,phase:'intro',riyals:300,cool:50,stars:0,built:0,firstTry:0,said:0,skipped:0,streak:0,best:0,bag:[],audio:st&&st.audio||false});
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||typeof st!=='object')st=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const G=x=>x&&typeof x==='object'&&!Array.isArray(x)?x[st.g||'f']:x;
+const pickOne=a=>Array.isArray(a)?a[Math.floor(Math.random()*a.length)]:a;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function track(n){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'qul-'+n,title:'Qul '+n,event:true})}catch(e){}}
 
-/* ================= intro ================= */
-function intro(){
-  st.phase='intro';save();meters();setPicture(-1,'🧳');
-  $('#play').innerHTML=`<div class="card">${JM(J.intro)}
-   <h1>Your first night in Madinah.</h1>
-   <p class="sub">Build little sentences, say them out loud, don't get overcharged. That's it.</p>
-   <div class="pick">
-     <button data-g="f" aria-pressed="${st.g==='f'}"><span class="e">🧕🏽</span>I'm a sister</button>
-     <button data-g="m" aria-pressed="${st.g==='m'}"><span class="e">🧔🏽</span>I'm a brother</button>
-   </div>
-   <button class="btn gold" id="go" style="width:100%" ${st.g?'':'disabled'}>Land in Madinah ✈️</button></div>`;
-  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{st.g=b.dataset.g;save();intro()});
-  $('#go').onclick=()=>{const g=st.g;st=fresh();st.g=g;track('begin');rootRush(0)};
+/* ================= characters ================= */
+const SKINS=['#f0c8a0','#c98d5e','#94603e','#5f3b25'];
+const OUTFITS=['#0d5a46','#7a2f4a','#2b4c7e','#b5852a','#3a3a3a'];
+const NPCS={
+ airport:{skin:'#c98d5e',hat:'cap',outfit:'#2f5a4d',beard:'mous'},
+ taxi:{skin:'#a9744d',hat:'ghutra',outfit:'#f2efe6',beard:'full'},
+ hotel:{skin:'#d9a77c',hat:'none',outfit:'#1f2a44',beard:'stub',tie:1},
+ talk:{skin:'#b07a50',hat:'kufi',outfit:'#f4f1ea',beard:'full',glasses:1}
+};
+const me=()=>({skin:SKINS[st.skin],hat:st.g==='m'?'kufi':'hijab',outfit:OUTFITS[st.outfit],beard:st.g==='m'?'short':'none',hij:OUTFITS[st.outfit]});
+const INK='#1d1410',MOUTH='#7a2424';
+function face(expr,o,open){
+  const {lx,rx,ey,mx,my,s}=o,k=s||1;
+  const eye=(x,kind)=>{
+    if(kind==='closed')return `<path d="M${x-5*k} ${ey+1} q${5*k} ${-6*k} ${10*k} 0" stroke="${INK}" stroke-width="${2.6*k}" fill="none" stroke-linecap="round"/>`;
+    if(kind==='big')return `<ellipse cx="${x}" cy="${ey}" rx="${5.2*k}" ry="${6.2*k}" fill="#fff" stroke="${INK}" stroke-width="1.2"/><circle cx="${x}" cy="${ey+1}" r="${2.6*k}" fill="${INK}"/>`;
+    const dy=kind==='up'?-2*k:0,dx=kind==='up'?-1.5*k:0;
+    return `<ellipse cx="${x+dx}" cy="${ey+dy}" rx="${3.6*k}" ry="${4.4*k}" fill="${INK}"/><circle cx="${x+dx+1.2*k}" cy="${ey+dy-1.6*k}" r="${1.2*k}" fill="#fff"/>`;
+  };
+  const brow=(x,lift,tilt)=>`<path d="M${x-6*k} ${ey-8*k-lift+tilt} q${6*k} ${-3*k} ${12*k} ${-tilt*2}" stroke="${INK}" stroke-width="${2.2*k}" fill="none" stroke-linecap="round"/>`;
+  let E=['open','open'],B=[0,0],T=[0,0],M;
+  switch(expr){
+    case 'happy':E=['closed','closed'];B=[1,1];M=`<path d="M${mx-8*k} ${my-1} q${8*k} ${8*k} ${16*k} 0" stroke="${INK}" stroke-width="${2.4*k}" fill="none" stroke-linecap="round"/>`;break;
+    case 'laugh':E=['closed','closed'];B=[3,3];M=`<path d="M${mx-10*k} ${my-3} q${10*k} ${16*k} ${20*k} 0z" fill="${MOUTH}"/>`;break;
+    case 'shock':E=['big','big'];B=[5,5];M=`<ellipse cx="${mx}" cy="${my+1}" rx="${3.6*k}" ry="${4.8*k}" fill="${MOUTH}"/>`;break;
+    case 'wink':E=['open','closed'];B=[1,2];M=`<path d="M${mx-7*k} ${my} q${9*k} ${6*k} ${14*k} ${-3*k}" stroke="${INK}" stroke-width="${2.4*k}" fill="none" stroke-linecap="round"/>`;break;
+    case 'think':E=['up','up'];B=[3,0];M=`<path d="M${mx-5*k} ${my+1} h${10*k}" stroke="${INK}" stroke-width="${2.4*k}" stroke-linecap="round"/>`;break;
+    case 'sad':B=[0,0];T=[-2,2];M=`<path d="M${mx-7*k} ${my+4} q${7*k} ${-6*k} ${14*k} 0" stroke="${INK}" stroke-width="${2.4*k}" fill="none" stroke-linecap="round"/>`;break;
+    default:M=`<path d="M${mx-6*k} ${my} q${6*k} ${4*k} ${12*k} 0" stroke="${INK}" stroke-width="${2.4*k}" fill="none" stroke-linecap="round"/>`;
+  }
+  if(open)M=`<ellipse cx="${mx}" cy="${my+1}" rx="${5*k}" ry="${(open===2?5:3)*k}" fill="${MOUTH}"/>`;
+  const blush=(expr==='happy'||expr==='laugh')?`<ellipse cx="${lx-4*k}" cy="${ey+10*k}" rx="${4*k}" ry="${2.4*k}" fill="#e46b6b" opacity=".35"/><ellipse cx="${rx+4*k}" cy="${ey+10*k}" rx="${4*k}" ry="${2.4*k}" fill="#e46b6b" opacity=".35"/>`:'';
+  return blush+eye(lx,E[0])+eye(rx,E[1])+brow(lx,B[0],T[0])+brow(rx,B[1],-T[1])+M+(o.lash?`<path d="M${lx-5*k} ${ey-5*k} l-3 -3 M${lx} ${ey-6*k} v-4 M${rx+5*k} ${ey-5*k} l3 -3 M${rx} ${ey-6*k} v-4" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`:'');
+}
+const PFACE={lx:48,rx:72,ey:64,mx:60,my:83};
+const CFACE={lx:47,rx:73,ey:44,mx:60,my:83,s:1.15,lash:1};
+const CHK='<pattern id="chk" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#c0392b"/><rect x="4" y="4" width="4" height="4" fill="#c0392b"/></pattern>';
+function personBase(c){
+  const H=c.hij||'#0d5a46',hair='#24170f';
+  let s=`<defs>${CHK}</defs>`;
+  if(c.hat==='hijab')s+=`<path d="M16 150 Q12 70 60 24 Q108 70 104 150z" fill="${H}"/>`;
+  s+=`<path d="M8 150 Q10 108 60 104 Q110 108 112 150z" fill="${c.outfit}"/>`;
+  if(c.tie)s+=`<path d="M50 105 L60 122 L70 105z" fill="#fff"/><path d="M57 108 l3 26 l3 -26z" fill="#8b1e2d"/>`;
+  else if(c.outfit==='#f2efe6'||c.outfit==='#f4f1ea')s+=`<path d="M52 106 L60 120 L68 106" stroke="#cfc7b4" stroke-width="2" fill="none"/>`;
+  if(c.hat!=='hijab')s+=`<rect x="50" y="86" width="20" height="22" rx="7" fill="${c.skin}"/>`;
+  if(c.hat==='ghutra')s+=`<path d="M24 58 Q20 118 36 134 L84 134 Q100 118 96 58z" fill="url(#chk)"/>`;
+  if(c.hat==='none'||c.hat==='cap'||c.hat==='kufi')s+=`<circle cx="31" cy="66" r="6" fill="${c.skin}"/><circle cx="89" cy="66" r="6" fill="${c.skin}"/>`;
+  s+=`<ellipse cx="60" cy="64" rx="${c.hat==='hijab'?26:29}" ry="${c.hat==='hijab'?30:32}" fill="${c.skin}"/>`;
+  if(c.hat==='none'||c.hat==='cap')s+=`<path d="M31 58 Q32 30 60 30 Q88 30 89 58 Q82 42 60 42 Q38 42 31 58z" fill="${hair}"/>`;
+  if(c.beard==='full')s+=`<path d="M31 64 Q32 102 60 102 Q88 102 89 64 Q86 88 60 90 Q34 88 31 64z" fill="${hair}"/>`;
+  if(c.beard==='short')s+=`<path d="M33 70 Q36 98 60 98 Q84 98 87 70 Q82 90 60 91 Q38 90 33 70z" fill="${hair}" opacity=".9"/>`;
+  if(c.beard==='mous')s+=`<path d="M49 79 Q60 74 71 79 Q60 78 49 79z" fill="${hair}"/>`;
+  if(c.beard==='stub')s+=`<path d="M34 72 Q38 98 60 98 Q82 98 86 72 Q80 92 60 92 Q40 92 34 72z" fill="${hair}" opacity=".18"/>`;
+  if(c.hat==='hijab')s+=`<path fill-rule="evenodd" d="M21 66 a39 43 0 1 0 78 0 a39 43 0 1 0 -78 0z M34 66 a26 30 0 1 1 52 0 a26 30 0 1 1 -52 0z" fill="${H}"/><path d="M34 52 Q60 30 86 52" stroke="rgba(255,255,255,.18)" stroke-width="3" fill="none"/>`;
+  if(c.hat==='kufi')s+=`<path d="M33 49 Q35 25 60 25 Q85 25 87 49 Q60 41 33 49z" fill="#fbfaf5" stroke="#d6cfbd" stroke-width="1.2"/><path d="M40 40 h40" stroke="#e4ddcb" stroke-width="1"/>`;
+  if(c.hat==='ghutra')s+=`<path d="M27 64 Q24 24 60 22 Q96 24 93 64 Q88 44 60 42 Q32 44 27 64z" fill="url(#chk)"/><ellipse cx="60" cy="38" rx="30" ry="7" fill="none" stroke="#151515" stroke-width="4"/>`;
+  if(c.hat==='cap')s+=`<path d="M30 47 Q31 21 60 21 Q89 21 90 47z" fill="#20463b"/><rect x="25" y="44" width="70" height="7" rx="3.5" fill="#12302a"/><circle cx="60" cy="33" r="5" fill="#e0b14a"/>`;
+  if(c.glasses)s+=`<circle cx="48" cy="64" r="8" fill="none" stroke="#3a2a1a" stroke-width="2"/><circle cx="72" cy="64" r="8" fill="none" stroke="#3a2a1a" stroke-width="2"/><path d="M56 64 h8" stroke="#3a2a1a" stroke-width="2"/>`;
+  return s;
+}
+const CAMEL_BASE=`<defs>${CHK.replace('id="chk"','id="chk2"')}</defs>
+ <path d="M42 120 Q38 92 49 78 L73 78 Q84 94 80 120z" fill="#c8924a"/>
+ <path d="M38 96 Q60 108 84 96 L86 106 Q60 120 36 106z" fill="url(#chk2)"/>
+ <ellipse cx="29" cy="31" rx="7" ry="12" fill="#c8924a" transform="rotate(-35 29 31)"/><ellipse cx="91" cy="31" rx="7" ry="12" fill="#c8924a" transform="rotate(35 91 31)"/>
+ <ellipse cx="60" cy="46" rx="31" ry="27" fill="#d9a65b"/>
+ <path d="M47 22 q4 -13 8 -2 q4 -13 8 -1 q6 -11 8 4z" fill="#8a5a2b"/>
+ <ellipse cx="60" cy="76" rx="25" ry="18" fill="#efcb93"/>
+ <ellipse cx="51" cy="71" rx="2.6" ry="1.6" fill="#6a4320"/><ellipse cx="69" cy="71" rx="2.6" ry="1.6" fill="#6a4320"/>`;
+function charSVG(kind,def,expr,open){
+  if(kind==='camel')return `<svg viewBox="0 0 120 120"><g>${CAMEL_BASE}</g><g class="f">${face(expr,CFACE,open)}</g></svg>`;
+  return `<svg viewBox="0 0 120 150"><g>${personBase(def)}</g><g class="f">${face(expr,PFACE,open)}</g></svg>`;
+}
+/* a live character: change faces, talk with a moving mouth */
+function Char(el,kind,def){
+  const c={el,kind,def,expr:'neutral',t:null};
+  c.draw=open=>{const f=el.querySelector('.f');if(f)f.innerHTML=face(c.expr,kind==='camel'?CFACE:PFACE,open);else el.innerHTML=charSVG(kind,def,c.expr,open)};
+  c.set=e=>{c.expr=e;c.draw(0);el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')};
+  c.talk=(ms,e)=>{if(e)c.expr=e;clearInterval(c.t);let n=0;el.classList.add('talking');
+    c.t=setInterval(()=>{n++;c.draw(n%3===0?0:(n%2?2:1))},110);
+    setTimeout(()=>{clearInterval(c.t);c.draw(0);el.classList.remove('talking')},ms)};
+  el.innerHTML=charSVG(kind,def,'neutral',0);
+  return c;
+}
+let npcC=null,meC=null;
+function stageChars(i){
+  const n=$('#npcSlot'),m=$('#meSlot');
+  if(i>=0&&i<4){npcC=Char(n,'person',NPCS[PICS[i]]);n.hidden=false}else{n.hidden=true;npcC=null}
+  if(st.g&&i>=0){meC=Char(m,'person',me());m.hidden=false}else{m.hidden=true;meC=null}
+}
+const react=(c,e,ms)=>{if(!c)return;c.set(e);if(ms)setTimeout(()=>c&&c.set('neutral'),ms)};
+
+/* ================= Jamal ================= */
+let camC=null,typeT=null;
+const JM=(t,e)=>`<div class="jamal" id="jm"><div class="cam" id="cam"></div><p id="jmt"></p></div>`;
+function mountJamal(t,e){const el=$('#cam');if(!el)return;camC=Char(el,'camel');jm(t,e)}
+function jm(t,e){
+  const p=$('#jmt');if(!p||!camC)return;
+  clearInterval(typeT);p.textContent='';let i=0;
+  camC.talk(Math.min(2600,t.length*28),e||'happy');
+  const paint=()=>{p.innerHTML=esc(t.slice(0,i))+'<span class="ghost">'+esc(t.slice(i))+'</span>'};paint();
+  typeT=setInterval(()=>{i+=2;paint();if(i>=t.length)clearInterval(typeT)},22);
 }
 
-/* ================= Root Rush (no timer, no penalties) ================= */
+/* ================= meters, toasts, bursts ================= */
+function meters(){
+  $('#meters').hidden=st.phase==='intro';
+  $('#mR').textContent='💰 '+st.riyals;$('#mC').textContent='😎 '+st.cool;$('#mS').textContent='⭐ '+st.stars;
+}
+function bump(fx){
+  if(!fx)return;const map={riyals:'#mR',cool:'#mC',stars:'#mS'};
+  for(const k in fx){if(!fx[k]||!map[k])continue;st[k]=k==='cool'?Math.max(0,Math.min(100,st[k]+fx[k])):Math.max(k==='stars'?0:-999,st[k]+fx[k]);
+    const el=$(map[k]);if(el){el.classList.remove('pop','down');void el.offsetWidth;el.classList.add(fx[k]>0?'pop':'down')}}
+  save();meters();
+}
+let toastT=null;
+function toast(t,ms){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||3200)}
+function burst(sub){
+  const word=st.g==='m'?'أَحْسَنْتَ':'أَحْسَنْتِ';
+  const b=document.createElement('div');b.className='burst';b.innerHTML=`<span class="ar">${word}</span>${sub?`<small>${esc(sub)}</small>`:''}`;
+  document.body.appendChild(b);setTimeout(()=>b.remove(),1200);
+  const cols=['#e0b14a','#2f9a6f','#f3d58a','#ffffff','#1c7a55'];
+  for(let i=0;i<16;i++){const c=document.createElement('i');c.className='conf';c.style.background=cols[i%5];
+    c.style.setProperty('--x',(Math.random()*360-180)+'px');c.style.setProperty('--y',(Math.random()*260-200)+'px');
+    document.body.appendChild(c);setTimeout(()=>c.remove(),1100)}
+}
+function setPicture(i){
+  document.querySelectorAll('g.scn').forEach(g=>g.classList.toggle('show',g.id==='g-'+PICS[Math.max(0,Math.min(3,i))]));
+  $('#place').textContent=i<0?'Madinah · your first night':i>3?'Day 1 · done':PLACES[i];
+}
+
+/* ================= sound ================= */
+const synth=('speechSynthesis' in window)?window.speechSynthesis:null;
+let arVoice=null;
+function pickVoice(){if(!synth)return;const v=synth.getVoices();arVoice=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null;
+  $('#snd').hidden=!arVoice;$('#snd').setAttribute('aria-pressed',!!st.audio)}
+function voiceHelp(){
+  const ua=navigator.userAgent;
+  const how=/iPhone|iPad|Mac/.test(ua)?'Settings → Accessibility → Spoken Content → Voices → Arabic → download Majed.':
+    /Android/.test(ua)?'Settings → search "Text-to-speech" → Google speech engine → Install voice data → Arabic.':
+    /Windows/.test(ua)?'Settings → Time & language → Speech → Add voices → Arabic. Then reopen the browser.':'Add an Arabic voice in your device speech settings.';
+  toast('🔇 Your device has no Arabic voice yet. '+how,7000);
+}
+function say(t,cb){
+  if(!synth||!arVoice){if(cb)cb();return false}
+  try{synth.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,''));u.voice=arVoice;u.lang=arVoice.lang;u.rate=.85;if(cb)u.onend=cb;synth.speak(u)}catch(e){if(cb)cb()}
+  return true;
+}
+$('#snd').onclick=()=>{st.audio=!st.audio;save();$('#snd').setAttribute('aria-pressed',st.audio)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();if(!say(b.dataset.say))voiceHelp()}});
+const ear=t=>`<button class="ear" data-say="${esc(t)}" aria-label="Listen">🔊</button>`;
+const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+
+/* ================= words: new ones show meanings, known ones don't ================= */
+const MATCH=[
+ [['جَوَازُ','passport'],['سَفَرِي','my travel'],['أَنَا','I'],['مِنْ','from'],['جِئْتُ','I came']],
+ [['إِلَى','to'],['الْأُجْرَةُ','the fare'],['كَمِ','how much'],['طَوِيلٌ','long'],['كَثِيرٌ','a lot']],
+ [['عِنْدِي','I have'],['حَجْزٌ','a booking'],['أَيْنَ','where'],['مَتَى','when'],['نَعَمْ','yes']],
+ [['أُرِيدُ','I want'],['أَتَكَلَّمَ','speak'],['جَمِيلَةٌ','beautiful'],['الدَّرْسُ','the class'],['هُنَاكَ','there']]
+];
+const isNew=w=>(st.seen[w]||0)<2;
+const meet=w=>{st.seen[w]=(st.seen[w]||0)+1};
+
+/* ================= intro and the character creator ================= */
+function intro(){
+  st.phase='intro';save();meters();setPicture(-1);stageChars(-1);
+  $('#play').innerHTML=`<div class="card">${JM()}
+   <h1>Your first night in Madinah.</h1>
+   <div class="maker">
+     <div class="me" id="preview"></div>
+     <div class="opts2">
+       <div class="seg"><button data-g="f" aria-pressed="${st.g==='f'}">Sister</button><button data-g="m" aria-pressed="${st.g==='m'}">Brother</button></div>
+       <div class="sw" aria-label="Skin">${SKINS.map((c,k)=>`<button data-skin="${k}" style="background:${c}" aria-pressed="${st.skin===k}" aria-label="Skin ${k+1}"></button>`).join('')}</div>
+       <div class="sw" aria-label="Colour">${OUTFITS.map((c,k)=>`<button data-out="${k}" style="background:${c}" aria-pressed="${st.outfit===k}" aria-label="Colour ${k+1}"></button>`).join('')}</div>
+     </div>
+   </div>
+   <button class="btn gold" id="go" style="width:100%" ${st.g?'':'disabled'}>Land in Madinah ✈️</button></div>`;
+  mountJamal(st.g?"Looking good! Ready when you are.":J.intro,'happy');
+  const prev=()=>{const p=$('#preview');if(!st.g){p.innerHTML='<div class="q">?</div>';return}const c=Char(p,'person',me());c.set('happy')};
+  prev();
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{st.g=b.dataset.g;save();intro()});
+  document.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{st.skin=+b.dataset.skin;save();document.querySelectorAll('[data-skin]').forEach(x=>x.setAttribute('aria-pressed',x===b));prev()});
+  document.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{st.outfit=+b.dataset.out;save();document.querySelectorAll('[data-out]').forEach(x=>x.setAttribute('aria-pressed',x===b));prev()});
+  $('#go').onclick=()=>{const k={g:st.g,skin:st.skin,outfit:st.outfit,seen:st.seen,audio:st.audio};st=Object.assign(fresh(),k);track('begin');rootRush(0)};
+}
+
+/* ================= Root Rush ================= */
 function rootRush(i){
-  st.scene=i;st.phase='rush';save();meters();setPicture(i,'');
+  st.scene=i;st.phase='rush';save();meters();setPicture(i);stageChars(-1);
   const R=ROOTS[i],tiles=shuffle(R.tiles);let found=0;
-  $('#play').innerHTML=`<div class="card rr">${JM(rnd(J.rush))}
+  $('#play').innerHTML=`<div class="card rr">${JM()}
    <div class="verse"><small>${esc(R.from)}</small><div class="ar">${R.ar}</div></div>
    <div class="rootrow"><div class="root">${R.root.map(r=>`<span>${r}</span>`).join('')}</div><b>Find the 3 words from these letters</b></div>
    <div class="tiles">${tiles.map((t,k)=>`<button class="tile" data-k="${k}"><span class="ar">${esc(t.ar)}</span><small></small></button>`).join('')}</div>
    <button class="btn gold" id="go" hidden style="width:100%">Next ▶</button></div>`;
+  mountJamal(rnd(J.rush),'think');
   document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
     if(found===3||b.classList.contains('yes'))return;const t=tiles[+b.dataset.k];
     b.querySelector('small').textContent=t.en;
     if(t.ok){b.classList.add('yes');found++;bump({stars:5});say(t.ar);
-      if(found===3){burst('+15 ⭐');jm(rnd(J.rushDone));st.bag.push(...tiles.filter(t=>t.ok).map(t=>t.ar));save();
-        document.querySelectorAll('.tile').forEach(x=>x.disabled=true);$('#go').hidden=false}}
-    else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');jm(QUIP[t.ar]||rnd(J.wrong))}
+      if(found===3){burst('+15 ⭐');jm(rnd(J.rushDone),'laugh');st.bag.push(...tiles.filter(t=>t.ok).map(t=>t.ar));save();
+        document.querySelectorAll('.tile').forEach(x=>x.disabled=true);$('#go').hidden=false}
+      else camC&&camC.set('happy')}
+    else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');jm(QUIP[t.ar]||rnd(J.wrong),'shock')}
+  });
+  $('#go').onclick=()=>matchPairs(i);
+}
+
+/* ================= Match pairs (new words) ================= */
+function matchPairs(i){
+  st.scene=i;st.phase='match';save();meters();setPicture(i);stageChars(-1);
+  const P=MATCH[i],L=shuffle(P.map((p,k)=>({k,t:p[0]}))),R=shuffle(P.map((p,k)=>({k,t:p[1]})));
+  let selL=null,selR=null,done=0;
+  $('#play').innerHTML=`<div class="card">${JM()}
+   <p class="goal" style="justify-content:center">Tap the pairs</p>
+   <div class="pairs"><div class="col">${L.map(x=>`<button class="pr ar" data-s="L" data-k="${x.k}">${esc(x.t)}</button>`).join('')}</div>
+   <div class="col">${R.map(x=>`<button class="pr" data-s="R" data-k="${x.k}">${esc(x.t)}</button>`).join('')}</div></div>
+   <button class="btn gold" id="go" hidden style="width:100%">Next ▶</button></div>`;
+  mountJamal(i===0?"New words! Match each one to its meaning. You'll use them in a minute.":"Fresh words for the next stop. Match them up.",'think');
+  const tryPair=()=>{
+    if(!selL||!selR)return;
+    const a=selL,b=selR;selL=selR=null;
+    if(a.dataset.k===b.dataset.k){[a,b].forEach(x=>{x.classList.remove('sel');x.classList.add('ok');x.disabled=true});done++;say(a.textContent);meet(a.textContent);bump({stars:2});
+      if(camC)camC.set('happy');
+      if(done===P.length){save();jm(rnd(["All matched! These words are yours now.","Clean sweep. Your brain is a sponge. A Madinah sponge."]),'laugh');$('#go').hidden=false}}
+    else{[a,b].forEach(x=>{x.classList.remove('sel');x.classList.add('no');setTimeout(()=>x.classList.remove('no'),450)});jm(rnd(["Not a pair. They're not even friends.","Nope! Try another one.","Close, but those two have never met."]),'shock')}
+  };
+  document.querySelectorAll('.pr').forEach(b=>b.onclick=()=>{
+    if(b.dataset.s==='L'){document.querySelectorAll('.pr[data-s="L"]').forEach(x=>x.classList.remove('sel'));selL=b}else{document.querySelectorAll('.pr[data-s="R"]').forEach(x=>x.classList.remove('sel'));selR=b}
+    b.classList.add('sel');tryPair();
   });
   $('#go').onclick=()=>frames(i);
 }
 
 /* ================= Frames ================= */
 function frames(i){
-  st.scene=i;st.phase='frames';save();meters();setPicture(i,'');
+  st.scene=i;st.phase='frames';save();meters();setPicture(i);stageChars(-1);
   const F=FRAMES[i];
-  $('#play').innerHTML=`<div class="card">${JM(rnd(J.frames))}
+  $('#play').innerHTML=`<div class="card">${JM()}
    <div class="frames">${F.map(f=>`<div class="frame"><span class="ar">${f.f}</span><span class="en">${esc(f.en)}</span>
      <div class="ex">${f.ex.map(e=>`<span>${esc(e)}${ear(e)}</span>`).join('')}</div></div>`).join('')}</div>
    <button class="btn gold" id="go" style="width:100%">${i===3?'Next: the Forge 🔨':'Go: '+esc(SCENES[i].name)+' ▶'}</button></div>`;
+  mountJamal(rnd(J.frames),'wink');
   $('#go').onclick=()=>i===3?rootForge():scene(i);
 }
 
 /* ================= Root Forge ================= */
 function rootForge(){
-  st.scene=3;st.phase='forge';save();meters();setPicture(3,'');
+  st.scene=3;st.phase='forge';save();meters();setPicture(3);stageChars(-1);
   let q=0;
-  const head=`${JM(rnd(J.forge))}
-   <div class="tabl">${PERSONS.map((p,k)=>`<div><span class="ar">${esc(forge('nzl',k).slice(0,5))}<b>${esc(forge('nzl',k).slice(5))}</b></span>${esc(p[0])}</div>`).join('')}</div>`;
+  $('#play').innerHTML=`<div class="card">${JM()}
+   <div class="tabl">${PERSONS.map((p,k)=>`<div><span class="ar">${esc(forge('nzl',k).slice(0,5))}<b>${esc(forge('nzl',k).slice(5))}</b></span>${esc(p[0])}</div>`).join('')}</div>
+   <div class="forge" id="fz"></div></div>`;
+  mountJamal(rnd(J.forge),'think');
   const ask=()=>{
     if(q>=FORGE_Q.length){
-      jm("Done! You now own the endings. Hamid will test you. Kindly. Probably.");
+      jm("Done! You own the endings now. Hamid will test you. Kindly. Probably.",'laugh');
       $('#fz').innerHTML=`<button class="btn gold" id="go" style="width:100%">Go: ${esc(SCENES[3].name)} ▶</button>`;
       $('#go').onclick=()=>scene(3);return;
     }
@@ -538,20 +721,20 @@ function rootForge(){
       <div class="forms">${opts.map(k=>`<button data-k="${k}">${esc(forge(v,k))}</button>`).join('')}</div>`;
     document.querySelectorAll('.forms button').forEach(b=>b.onclick=()=>{
       const k=+b.dataset.k;
-      if(k===p){b.classList.add('yes');say(forge(v,k));bump({stars:5});jm(rnd(J.forgeRight));q++;setTimeout(ask,800)}
-      else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');jm(`Ha! That one means "${PERSONS[k][0]} ${V.en}". Look at the ending in the table.`)}
+      if(k===p){b.classList.add('yes');say(forge(v,k));bump({stars:5});jm(rnd(J.forgeRight),'happy');q++;setTimeout(ask,900)}
+      else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');jm(`Ha! That one means "${PERSONS[k][0]} ${V.en}". Check the ending in the table.`,'shock')}
     });
   };
-  $('#play').innerHTML=`<div class="card">${head}<div class="forge" id="fz"></div></div>`;
   ask();
 }
 
 /* ================= the scene ================= */
 let cur=null;
 function scene(i){
-  const S=SCENES[i];st.scene=i;st.phase='scene';save();meters();setPicture(i,S.face);
-  $('#play').innerHTML=`<div class="card">${JM(J.scene[S.id])}<div id="sc"></div></div>`;
-  step(i,S.start);
+  const S=SCENES[i];st.scene=i;st.phase='scene';save();meters();setPicture(i);stageChars(i);
+  $('#play').innerHTML=`<div class="card">${JM()}<div id="sc"></div></div>`;
+  mountJamal(J.scene[S.id],'wink');
+  setTimeout(()=>step(i,S.start),400);
 }
 function npcHTML(S,n){
   if(!n.npc)return'';
@@ -569,8 +752,8 @@ function step(i,id){
   const S=SCENES[i];
   if(id==='end'){sceneDone(i);return}
   const n=S.nodes[id];cur={i,id,n};
-  const w=$('#who');w.classList.remove('talk');void w.offsetWidth;w.classList.add('talk');
-  if(n.npc&&st.audio)say(G(n.npc.ar));
+  if(n.npc){npcC&&npcC.talk(Math.min(2200,G(n.npc.ar).length*55),'neutral');if(st.audio)say(G(n.npc.ar))}
+  meC&&meC.set('neutral');
   if(n.opts.length>1){
     $('#sc').innerHTML=`${npcHTML(S,n)}
       <p class="goal">What do you want to say?</p>
@@ -582,23 +765,28 @@ function step(i,id){
   }else build(0);
 }
 function build(k){
-  const S=SCENES[cur.i],n=cur.n,o=n.opts[k];cur.k=k;cur.tries=0;
+  const S=SCENES[cur.i],n=cur.n,o=n.opts[k];cur.k=k;cur.tries=0;cur.locked=false;cur.showAll=false;
   const slots=o.w.map(G);
-  /* keep it light: at most one wrong tile per sentence */
   const extra=(o.x||[]).slice(0,1);
   const pool=shuffle([...slots.flatMap(s=>Array.isArray(s)?s:[s]).map(w=>({w})),...extra.map(([w,why])=>({w,why}))]).map((t,j)=>Object.assign(t,{id:j}));
   cur.pool=pool;cur.slots=slots;cur.placed=[];
   $('#sc').innerHTML=`${npcHTML(S,n)}
     <p class="goal"><span>${o.ic}</span>${esc(o.g)}</p>
     <div class="strip" id="strip"></div>
-    <div class="pool" id="pool">${pool.map(t=>`<button class="w" data-id="${t.id}">${esc(t.w)}<small>${esc(GLOSS[t.w]||'')}</small></button>`).join('')}</div>
+    <div class="pool" id="pool"></div>
     <div class="acts"><button class="btn" id="check">Check ✓</button><button class="btn lite" id="hint">💡 Help</button></div>
     <div class="alt"><button id="skipBtn">🤞 Point and hope</button></div>`;
-  wirePeek(n);
-  if(cur.i===0&&cur.id==='a1')jm(J.build[0]);
-  $('#pool').onclick=e=>{const b=e.target.closest('.w');if(!b||b.classList.contains('used'))return;place(+b.dataset.id)};
+  drawPool();wirePeek(n);
+  if(cur.i===0&&cur.id==='a1')jm(J.build[0],'think');
+  meC&&meC.set('think');
+  $('#pool').onclick=e=>{const b=e.target.closest('.w');if(!b||b.classList.contains('used')||cur.locked)return;place(+b.dataset.id)};
   $('#strip').onclick=e=>{const b=e.target.closest('.w');if(!b||cur.locked)return;unplace(+b.dataset.id)};
   $('#check').onclick=check;$('#hint').onclick=hint;$('#skipBtn').onclick=skip;
+}
+function drawPool(){
+  $('#pool').innerHTML=cur.pool.map(t=>{const g=GLOSS[t.w]||'',nw=isNew(t.w);
+    return `<button class="w${nw?' nw':''}" data-id="${t.id}">${esc(t.w)}${(nw||cur.showAll)&&g?`<small>${esc(g)}</small>`:''}</button>`}).join('');
+  document.querySelectorAll('#pool .w').forEach(b=>b.classList.toggle('used',cur.placed.includes(+b.dataset.id)));
 }
 function drawStrip(){
   $('#strip').innerHTML=cur.placed.map(id=>`<button class="w" data-id="${id}">${esc(cur.pool[id].w)}</button>`).join('');
@@ -609,9 +797,10 @@ function place(id){cur.placed.push(id);drawStrip()}
 function unplace(id){cur.placed=cur.placed.filter(x=>x!==id);drawStrip()}
 const fits=(slot,w)=>Array.isArray(slot)?slot.includes(w):slot===w;
 function check(){
+  if(!cur)return;
   if(cur.locked){win();return}
   const P=cur.placed.map(id=>cur.pool[id]),S=cur.slots;
-  if(!P.length){jm("Tap some words first. I believe in you, but not that much.");return}
+  if(!P.length){jm("Tap some words first. I believe in you, but not that much.",'wink');return}
   const ok=P.length===S.length&&P.every((t,j)=>fits(S[j],t.w));
   if(ok){win();return}
   cur.tries++;
@@ -620,49 +809,57 @@ function check(){
   const sameWords=P.length===S.length&&P.every(t=>need.some(a=>a.includes(t.w)));
   const reason=wrongTile?wrongTile.why:P.length<S.length?'A word is missing.':sameWords?'Right words, wrong order. Arabic goes right to left.':'One of those words is off.';
   if(wrongTile){const el=document.querySelector(`#strip .w[data-id="${wrongTile.id}"]`);if(el)el.classList.add('bad')}
+  react(meC,'sad',1200);
   if(cur.tries>=2){
-    /* second miss: Jamal fills it in, no punishment */
     const used=new Set();
     cur.placed=S.map(s=>{const t=cur.pool.find(t=>!used.has(t.id)&&fits(s,t.w));used.add(t.id);return t.id});
     drawStrip();cur.locked=true;
-    jm(rnd(J.fill)+' ('+reason+')');$('#check').textContent='Got it ▶';$('#hint').hidden=true;return;
+    jm(rnd(J.fill)+' ('+reason+')','wink');$('#check').textContent='Got it ▶';$('#hint').hidden=true;return;
   }
-  jm(rnd(J.wrong)+' '+reason);
+  jm(rnd(J.wrong)+' '+reason,'shock');
 }
 function hint(){
+  if(!cur)return;
+  if(!cur.showAll){cur.showAll=true;drawPool()}
   const P=cur.placed.map(id=>cur.pool[id]),S=cur.slots;
   const bad=P.findIndex((t,j)=>j>=S.length||!fits(S[j],t.w));
-  if(bad>=0){cur.placed=cur.placed.slice(0,bad);drawStrip();jm("I took back the wrong bit. Try again from there.");return}
-  const next=S[P.length];if(next===undefined){jm("It's all there. Press Check!");return}
+  if(bad>=0){cur.placed=cur.placed.slice(0,bad);drawStrip();jm("I took back the wrong bit. Meanings are showing now too.",'wink');return}
+  const next=S[P.length];if(next===undefined){jm("It's all there. Press Check!",'wink');return}
   const t=cur.pool.find(t=>!cur.placed.includes(t.id)&&fits(next,t.w));
-  if(t){const el=document.querySelector(`#pool .w[data-id="${t.id}"]`);if(el)el.classList.add('glow');jm(rnd(J.hint))}
+  if(t){const el=document.querySelector(`#pool .w[data-id="${t.id}"]`);if(el)el.classList.add('glow');jm(rnd(J.hint),'wink')}
 }
 
 /* a correct sentence: celebrate, then say it out loud */
 function win(){
-  const o=cur.n.opts[cur.k];const sentence=cur.placed.map(id=>cur.pool[id].w).join(' ');
+  const o=cur.n.opts[cur.k];const words=cur.placed.map(id=>cur.pool[id].w);const sentence=words.join(' ');
   const helped=cur.locked;
+  words.forEach(meet);save();
   let pts=helped?3:cur.tries?7:10;
   if(!cur.tries){st.streak++;st.firstTry++;st.best=Math.max(st.best,st.streak)}else st.streak=0;
   const combo=st.streak>=3;if(combo)pts+=5;
   st.built++;
   bump(Object.assign({stars:pts},o.fx||{}));
   if(!helped)burst(combo?`🔥 ${st.streak} in a row · +${pts} ⭐`:`+${pts} ⭐`);
-  jm(helped?"There you go. Now say it, so it sticks.":combo&&st.streak%3===0?rnd(J.streak):rnd(J.right));
+  jm(helped?"There you go. Now say it, so it sticks.":combo&&st.streak%3===0?rnd(J.streak):rnd(J.right),combo?'laugh':'happy');
+  react(meC,'happy');react(npcC,'happy',1500);
   const i=cur.i,nx=pickOne(o.next),sayLine=o.say;cur=null;
-  setTimeout(()=>sayIt(i,sentence,nx,sayLine),helped?200:850);
+  setTimeout(()=>sayIt(i,sentence,nx,sayLine),helped?250:850);
 }
 let recStream=null,recorder=null;
 function sayIt(i,sentence,nx,sayLine){
   $('#sc').innerHTML=`<div class="say"><p class="goal" style="justify-content:center">🗣️ ${esc(rnd(J.say))}</p>
     <span class="ar">${esc(sentence)}</span>
-    <div class="sayrow">${arVoice?`<button class="btn lite" id="hear">🔊 Hear it</button>`:''}${canRec?`<button class="rec" id="rec" aria-label="Record yourself">🎙️</button>`:''}</div>
+    <div class="sayrow"><button class="btn lite" id="hear">🔊 Hear it</button>${canRec?`<button class="rec" id="rec" aria-label="Record yourself">🎙️</button>`:''}</div>
     <p class="sub" id="rmsg" style="margin:0 0 12px">${canRec?'Tap 🎙️ to hear yourself next to the native voice.':''}</p>
     <div class="acts"><button class="btn gold" id="said">I said it 🗣️</button><button class="btn lite" id="next">Next ▶</button></div></div>`;
   if(st.audio)say(sentence);
-  const h=$('#hear');if(h)h.onclick=()=>say(sentence);
+  $('#hear').onclick=()=>{if(!say(sentence))voiceHelp()};
   const r=$('#rec');if(r)r.onclick=()=>record(sentence);
-  const go=saidIt=>{stopRec();if(saidIt){st.said++;bump({stars:3})}if(sayLine)jm(sayLine);step(i,nx)};
+  let gone=false;
+  const go=saidIt=>{if(gone)return;gone=true;$('#said').disabled=$('#next').disabled=true;stopRec();
+    if(saidIt){st.said++;bump({stars:3});meC&&meC.talk(900,'happy')}
+    if(sayLine)setTimeout(()=>jm(sayLine,'laugh'),saidIt?900:0);
+    setTimeout(()=>step(i,nx),saidIt?950:0)};
   $('#said').onclick=()=>go(true);$('#next').onclick=()=>go(false);
 }
 function stopRec(){try{if(recorder&&recorder.state==='recording')recorder.stop()}catch(e){}try{if(recStream)recStream.getTracks().forEach(t=>t.stop())}catch(e){}recStream=null}
@@ -675,7 +872,7 @@ function record(sentence){
     recorder.onstop=()=>{btn&&btn.classList.remove('on');try{stream.getTracks().forEach(t=>t.stop())}catch(e){}
       if(!chunks.length){msg.textContent='Nothing recorded. Try again.';return}
       const url=URL.createObjectURL(new Blob(chunks,{type:chunks[0].type||'audio/webm'}));
-      const a=new Audio(url);msg.textContent='▶ You…';
+      const a=new Audio(url);msg.textContent='▶ You…';meC&&meC.talk(1500,'happy');
       a.onended=()=>{msg.textContent=arVoice?'▶ Native…':'That was you!';say(sentence,()=>{msg.textContent='Sounded close? Then you said it 🗣️'})};
       a.play().catch(()=>{msg.textContent='Could not play it back here.'})};
     recorder.start();btn.classList.add('on');msg.textContent='Recording… tap again to stop.';
@@ -685,18 +882,18 @@ function record(sentence){
 function skip(){
   if(!cur)return;
   const n=cur.n,sk=n.skip||{t:'You pointed and smiled. It sort of worked.',fx:{cool:-4}};
-  st.skipped++;st.streak=0;bump(sk.fx);jm('🤞 '+sk.t);
+  st.skipped++;st.streak=0;bump(sk.fx);jm('🤞 '+sk.t,'sad');react(npcC,'shock',1400);react(meC,'sad',1400);
   const i=cur.i,nx=sk.next||pickOne(n.opts[0].next);cur=null;
-  setTimeout(()=>step(i,nx),1400);
+  setTimeout(()=>step(i,nx),1600);
 }
 function sceneDone(i){
   const S=SCENES[i];track('done-'+S.id);
   if(i===3){finale();return}
   $('#sc').innerHTML=`<div style="text-align:center"><div style="font-size:54px">✅</div><h2>${esc(S.name)} done</h2>
    <p class="sub">💰 ${st.riyals} riyals · 😎 ${st.cool} cool · ⭐ ${st.stars}</p>
-   <button class="btn gold" id="go" style="width:100%">${i<2?'Next: Root Rush ⚡':'Meet your teacher 👨🏽‍🏫'}</button></div>`;
-  $('#who').textContent='';jm(J.done[S.id]);
-  $('#go').onclick=()=>i<2?rootRush(i+1):frames(3);
+   <button class="btn gold" id="go" style="width:100%">${i<2?'Next stop ▶':'Meet your teacher 👨🏽‍🏫'}</button></div>`;
+  jm(J.done[S.id],'laugh');react(meC,'happy');react(npcC,'happy');
+  $('#go').onclick=()=>i<2?rootRush(i+1):matchPairs(3);
 }
 
 /* ================= verdict ================= */
@@ -710,11 +907,13 @@ function verdict(){
   return['🌙','Solid First Night','You built it, you said it, you slept. Alhamdulillah.'];
 }
 function finale(){
-  st.phase='end';st.scene=4;save();meters();setPicture(4,'🌙');track('finish');
+  st.phase='end';st.scene=4;save();meters();setPicture(4);stageChars(-1);
+  const m=$('#meSlot');meC=Char(m,'person',me());m.hidden=false;meC.set('laugh');
+  track('finish');
   const [ic,title,line]=verdict();
   const can=FRAMES.flat().map(f=>`<div><span class="ar">${f.f.replace(/<u>___<\/u>/,'…')}</span><small>${esc(f.en)}</small></div>`).join('');
   const share=`I survived my first night in Madinah in Fusha on Qul 🕌\n${ic} ${title}\n🧩 ${st.built} sentences built · 🗣️ ${st.said} said out loud · 💰 ${st.riyals} riyals left\nCan you? https://nowyouhavelanded.com/qul/`;
-  $('#play').innerHTML=`<div class="card verdict">
+  $('#play').innerHTML=`<div class="card verdict">${JM()}
    <div class="big">${ic}</div><h2>${esc(title)}</h2><p class="sub">${esc(line)}</p>
    <div class="vgrid"><div><b>🧩 ${st.built}</b>sentences built</div><div><b>🗣️ ${st.said}</b>said out loud</div><div><b>💰 ${st.riyals}</b>riyals left</div></div>
    <p class="sub" style="margin-bottom:6px">Frames you can now use anywhere</p>
@@ -725,21 +924,24 @@ function finale(){
      <button class="btn lite" id="again">Play again</button>
    </div>
    <p class="sub" style="margin-top:16px">Day 2, the masjid and the market, brings these frames back with new blanks.</p></div>`;
+  mountJamal("Day 1 done! Go sleep. Fajr is in four hours. Just kidding. Three.",'laugh');
   $('#copy').onclick=()=>{try{navigator.clipboard.writeText(share).then(()=>toast('Copied. Go and brag.')).catch(()=>toast('Copy did not work here.'))}catch(e){toast('Copy did not work here.')}};
   $('#wa').onclick=()=>track('share');
-  $('#again').onclick=()=>{const g=st.g;st=fresh();st.g=g;rootRush(0)};
+  $('#again').onclick=()=>{const k={g:st.g,skin:st.skin,outfit:st.outfit,seen:st.seen,audio:st.audio};st=Object.assign(fresh(),k);rootRush(0)};
 }
 
 /* ================= start ================= */
-if(synth){pickVoice();synth.onvoiceschanged=pickVoice}else document.body.classList.add('noaudio');
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
 const s0=st.scene;
 if(st.phase==='end')finale();
 else if(st.g&&st.phase==='rush'&&s0>=0&&s0<3)rootRush(s0);
+else if(st.g&&st.phase==='match'&&s0>=0&&s0<4)matchPairs(s0);
 else if(st.g&&st.phase==='frames'&&s0>=0&&s0<4)frames(s0);
 else if(st.g&&st.phase==='forge')rootForge();
 else if(st.g&&st.phase==='scene'&&s0>=0&&s0<4)scene(s0);
 else intro();
 }
+
 </script>
 <script data-goatcounter="https://nowyouhavelanded.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
