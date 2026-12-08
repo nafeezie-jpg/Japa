@@ -591,6 +591,26 @@ function setPicture(i){
 /* ================= sound ================= */
 const synth=('speechSynthesis' in window)?window.speechSynthesis:null;
 let arVoice=null;
+/* speech queue: Jamila always finishes; auto lines wait their turn; taps interrupt */
+let spQ=[],spNow=null,spGuard=null;
+function spPump(){
+  if(spNow||!spQ.length||!synth)return;
+  const it=spQ.shift();
+  try{
+    const u=new SpeechSynthesisUtterance(it.t);u.voice=it.v;u.lang=it.v.lang;u.rate=it.r;u.pitch=it.p;
+    spNow=u;
+    const done=()=>{if(spNow!==u)return;spNow=null;clearTimeout(spGuard);if(it.cb)it.cb();spPump()};
+    u.onend=done;u.onerror=done;
+    clearTimeout(spGuard);spGuard=setTimeout(done,Math.max(4000,it.t.length*140));
+    synth.speak(u);
+  }catch(e){spNow=null;spPump()}
+}
+function spAdd(it,now){
+  if(!synth)return;
+  if(now){spQ=[];spNow=null;clearTimeout(spGuard);try{synth.cancel()}catch(e){}}
+  else if(it.kind==='jamila')spQ=spQ.filter(x=>x.kind!=='jamila');
+  spQ.push(it);spPump();
+}
 let enVoice=null;
 function pickEn(v){
   const ng=v.find(x=>/^en[-_]NG/i.test(x.lang)&&!/\b(Abeo|male)\b/i.test(x.name));if(ng)return ng;
@@ -602,7 +622,7 @@ function jamalSay(t){
   const keep=[];for(const s of t.split(/(?<=[.!?])\s+/)){if(/[\u0600-\u06FF]/.test(s))break;keep.push(s)}
   const x=keep.join(' ').replace(/\(.*?\)/g,'').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu,'').trim();
   if(!x)return 0;
-  try{synth.cancel();const u=new SpeechSynthesisUtterance(x);u.voice=enVoice;u.lang=enVoice.lang;u.rate=1.0;u.pitch=.95;synth.speak(u)}catch(e){return 0}
+  spAdd({t:x,v:enVoice,r:1.0,p:.95,kind:'jamila'});
   return x.length;
 }
 function pickVoice(){if(!synth)return;const v=synth.getVoices();enVoice=pickEn(v);$('#jv').hidden=!enVoice;$('#jv').setAttribute('aria-pressed',st.jv!==false);arVoice=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null;
@@ -614,12 +634,12 @@ function voiceHelp(){
     /Windows/.test(ua)?'Settings → Time & language → Speech → Add voices → Arabic. Then reopen the browser.':'Add an Arabic voice in your device speech settings.';
   toast('🔇 Your device has no Arabic voice yet. '+how,7000);
 }
-function say(t,cb){
+function say(t,cb,auto){
   if(!synth||!arVoice){if(cb)cb();return false}
-  try{synth.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,''));u.voice=arVoice;u.lang=arVoice.lang;u.rate=.85;if(cb)u.onend=cb;synth.speak(u)}catch(e){if(cb)cb()}
+  spAdd({t:String(t).replace(/<[^>]+>/g,''),v:arVoice,r:.85,p:1,kind:'ar',cb},!auto);
   return true;
 }
-$('#jv').onclick=()=>{st.jv=st.jv===false;save();$('#jv').setAttribute('aria-pressed',st.jv!==false);if(!st.jv&&synth)synth.cancel();else jm("Thank you. The world deserves to hear me.",'laugh')};
+$('#jv').onclick=()=>{st.jv=st.jv===false;save();$('#jv').setAttribute('aria-pressed',st.jv!==false);if(!st.jv&&synth){spQ=spQ.filter(x=>x.kind!=='jamila');if(spNow&&spNow.voice===enVoice){try{synth.cancel()}catch(e){}spNow=null;spPump()}}else jm("Thank you. The world deserves to hear me.",'laugh')};
 $('#snd').onclick=()=>{st.audio=!st.audio;save();$('#snd').setAttribute('aria-pressed',st.audio)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();if(!say(b.dataset.say))voiceHelp()}});
 const ear=t=>`<button class="ear" data-say="${esc(t)}" aria-label="Listen">🔊</button>`;
@@ -773,7 +793,7 @@ function step(i,id){
   const S=SCENES[i];
   if(id==='end'){sceneDone(i);return}
   const n=S.nodes[id];cur={i,id,n};
-  if(n.npc){npcC&&npcC.talk(Math.min(2200,G(n.npc.ar).length*55),'neutral');if(st.audio)say(G(n.npc.ar))}
+  if(n.npc){npcC&&npcC.talk(Math.min(2200,G(n.npc.ar).length*55),'neutral');if(st.audio)say(G(n.npc.ar),null,true)}
   meC&&meC.set('neutral');
   if(n.opts.length>1){
     $('#sc').innerHTML=`${npcHTML(S,n)}
@@ -873,7 +893,7 @@ function sayIt(i,sentence,nx,sayLine){
     <div class="sayrow"><button class="btn lite" id="hear">🔊 Hear it</button>${canRec?`<button class="rec" id="rec" aria-label="Record yourself">🎙️</button>`:''}</div>
     <p class="sub" id="rmsg" style="margin:0 0 12px">${canRec?'Tap 🎙️ to hear yourself next to the native voice.':''}</p>
     <div class="acts"><button class="btn gold" id="said">I said it 🗣️</button><button class="btn lite" id="next">Next ▶</button></div></div>`;
-  if(st.audio)say(sentence);
+  if(st.audio)say(sentence,null,true);
   $('#hear').onclick=()=>{if(!say(sentence))voiceHelp()};
   const r=$('#rec');if(r)r.onclick=()=>record(sentence);
   let gone=false;
