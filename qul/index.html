@@ -53,7 +53,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <span class="m" id="mC" title="Cool">😎 50</span>
       <span class="m" id="mS" title="Stars">⭐ 0</span>
     </div>
-    <button class="snd" id="jv" aria-pressed="true" aria-label="Jamal's voice" title="Jamal's voice" hidden>🐪</button>
+    <button class="snd" id="jv" aria-pressed="true" aria-label="Jamila's voice" title="Jamila's voice" hidden>🐪</button>
     <button class="snd" id="snd" aria-pressed="false" aria-label="Read lines aloud" hidden>🔊</button>
   </div>
 </header>
@@ -248,6 +248,7 @@ h1,h2{font:800 clamp(26px,5vw,36px)/1.08 Archivo,sans-serif;margin:0 0 8px;text-
 .sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
 .sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--green)}
 @media(max-width:420px){.maker{grid-template-columns:112px minmax(0,1fr)}}
+.nm{font:16px Rubik,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px;width:100%}
 .pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.col{display:grid;gap:8px}
 .pr{min-height:56px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--card);font-weight:600;font-size:16px}
 .pr.ar{font:600 23px "Noto Naskh Arabic",serif}
@@ -410,19 +411,20 @@ const SCENES=[
 const PLACES=['Madinah airport','The road into town','Al-Nur Hotel','Outside the Prophet’s Mosque'];
 const PICS=['airport','taxi','hotel','talk'];
 
-/* ================= Jamal the camel, your guide ================= */
+/* ================= Jamila the camel, your guide ================= */
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const J={
- intro:"Ahlan. I'm Jamal. Yes, a camel called Camel. I have carried kings, scholars, and one very confused tourist. Today, I carry you.",
+ intro:"Ahlan! I'm Jamila. Yes, a camel. Jamila means beautiful, and I take it personally. I have carried scholars, queens, and one very confused tourist. Today, I carry you.",
+ welcome:["Welcome back, {n}! Madinah missed you. I didn't. Okay, I did.","{n}! You came back. I knew you would. Everybody does.","Ahlan wa sahlan, {n}. Your Arabic won't speak itself. Oya, let's go.","Look who's here. {n}, the pride of my class. My only class, but still.","{n}, as-salamu alaykum! I saved your seat. Nobody else wanted it, but still."],
  rush:["Warm-up. You know this word from your prayers. I would be embarrassed if you didn't.","Root hunt. Three are real family. The others are imposters, like my cousin who says he is a horse."],
  rushDone:["All three. Obviously. You learned from the best. Me.","Hafiz energy. I'll allow it.","See? Your Quran was training you this whole time. You're welcome."],
  frames:["Frames are like jollof. One base, endless versions. I invented that analogy.","Learn one frame, steal a hundred sentences. Halal stealing. I checked."],
  scene:{airport:"Passport control. Smile. Not too much. He hates that. Like me, honestly.",taxi:"Taxi time. Never accept the first price. I never do. Nobody overcharges a camel.",hotel:"Hotel. If he offers an upgrade, check your wallet. I sleep outside. By choice. Very humble.",talk:"Your teacher. Impress him. Not as much as you impress me, but still."},
  build:["Tap the words in order. Arabic goes right to left. Like my moods. Like everything superior."],
- right:["Correct. As expected. I trained you.","Mashallah. Even I'm impressed, and I am very hard to impress.","Clean. Almost as clean as my eyelashes.","Sibawayh just nodded in his grave. I felt it.","Perfect. I'd give you a date. The fruit. Relax.","Look at you. Practically a local. A local who still needs me, but still.","Correct! I'll pretend I'm surprised."],
+ right:["Correct. As expected. I trained you.","Mashallah. Even I'm impressed, and I am very hard to impress.","Clean. Almost as clean as my eyelashes.","Sibawayh just nodded in his grave. I felt it.","Perfect. I'd give you a date. The fruit. Relax.","See as you're doing like a native! A native who still needs me, but still.","Correct! I'll pretend I'm surprised."],
  streak:["Three in a row. Who is this person, and what have you done with my student?","You're on fire. Careful, it is already forty degrees.","Another one? Fine. I'll start calling you Professor."],
- wrong:["Bold choice. Wrong, but bold.","Hmm. I've seen camels do better. Actually, I haven't. But still.","Almost. Wallahi, almost. Try again. I'll wait. I'm very patient, for a genius.","No. But I respect the confidence."],
- fill:["Let me hoof it for you. Read it once. I won't tell anyone.","Here is the answer. You owe me one date. The fruit."],
+ wrong:["Bold choice. Wrong, but bold.","Ehn ehn. Not that one. But I like your energy.","Almost. Wallahi, almost. Try again. I'll wait. I'm very patient, for a genius.","No. But I respect the confidence."],
+ fill:["No wahala, I've got you. Read it once. I won't tell anyone.","Here is the answer. You owe me one date. The fruit."],
  hint:["Psst. The glowing one. You're welcome.","I'm not saying it's that one. But it is glowing. Draw your own conclusions."],
  say:["Now say it out loud. Nobody's watching. Except me. I'm always watching.","Out loud, please. Your mouth needs the gym too.","Say it like you're ordering suya and you're starving."],
  forge:["Welcome to the Forge. We make verbs here. Hot ones. Six endings, thousands of verbs. Easy. For me."],
@@ -446,7 +448,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='qul.v4';
 let st=null;
-const fresh=()=>({g:st&&st.g||null,skin:st&&st.skin!=null?st.skin:1,outfit:st&&st.outfit!=null?st.outfit:0,seen:st&&st.seen||{},scene:-1,phase:'intro',riyals:300,cool:50,stars:0,built:0,firstTry:0,said:0,skipped:0,streak:0,best:0,bag:[],audio:st&&st.audio||false,jv:st&&st.jv===false?false:true});
+const fresh=()=>({g:st&&st.g||null,skin:st&&st.skin!=null?st.skin:1,outfit:st&&st.outfit!=null?st.outfit:0,seen:st&&st.seen||{},scene:-1,phase:'intro',riyals:300,cool:50,stars:0,built:0,firstTry:0,said:0,skipped:0,streak:0,best:0,bag:[],audio:st&&st.audio||false,name:st&&st.name||'',jv:st&&st.jv===false?false:true});
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||typeof st!=='object')st=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -520,7 +522,7 @@ const CAMEL_BASE=`<defs>${CHK.replace('id="chk"','id="chk2"')}</defs>
  <path d="M38 96 Q60 108 84 96 L86 106 Q60 120 36 106z" fill="url(#chk2)"/>
  <ellipse cx="29" cy="31" rx="7" ry="12" fill="#c8924a" transform="rotate(-35 29 31)"/><ellipse cx="91" cy="31" rx="7" ry="12" fill="#c8924a" transform="rotate(35 91 31)"/>
  <ellipse cx="60" cy="46" rx="31" ry="27" fill="#d9a65b"/>
- <path d="M47 22 q4 -13 8 -2 q4 -13 8 -1 q6 -11 8 4z" fill="#8a5a2b"/>
+ <circle cx="31" cy="50" r="3.6" fill="none" stroke="#e0b14a" stroke-width="2.4"/><circle cx="89" cy="50" r="3.6" fill="none" stroke="#e0b14a" stroke-width="2.4"/><path d="M27 32 Q25 9 60 8 Q95 9 93 32 Q80 24 60 24 Q40 24 27 32z" fill="#0d7a5c"/><path d="M32 22 Q60 12 88 22" stroke="#e0b14a" stroke-width="2.5" fill="none"/><path d="M42 12 Q46 0 58 6 Q64 -1 74 2 Q82 4 84 14 Q70 6 60 10 Q50 6 42 12z" fill="#e0b14a"/><path d="M60 10 q8 -10 18 -6" stroke="#0d7a5c" stroke-width="1.6" fill="none"/>
  <ellipse cx="60" cy="76" rx="25" ry="18" fill="#efcb93"/>
  <ellipse cx="51" cy="71" rx="2.6" ry="1.6" fill="#6a4320"/><ellipse cx="69" cy="71" rx="2.6" ry="1.6" fill="#6a4320"/>`;
 function charSVG(kind,def,expr,open){
@@ -546,7 +548,7 @@ function stageChars(i){
 }
 const react=(c,e,ms)=>{if(!c)return;c.set(e);if(ms)setTimeout(()=>c&&c.set('neutral'),ms)};
 
-/* ================= Jamal ================= */
+/* ================= Jamila ================= */
 let camC=null,typeT=null;
 const JM=(t,e)=>`<div class="jamal" id="jm"><div class="cam" id="cam"></div><p id="jmt"></p></div>`;
 function mountJamal(t,e){const el=$('#cam');if(!el)return;camC=Char(el,'camel');jm(t,e)}
@@ -590,7 +592,9 @@ function setPicture(i){
 const synth=('speechSynthesis' in window)?window.speechSynthesis:null;
 let arVoice=null;
 let enVoice=null;
-function pickEn(v){const pref=[/Daniel/i,/Google UK English Male/i,/\b(Ryan|George|Thomas|Arthur)\b/i,/\b(Oliver|Alex|Fred|Aaron)\b/i];
+function pickEn(v){
+  const ng=v.find(x=>/^en[-_]NG/i.test(x.lang)&&!/\b(Abeo|male)\b/i.test(x.name));if(ng)return ng;
+  const pref=[/Google UK English Female/i,/\b(Serena|Kate|Martha|Stephanie|Libby|Sonia|Hazel|Maisie|Susan)\b/i,/\b(Samantha|Karen|Moira|Tessa|Fiona|Zira|Aria|Jenny)\b/i];
   for(const r of pref){const x=v.find(x=>/^en/i.test(x.lang)&&r.test(x.name));if(x)return x}
   return v.find(x=>/^en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
 function jamalSay(t){
@@ -598,7 +602,7 @@ function jamalSay(t){
   const keep=[];for(const s of t.split(/(?<=[.!?])\s+/)){if(/[\u0600-\u06FF]/.test(s))break;keep.push(s)}
   const x=keep.join(' ').replace(/\(.*?\)/g,'').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu,'').trim();
   if(!x)return 0;
-  try{synth.cancel();const u=new SpeechSynthesisUtterance(x);u.voice=enVoice;u.lang=enVoice.lang;u.rate=1.02;u.pitch=.78;synth.speak(u)}catch(e){return 0}
+  try{synth.cancel();const u=new SpeechSynthesisUtterance(x);u.voice=enVoice;u.lang=enVoice.lang;u.rate=1.0;u.pitch=.95;synth.speak(u)}catch(e){return 0}
   return x.length;
 }
 function pickVoice(){if(!synth)return;const v=synth.getVoices();enVoice=pickEn(v);$('#jv').hidden=!enVoice;$('#jv').setAttribute('aria-pressed',st.jv!==false);arVoice=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null;
@@ -640,18 +644,20 @@ function intro(){
      <div class="me" id="preview"></div>
      <div class="opts2">
        <div class="seg"><button data-g="f" aria-pressed="${st.g==='f'}">Sister</button><button data-g="m" aria-pressed="${st.g==='m'}">Brother</button></div>
+       <input class="nm" id="nm" maxlength="16" placeholder="Your name (optional)" value="${esc(st.name||'')}" autocomplete="off">
        <div class="sw" aria-label="Skin">${SKINS.map((c,k)=>`<button data-skin="${k}" style="background:${c}" aria-pressed="${st.skin===k}" aria-label="Skin ${k+1}"></button>`).join('')}</div>
        <div class="sw" aria-label="Colour">${OUTFITS.map((c,k)=>`<button data-out="${k}" style="background:${c}" aria-pressed="${st.outfit===k}" aria-label="Colour ${k+1}"></button>`).join('')}</div>
      </div>
    </div>
    <button class="btn gold" id="go" style="width:100%" ${st.g?'':'disabled'}>Land in Madinah ✈️</button></div>`;
-  mountJamal(st.g?"Looking good! Ready when you are.":J.intro,'happy');
+  mountJamal(st.g?`Looking good${st.name?', '+st.name:''}! Ready when you are.`:J.intro,'happy');
+  $('#nm').oninput=e=>{st.name=e.target.value.trim().slice(0,16);save()};
   const prev=()=>{const p=$('#preview');if(!st.g){p.innerHTML='<div class="q">?</div>';return}const c=Char(p,'person',me());c.set('happy')};
   prev();
   document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{st.g=b.dataset.g;save();intro()});
   document.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{st.skin=+b.dataset.skin;save();document.querySelectorAll('[data-skin]').forEach(x=>x.setAttribute('aria-pressed',x===b));prev()});
   document.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{st.outfit=+b.dataset.out;save();document.querySelectorAll('[data-out]').forEach(x=>x.setAttribute('aria-pressed',x===b));prev()});
-  $('#go').onclick=()=>{const k={g:st.g,skin:st.skin,outfit:st.outfit,seen:st.seen,audio:st.audio,jv:st.jv};st=Object.assign(fresh(),k);track('begin');rootRush(0)};
+  $('#go').onclick=()=>{const k={g:st.g,skin:st.skin,outfit:st.outfit,seen:st.seen,audio:st.audio,jv:st.jv,name:st.name};st=Object.assign(fresh(),k);track('begin');rootRush(0)};
 }
 
 /* ================= Root Rush ================= */
@@ -942,18 +948,39 @@ function finale(){
   mountJamal("Day 1 done! Go sleep. Fajr is in four hours. Just kidding. Three.",'laugh');
   $('#copy').onclick=()=>{try{navigator.clipboard.writeText(share).then(()=>toast('Copied. Go and brag.')).catch(()=>toast('Copy did not work here.'))}catch(e){toast('Copy did not work here.')}};
   $('#wa').onclick=()=>track('share');
-  $('#again').onclick=()=>{const k={g:st.g,skin:st.skin,outfit:st.outfit,seen:st.seen,audio:st.audio,jv:st.jv};st=Object.assign(fresh(),k);rootRush(0)};
+  $('#again').onclick=()=>{const k={g:st.g,skin:st.skin,outfit:st.outfit,seen:st.seen,audio:st.audio,jv:st.jv,name:st.name};st=Object.assign(fresh(),k);rootRush(0)};
+}
+
+/* ================= welcome back (every visit) ================= */
+const NM=()=>st.name||(st.g==='m'?'akhi':'ukhti');
+function resume(){
+  const s0=st.scene;
+  if(st.phase==='end')finale();
+  else if(st.phase==='rush'&&s0>=0&&s0<3)rootRush(s0);
+  else if(st.phase==='match'&&s0>=0&&s0<4)matchPairs(s0);
+  else if(st.phase==='frames'&&s0>=0&&s0<4)frames(s0);
+  else if(st.phase==='forge')rootForge();
+  else if(st.phase==='scene'&&s0>=0&&s0<4)scene(s0);
+  else rootRush(0);
+}
+function welcome(){
+  meters();setPicture(Math.max(0,Math.min(3,st.scene)));stageChars(-1);
+  const m=$('#meSlot');meC=Char(m,'person',me());m.hidden=false;meC.set('happy');
+  const done=st.phase==='end',where=done?'':st.scene>=0&&st.scene<4?' · '+PLACES[st.scene]:'';
+  $('#play').innerHTML=`<div class="card">${JM()}
+   <h1>Welcome back${st.name?', '+esc(st.name):''}.</h1>
+   <p class="sub">${done?'You finished Day 1.':'⭐ '+st.stars+' · 💰 '+st.riyals+' riyals'+esc(where)}</p>
+   <button class="btn gold" id="go" style="width:100%">${done?'See my results':'Continue ▶'}</button>
+   <div class="alt"><button id="again">Start Day 1 again</button><button id="edit">Change my character</button></div></div>`;
+  mountJamal(rnd(J.welcome).replace('{n}',NM()),'laugh');
+  $('#go').onclick=()=>resume();
+  $('#again').onclick=()=>{const k={g:st.g,skin:st.skin,outfit:st.outfit,seen:st.seen,audio:st.audio,jv:st.jv,name:st.name};st=Object.assign(fresh(),k);rootRush(0)};
+  $('#edit').onclick=()=>intro();
 }
 
 /* ================= start ================= */
 if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
-const s0=st.scene;
-if(st.phase==='end')finale();
-else if(st.g&&st.phase==='rush'&&s0>=0&&s0<3)rootRush(s0);
-else if(st.g&&st.phase==='match'&&s0>=0&&s0<4)matchPairs(s0);
-else if(st.g&&st.phase==='frames'&&s0>=0&&s0<4)frames(s0);
-else if(st.g&&st.phase==='forge')rootForge();
-else if(st.g&&st.phase==='scene'&&s0>=0&&s0<4)scene(s0);
+if(st.g&&st.phase!=='intro')welcome();
 else intro();
 }
 
