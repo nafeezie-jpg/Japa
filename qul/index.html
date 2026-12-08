@@ -610,7 +610,8 @@ function unlockAudio(){
   if(missed){missed.started=true;spQ=spQ.filter(x=>x.kind!=='jamila');spQ.unshift({t:missed.t,v:missed.v,r:missed.r,p:missed.p,kind:'jamila'})}
   spPump();
 }
-document.addEventListener('pointerdown',unlockAudio,{capture:true});
+document.addEventListener('click',unlockAudio,{capture:true});
+document.addEventListener('touchend',unlockAudio,{capture:true});
 document.addEventListener('keydown',unlockAudio,{capture:true});
 /* little sound effects, made in the browser, no files */
 let actx=null;
@@ -1032,10 +1033,20 @@ function welcome(){
   $('#edit').onclick=()=>intro();
 }
 
+/* ================= the greeting tap: phones need one tap before any voice ================= */
+function gate(next){
+  setPicture(-1);stageChars(-1);meters();$('#meters').hidden=true;
+  $('#play').innerHTML=`<div class="card gate">${JM()}
+   <button class="btn gold" id="hello" style="width:100%">👋 Say salam to Jamila</button></div>`;
+  mountJamal("Psst. Tap the button. I don't talk to people who don't greet me first.",'wink');
+  if(spLastJ)spLastJ.started=true; /* never replay this one after the tap */
+  $('#hello').onclick=()=>{track('hello');next()};
+}
+
 /* ================= start ================= */
 if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
-if(st.g&&st.phase!=='intro')welcome();
-else intro();
+const first=st.g&&st.phase!=='intro'?welcome:intro;
+if(synth&&st.jv!==false)gate(first);else first();
 }
 
 </script>
