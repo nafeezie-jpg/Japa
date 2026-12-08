@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* Old Now You Have Landed links (push notifications, the home screen app, ?about, ?how, ?winners) go straight to the game */
-(function(){try{var q=location.search;if(/[?&](source|about|how|winners|v)(=|&|$)/.test(q))location.replace('/landed/'+q+location.hash)}catch(e){}})();
+(function(){try{var q=location.search;if(/[?&](source=push|about|how|winners|v=)/.test(q))location.replace('/landed/'+q+location.hash)}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Games by Nafeezie</title>
@@ -15,8 +15,13 @@
 <meta property="og:image" content="https://nowyouhavelanded.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#14110f">
-<link rel="icon" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/hub-icon-192.png">
+<link rel="apple-touch-icon" href="/hub-apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nafeezie">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="canonical" href="https://nowyouhavelanded.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Rubik:wght@400;500;700&family=Amiri:wght@700&display=swap">
@@ -42,12 +47,15 @@ a:focus-visible{outline:3px solid #ffc93c;outline-offset:3px;border-radius:6px}
 .head h1{font:800 clamp(38px,6.4vw,72px)/1.02 Archivo,sans-serif;margin:0 0 14px;letter-spacing:-.02em;text-wrap:balance}
 .head p{font-size:clamp(17px,2vw,19px);color:var(--dim);max-width:56ch;margin:0}
 .head .by{display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;font-size:14px;color:var(--dim)}
+.save{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--dim);font-size:14px}
+.save button{background:#ffc93c;color:#1c0d03;border:0;border-radius:12px;padding:10px 16px;min-height:44px;font:700 15px Rubik,sans-serif;cursor:pointer}
 .head .by i{width:10px;height:10px;border-radius:50%;background:#ffc93c;box-shadow:0 0 0 4px rgba(255,201,60,.18)}
 </style>
 <header class="wrap head">
   <div class="by"><i></i>Free to play, right in your browser</div>
   <h1>Games by Nafeezie</h1>
   <p>Short games about real life. Land abroad and survive your first month, get through one week of hustle, or finally say out loud the Arabic you already read.</p>
+  <div class="save" id="save" hidden><button id="saveBtn">📲 Save all 3 games to your phone</button><span id="saveHow"></span></div>
 </header>
 
 <style>
@@ -161,6 +169,21 @@ a:focus-visible{outline:3px solid #ffc93c;outline-offset:3px;border-radius:6px}
 </footer>
 
 <script>
+/* save the whole site as one app on the phone */
+(function(){
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(standalone)return;
+  const box=document.getElementById('save'),btn=document.getElementById('saveBtn'),how=document.getElementById('saveHow');
+  let evt=null;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();evt=e;box.hidden=false});
+  if(ios||/Android/.test(navigator.userAgent))box.hidden=false;
+  btn.onclick=()=>{
+    if(evt){evt.prompt();evt.userChoice.finally(()=>{evt=null});track('hub-install');return}
+    how.textContent=ios?'Tap the Share button below, then "Add to Home Screen".':'Open your browser menu (⋮), then "Add to Home screen" or "Install app".';
+    track('hub-install-how');
+  };
+})();
+try{if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>{})}catch(e){}
 function track(name){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:name,title:name,event:true})}catch(e){}}
 </script>
 <script data-goatcounter="https://nowyouhavelanded.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
