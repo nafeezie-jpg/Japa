@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qul: Speak Arabic</title>
+<meta name="description" content="Qul is a free speaking game for Muslims who read Arabic but want to speak it. Spend 30 days in Madinah and say every line out loud in Fusha, starting from words you already know from the Quran and du'a.">
+<meta property="og:title" content="Qul: Speak Arabic">
+<meta property="og:description" content="You read the Quran. Now say it out loud. A speaking game in Fusha, set in Madinah.">
+<meta property="og:url" content="https://nowyouhavelanded.com/qul/">
+<meta name="theme-color" content="#0a3d30">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, quiet, a little reverent; a guide walking beside you, never a drill sergeant.
+   IDEA: a travel journal for your first night in Madinah, each page a place you speak your way through.
+   PICTURE: an illustrated night scene per place under the green dome's light.
+   COLOUR and TYPE: dome green, marble sand, one gold accent; Amiri and Noto Naskh for Arabic, Instrument Sans for English.
+   LAYOUT: one column; the scene on top, the conversation beneath, the microphone always in reach. */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#0c1815);--ink:light-dark(#13261f,#ebe5d6);--soft:light-dark(#4d5f58,#a9b5ae);--green:light-dark(#0d5a46,#46b28f);--deep:light-dark(#0a3d30,#0f2a23);--card:light-dark(#fffdf8,#132420);--line:light-dark(#ded3bd,#24403a);--gold:light-dark(#b07d1c,#e0b14a);--goldbg:light-dark(#f6e7c4,#3a2f15);--bad:light-dark(#a3412a,#f0896d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.ar{font-family:"Noto Naskh Arabic","Amiri",serif;direction:rtl;line-height:2}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--deep);color:#f2ecdf}
+.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand .q{font-family:Amiri,serif;font-size:34px;line-height:1;color:#e0b14a}
+.brand b{font-size:18px}.brand span{font-size:14px;opacity:.75}
+.tog{display:flex;gap:6px;flex-wrap:wrap}
+.tog button{background:transparent;border:1px solid rgba(255,255,255,.25);color:#f2ecdf;border-radius:999px;padding:6px 12px;font-size:13px;min-height:36px}
+.tog button[aria-pressed=true]{background:#e0b14a;color:#1b1406;border-color:#e0b14a}
+.steps{display:flex;gap:6px;padding-bottom:12px;overflow-x:auto}
+.steps div{flex:1 0 auto;font-size:13px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.07);color:#cfd8d2;white-space:nowrap}
+.steps div.on{background:#e0b14a;color:#1b1406;font-weight:600}
+.steps div.done{color:#e0b14a}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="q">قُلْ</span><b>Qul</b><span>Day 1 of 30 · Arrival</span></div>
+    <div class="tog">
+      <button id="tAudio" aria-pressed="false">Read lines aloud</button>
+      <button id="tTr" aria-pressed="false">Transliteration</button>
+      <button id="tEn" aria-pressed="true">English</button>
+    </div>
+  </div>
+  <div class="wrap"><div class="steps" id="steps"></div></div>
+</header>
+
+<style>
+.stage{position:relative;height:clamp(190px,34vw,300px);background:var(--deep);overflow:hidden}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage g.scn{opacity:0;transition:opacity .8s ease}.stage g.scn.show{opacity:1}
+.place{position:absolute;left:max(4vw,14px);bottom:14px;color:#f8f2e4;background:rgba(8,30,24,.62);padding:6px 12px;border-radius:8px;font-size:14px}
+.place b{color:#e0b14a;font-weight:600}
+</style>
+<section class="stage" aria-hidden="true">
+  <svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071a16"/><stop offset=".65" stop-color="#14443a"/><stop offset="1" stop-color="#2f6a55"/></linearGradient>
+      <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f3d58a" stop-opacity=".55"/><stop offset="1" stop-color="#f3d58a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="dome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f9a6f"/><stop offset=".55" stop-color="#1c7a55"/><stop offset="1" stop-color="#0f4f39"/></linearGradient>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe6d2"/><stop offset="1" stop-color="#c9b994"/></linearGradient>
+      <g id="palm"><path d="M0 0 C3 -30 2 -60 6 -90" stroke="#3b2d1c" stroke-width="7" fill="none"/><g fill="#1f5a3f"><path d="M6 -90 q-40 -6 -58 18 q30 -14 58 -18z"/><path d="M6 -90 q40 -6 58 18 q-30 -14 -58 -18z"/><path d="M6 -90 q-30 -26 -52 -18 q28 2 52 18z"/><path d="M6 -90 q30 -26 52 -18 q-28 2 -52 18z"/><path d="M6 -90 q-4 -30 10 -40 q-6 18 -10 40z"/></g></g>
+      <g id="mina"><rect x="-6" y="-120" width="12" height="120" fill="url(#wall)"/><rect x="-9" y="-92" width="18" height="6" fill="#bfae86"/><path d="M-6 -120 L0 -140 L6 -120z" fill="#1c7a55"/><circle cx="0" cy="-146" r="3" fill="#e0b14a"/></g>
+    </defs>
+    <rect width="800" height="300" fill="url(#sky)"/>
+    <g fill="#f8f0d8" opacity=".8"><circle cx="60" cy="40" r="1.4"/><circle cx="140" cy="80" r="1"/><circle cx="230" cy="30" r="1.6"/><circle cx="330" cy="70" r="1"/><circle cx="460" cy="28" r="1.3"/><circle cx="560" cy="62" r="1"/><circle cx="700" cy="36" r="1.5"/><circle cx="760" cy="90" r="1"/><circle cx="400" cy="110" r="1"/></g>
+    <path d="M668 52 a24 24 0 1 0 22 34 a19 19 0 1 1 -22 -34z" fill="#f3d58a"/>
+    <!-- airport -->
+    <g class="scn" id="g-airport">
+      <path d="M520 95 l70 -10 l14 -10 l8 2 l-6 12 l40 -4 l6 4 l-44 10 l-10 18 l-8 0 l4 -16 l-60 8z" fill="#d9e2dc" opacity=".85"/>
+      <rect x="0" y="236" width="800" height="64" fill="#1b3a31"/>
+      <g fill="#f4ecd9"><path d="M40 210 L110 150 L180 210z"/><path d="M180 210 L250 150 L320 210z"/><path d="M320 210 L390 150 L460 210z"/><path d="M460 210 L530 150 L600 210z"/><path d="M600 210 L670 150 L740 210z"/></g>
+      <g fill="#c7b58c"><path d="M110 150 L180 210 L150 210z"/><path d="M250 150 L320 210 L290 210z"/><path d="M390 150 L460 210 L430 210z"/><path d="M530 150 L600 210 L570 210z"/><path d="M670 150 L740 210 L710 210z"/></g>
+      <g fill="#9e8b62"><rect x="176" y="210" width="6" height="28"/><rect x="316" y="210" width="6" height="28"/><rect x="456" y="210" width="6" height="28"/><rect x="596" y="210" width="6" height="28"/></g>
+      <rect x="40" y="210" width="700" height="6" fill="#e8dcc0"/>
+      <ellipse cx="390" cy="236" rx="300" ry="14" fill="url(#glow)"/>
+    </g>
+    <!-- taxi -->
+    <g class="scn" id="g-taxi">
+      <rect x="0" y="222" width="800" height="78" fill="#22302c"/>
+      <rect x="0" y="216" width="800" height="8" fill="#8c7d5c"/>
+      <g fill="#e0b14a"><rect x="40" y="258" width="50" height="5"/><rect x="170" y="258" width="50" height="5"/><rect x="300" y="258" width="50" height="5"/><rect x="430" y="258" width="50" height="5"/><rect x="560" y="258" width="50" height="5"/><rect x="690" y="258" width="50" height="5"/></g>
+      <use href="#palm" x="90" y="216"/><use href="#palm" x="250" y="216"/><use href="#palm" x="610" y="216"/><use href="#palm" x="740" y="216"/>
+      <g transform="translate(330 196)">
+        <ellipse cx="80" cy="50" rx="92" ry="8" fill="#000" opacity=".35"/>
+        <path d="M0 40 q0 -18 18 -20 l30 -2 l22 -22 h70 l26 22 l20 3 q16 3 16 19 v8 h-202z" fill="#f3efe6"/>
+        <path d="M54 16 l18 -16 h28 v16z" fill="#2f5d58"/><path d="M106 16 v-16 h30 l18 16z" fill="#2f5d58"/>
+        <rect x="0" y="34" width="202" height="6" fill="#0d5a46"/>
+        <rect x="84" y="-12" width="34" height="10" rx="2" fill="#e0b14a"/>
+        <circle cx="42" cy="48" r="15" fill="#151a18"/><circle cx="42" cy="48" r="6" fill="#8a8f8c"/>
+        <circle cx="160" cy="48" r="15" fill="#151a18"/><circle cx="160" cy="48" r="6" fill="#8a8f8c"/>
+        <rect x="194" y="26" width="10" height="6" rx="2" fill="#f8e7a8"/>
+      </g>
+    </g>
+    <!-- hotel and the masjid -->
+    <g class="scn" id="g-hotel">
+      <ellipse cx="610" cy="170" rx="160" ry="90" fill="url(#glow)"/>
+      <use href="#mina" x="520" y="230"/><use href="#mina" x="700" y="230"/>
+      <rect x="540" y="182" width="150" height="48" fill="url(#wall)"/>
+      <path d="M570 182 q45 -78 90 0z" fill="url(#dome)"/><rect x="612" y="96" width="6" height="12" fill="#e0b14a"/><circle cx="615" cy="94" r="4" fill="#e0b14a"/>
+      <rect x="0" y="230" width="800" height="70" fill="#1d332c"/>
+      <rect x="70" y="80" width="230" height="150" fill="#ddd2b8"/><rect x="70" y="80" width="230" height="10" fill="#b8a77f"/>
+      <g fill="#f6d88a"><rect x="92" y="104" width="26" height="22"/><rect x="138" y="104" width="26" height="22" opacity=".45"/><rect x="184" y="104" width="26" height="22"/><rect x="230" y="104" width="26" height="22"/><rect x="92" y="144" width="26" height="22" opacity=".45"/><rect x="138" y="144" width="26" height="22"/><rect x="184" y="144" width="26" height="22"/><rect x="230" y="144" width="26" height="22" opacity=".45"/></g>
+      <path d="M160 230 v-34 q25 -26 50 0 v34z" fill="#0d5a46"/><rect x="120" y="184" width="130" height="8" fill="#0d5a46"/>
+      <use href="#palm" x="330" y="230"/>
+    </g>
+    <!-- talk: the masjid up close -->
+    <g class="scn" id="g-talk">
+      <ellipse cx="400" cy="170" rx="300" ry="120" fill="url(#glow)"/>
+      <use href="#mina" x="210" y="240" transform="scale(1)"/><use href="#mina" x="590" y="240"/>
+      <rect x="250" y="176" width="300" height="64" fill="url(#wall)"/>
+      <g fill="#b8a77f"><path d="M280 240 v-30 q15 -18 30 0 v30z"/><path d="M340 240 v-30 q15 -18 30 0 v30z"/><path d="M430 240 v-30 q15 -18 30 0 v30z"/><path d="M490 240 v-30 q15 -18 30 0 v30z"/></g>
+      <path d="M335 176 q65 -118 130 0z" fill="url(#dome)"/><rect x="397" y="48" width="6" height="16" fill="#e0b14a"/><circle cx="400" cy="46" r="5" fill="#e0b14a"/>
+      <rect x="0" y="240" width="800" height="60" fill="#e6dcc6"/><rect x="0" y="240" width="800" height="4" fill="#c7b893"/>
+      <use href="#palm" x="90" y="240"/><use href="#palm" x="710" y="240"/>
+    </g>
+  </svg>
+  <div class="place" id="place"></div>
+</section>
+
+<style>
+main{padding-block:22px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px)}
+h1,h2{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px}
+.lede{color:var(--soft);max-width:62ch;margin:0 0 18px}
+.btn{background:var(--green);color:#fff;border:0;border-radius:12px;padding:12px 20px;min-height:46px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0 20px}
+.pick button{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px;text-align:left;min-height:64px}
+.pick button[aria-pressed=true]{border-color:var(--green);background:var(--goldbg)}
+.pick .ar{font-size:22px;display:block;text-align:right}
+.note{font-size:14px;color:var(--soft)}
+.ear{background:none;border:1.5px solid var(--line);border-radius:999px;min-width:36px;height:36px;display:inline-grid;place-items:center;color:var(--green);flex:none}
+.ear svg{width:16px;height:16px}
+.audio-off .ear{display:none}
+.notr .tr{display:none}.noen .en{display:none}
+.tr{font-style:italic;color:var(--soft);font-size:14px}
+.en{color:var(--soft);font-size:14px}
+</style>
+<main class="wrap" id="play" aria-live="polite"></main>
+
+<style>
+.verse{background:var(--deep);color:#f2ecdf;border-radius:14px;padding:18px 20px;margin:6px 0 18px}
+.verse .ar{font-family:Amiri,serif;font-size:clamp(22px,3.4vw,30px);text-align:right}
+.verse mark{background:none;color:#e0b14a;border-bottom:2px solid #e0b14a}
+.verse .en,.verse .tr{color:#c9d3cd}
+.verse small{display:block;color:#e0b14a;font-size:13px;margin-bottom:4px}
+.root{display:flex;gap:8px;direction:rtl;margin:4px 0 14px}
+.root span{width:54px;height:54px;border-radius:12px;background:var(--goldbg);color:var(--gold);display:grid;place-items:center;font:700 30px Amiri,serif}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:20px}
+.word{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.word div{flex:1}.word .ar{font-size:24px;line-height:1.6}
+</style>
+
+<style>
+.log{display:flex;flex-direction:column;gap:10px;margin:6px 0 18px}
+.b{max-width:88%;border-radius:16px;padding:10px 14px;display:flex;gap:10px;align-items:flex-start}
+.b .t{flex:1}.b .ar{font-size:clamp(20px,2.8vw,24px);line-height:1.8;display:block}
+.b.npc{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.b.me{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
+.b.me .en,.b.me .tr{color:#d6eee5}.b.me .ear{border-color:rgba(255,255,255,.4);color:#fff}
+.b .who{font-size:12px;font-weight:600;color:var(--gold);display:block}
+.b.skip{opacity:.7}
+.fix{align-self:flex-end;max-width:88%;background:var(--goldbg);border-radius:12px;padding:8px 12px;font-size:14px}
+.fix .ar{font-size:20px;display:block}
+.turn{border-top:1px dashed var(--line);padding-top:16px}
+.cue{font-weight:600;margin:0 0 10px}
+.opts{display:grid;gap:8px;margin-bottom:16px}
+.opt{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;background:var(--bg)}
+.opt .t{flex:1}.opt .ar{font-size:clamp(21px,3vw,26px);line-height:1.8;display:block}
+.opt.best{border-color:var(--gold)}
+.ok{color:var(--green);font-weight:700}.miss{color:var(--bad);text-decoration:underline wavy}
+.microw{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--green);color:#fff;display:grid;place-items:center;flex:none;position:relative}
+.mic svg{width:30px;height:30px}
+.mic.on{background:var(--bad)}
+.mic.on::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--bad);animation:pulse 1.2s ease-out infinite}
+@keyframes pulse{from{transform:scale(.9);opacity:1}to{transform:scale(1.25);opacity:0}}
+.heard{flex:1;min-width:200px}
+.heard .ar{font-size:20px}
+.links{display:flex;gap:16px;margin-top:12px;flex-wrap:wrap}
+.links button{background:none;border:0;color:var(--green);text-decoration:underline;padding:8px 0;font-size:15px}
+.typer{display:none;gap:8px;margin-top:10px}
+.typer.show{display:flex}
+.typer input{flex:1;font-size:18px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+.msg{min-height:24px;font-size:15px}
+.msg.bad{color:var(--bad)}
+.stars{font-size:28px;color:var(--gold);letter-spacing:4px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.sum div{background:var(--bg);border-radius:12px;padding:12px}
+.sum b{display:block;font-size:28px;color:var(--green)}
+.rootlist{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.rootlist span{background:var(--goldbg);color:var(--gold);border-radius:10px;padding:4px 12px;font:700 22px Amiri,serif}
+@media(max-width:600px){.b,.fix{max-width:96%}.mic{width:68px;height:68px}}
+</style>
+
+<script>
+{
+const ICON_EAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></svg>';
+const ICON_MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+
+const SCENES=[
+{id:'airport',name:'Airport',place:'Passport control, Madinah airport',npc:'Officer',
+ warm:{from:"From the travel du'a",ar:'اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي <mark>سَفَرِنَا</mark> هَٰذَا الْبِرَّ وَالتَّقْوَىٰ',tr:"Allāhumma innā nas'aluka fī safarinā hādhā l-birra wa t-taqwā",en:'O Allah, we ask You on this journey of ours for righteousness and mindfulness of You.',root:['س','ف','ر'],
+  words:[{ar:'سَفَرٌ',tr:'safar',en:'a journey'},{ar:'مُسَافِرٌ',tr:'musāfir',en:'a traveler'},{ar:'جَوَازُ السَّفَرِ',tr:'jawāz as-safar',en:'passport (the travel permit)'},{ar:'سِفَارَةٌ',tr:'sifārah',en:'an embassy'}]},
+ start:'a1',nodes:{
+  a1:{cue:'The officer looks up. Greet him.',opts:[
+   {ar:'السَّلَامُ عَلَيْكُمْ',tr:'as-salāmu ʿalaykum',en:'Peace be upon you.',next:'a2'},
+   {ar:'مَسَاءُ الْخَيْرِ',tr:'masāʾu l-khayr',en:'Good evening.',next:'a2'}]},
+  a2:{npc:{ar:{m:'وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ. جَوَازَ السَّفَرِ، مِنْ فَضْلِكَ.',f:'وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ. جَوَازَ السَّفَرِ، مِنْ فَضْلِكِ.'},tr:{m:'wa ʿalaykumu s-salām wa raḥmatu llāh. jawāza s-safar, min faḍlik.',f:'wa ʿalaykumu s-salām wa raḥmatu llāh. jawāza s-safar, min faḍliki.'},en:"And peace be upon you, and God's mercy. Your passport, please."},
+   cue:'Hand it over.',opts:[
+   {ar:'تَفَضَّلْ، هَٰذَا جَوَازُ سَفَرِي.',tr:'tafaḍḍal, hādhā jawāzu safarī.',en:'Here you go, this is my passport.',next:'a3'}]},
+  a3:{npc:{ar:{m:'مِنْ أَيْنَ أَنْتَ؟',f:'مِنْ أَيْنَ أَنْتِ؟'},tr:{m:'min ayna anta?',f:'min ayna anti?'},en:'Where are you from?'},
+   cue:'Tell him where you are from.',opts:[
+   {ar:'أَنَا مِنْ نَيْجِيرِيَا.',tr:'anā min Nayjīriyā.',en:'I am from Nigeria.',next:'a4'},
+   {ar:'أَنَا مِنْ أَمْرِيكَا.',tr:'anā min Amrīkā.',en:'I am from America.',next:'a4'},
+   {ar:'أَنَا مِنْ بِرِيطَانِيَا.',tr:'anā min Barīṭāniyā.',en:'I am from Britain.',next:'a4'}]},
+  a4:{npc:{ar:{m:'مَا سَبَبُ زِيَارَتِكَ؟',f:'مَا سَبَبُ زِيَارَتِكِ؟'},tr:{m:'mā sababu ziyāratik?',f:'mā sababu ziyāratiki?'},en:'What is the reason for your visit?'},
+   cue:'Why have you come?',opts:[
+   {ar:'جِئْتُ لِأَدْرُسَ اللُّغَةَ الْعَرَبِيَّةَ.',tr:'jiʾtu li-adrusa l-lughata l-ʿarabiyyah.',en:'I came to study the Arabic language.',next:'a5'},
+   {ar:'جِئْتُ لِلْعُمْرَةِ.',tr:'jiʾtu lil-ʿumrah.',en:'I came for Umrah.',next:'a5u'}]},
+  a5:{npc:{ar:{m:'مَا شَاءَ اللهُ! كَمْ يَوْمًا سَتَبْقَى؟',f:'مَا شَاءَ اللهُ! كَمْ يَوْمًا سَتَبْقَيْنَ؟'},tr:{m:'mā shāʾa llāh! kam yawman satabqā?',f:'mā shāʾa llāh! kam yawman satabqayn?'},en:'Mashallah! How many days will you stay?'},
+   cue:'Thirty days, God willing.',opts:[
+   {ar:'سَأَبْقَى ثَلَاثِينَ يَوْمًا، إِنْ شَاءَ اللهُ.',tr:'sa-abqā thalāthīna yawman, in shāʾa llāh.',en:'I will stay thirty days, God willing.',next:'a6'}]},
+  a5u:{npc:{ar:{m:'تَقَبَّلَ اللهُ مِنْكَ! كَمْ يَوْمًا سَتَبْقَى؟',f:'تَقَبَّلَ اللهُ مِنْكِ! كَمْ يَوْمًا سَتَبْقَيْنَ؟'},tr:{m:'taqabbala llāhu minka! kam yawman satabqā?',f:'taqabbala llāhu minki! kam yawman satabqayn?'},en:'May God accept it from you! How many days will you stay?'},
+   cue:'Thirty days, God willing.',opts:[
+   {ar:'سَأَبْقَى ثَلَاثِينَ يَوْمًا، إِنْ شَاءَ اللهُ.',tr:'sa-abqā thalāthīna yawman, in shāʾa llāh.',en:'I will stay thirty days, God willing.',next:'a6'}]},
+  a6:{npc:{ar:{m:'أَهْلًا وَسَهْلًا بِكَ فِي الْمَدِينَةِ الْمُنَوَّرَةِ.',f:'أَهْلًا وَسَهْلًا بِكِ فِي الْمَدِينَةِ الْمُنَوَّرَةِ.'},tr:{m:'ahlan wa sahlan bika fi l-madīnati l-munawwarah.',f:'ahlan wa sahlan biki fi l-madīnati l-munawwarah.'},en:'Welcome to Madinah, the Illuminated.'},
+   cue:'Thank him the way Muslims do.',opts:[
+   {ar:'جَزَاكَ اللهُ خَيْرًا.',tr:'jazāka llāhu khayran.',en:'May God reward you with good.',next:'end'}]}
+ }},
+{id:'taxi',name:'Taxi',place:'The road into the city',npc:'Driver',
+ warm:{from:"Surat Al ʿImran 3:185",ar:'وَإِنَّمَا تُوَفَّوْنَ <mark>أُجُورَكُمْ</mark> يَوْمَ الْقِيَامَةِ',tr:'wa innamā tuwaffawna ujūrakum yawma l-qiyāmah',en:'And you will only be paid your full rewards on the Day of Resurrection.',root:['أ','ج','ر'],
+  words:[{ar:'أَجْرٌ',tr:'ajr',en:'a reward, a wage'},{ar:'أُجْرَةٌ',tr:'ujrah',en:'a fare, a fee'},{ar:'إِيجَارٌ',tr:'ījār',en:'rent'},{ar:'اسْتَأْجَرَ',tr:'istaʾjara',en:'he hired, he rented'}]},
+ start:'t1',nodes:{
+  t1:{npc:{ar:'السَّلَامُ عَلَيْكُمْ! إِلَى أَيْنَ؟',tr:'as-salāmu ʿalaykum! ilā ayn?',en:'Peace be upon you! Where to?'},
+   cue:'Return his greeting and name your hotel.',opts:[
+   {ar:'وَعَلَيْكُمُ السَّلَامُ. إِلَى فُنْدُقِ النُّورِ، مِنْ فَضْلِكَ.',tr:'wa ʿalaykumu s-salām. ilā funduqi n-nūr, min faḍlik.',en:'And peace be upon you. To the Al-Nur Hotel, please.',next:'t2'}]},
+  t2:{npc:{ar:{m:'فُنْدُقُ النُّورِ قَرِيبٌ مِنَ الْمَسْجِدِ النَّبَوِيِّ. تَفَضَّلْ.',f:'فُنْدُقُ النُّورِ قَرِيبٌ مِنَ الْمَسْجِدِ النَّبَوِيِّ. تَفَضَّلِي.'},tr:{m:'funduqu n-nūri qarībun mina l-masjidi n-nabawī. tafaḍḍal.',f:'funduqu n-nūri qarībun mina l-masjidi n-nabawī. tafaḍḍalī.'},en:"Al-Nur Hotel is close to the Prophet's Mosque. Please, get in."},
+   cue:'Ask him something before you go.',opts:[
+   {ar:'كَمِ الْأُجْرَةُ؟',tr:'kami l-ujrah?',en:'How much is the fare?',next:'t3'},
+   {ar:'هَلِ الطَّرِيقُ طَوِيلٌ؟',tr:'hali ṭ-ṭarīqu ṭawīl?',en:'Is the road long?',next:'t3b'}]},
+  t3b:{npc:{ar:'لَا، عِشْرُونَ دَقِيقَةً تَقْرِيبًا.',tr:'lā, ʿishrūna daqīqatan taqrīban.',en:'No, about twenty minutes.'},
+   cue:'Now ask the fare.',opts:[
+   {ar:'كَمِ الْأُجْرَةُ؟',tr:'kami l-ujrah?',en:'How much is the fare?',next:'t3'}]},
+  t3:{npc:{ar:'خَمْسُونَ رِيَالًا.',tr:'khamsūna riyālan.',en:'Fifty riyals.'},
+   cue:'Bargain, or accept.',opts:[
+   {ar:'هَٰذَا كَثِيرٌ! أَرْبَعُونَ؟',tr:'hādhā kathīr! arbaʿūn?',en:"That's a lot! Forty?",next:'t4'},
+   {ar:'حَسَنًا، لَا بَأْسَ.',tr:'ḥasanan, lā baʾs.',en:'Fine, no problem.',next:'t5'}]},
+  t4:{npc:{ar:{m:'خَمْسَةٌ وَأَرْبَعُونَ، وَلَكَ الْأَجْرُ!',f:'خَمْسَةٌ وَأَرْبَعُونَ، وَلَكِ الْأَجْرُ!'},tr:{m:'khamsatun wa arbaʿūn, wa laka l-ajr!',f:'khamsatun wa arbaʿūn, wa laki l-ajr!'},en:'Forty-five, and the reward is yours!'},
+   cue:'He made a pun on ajr. Agree.',opts:[
+   {ar:'اتَّفَقْنَا!',tr:'ittafaqnā!',en:'Deal!',next:'t5'}]},
+  t5:{npc:{ar:'وَصَلْنَا، الْحَمْدُ لِلّٰهِ.',tr:'waṣalnā, al-ḥamdu lillāh.',en:'We have arrived, praise be to God.'},
+   cue:'Thank him and pay.',opts:[
+   {ar:'شُكْرًا جَزِيلًا. هَٰذِهِ الْأُجْرَةُ.',tr:'shukran jazīlan. hādhihi l-ujrah.',en:'Thank you very much. Here is the fare.',next:'end'}]}
+ }},
+{id:'hotel',name:'Hotel',place:'Al-Nur Hotel, near the Prophet’s Mosque',npc:'Receptionist',
+ warm:{from:'Surat Al-Muʾminun 23:29, said when arriving somewhere',ar:'رَبِّ أَنْزِلْنِي <mark>مُنْزَلًا</mark> مُبَارَكًا وَأَنْتَ خَيْرُ الْمُنْزِلِينَ',tr:'rabbi anzilnī munzalan mubārakan wa anta khayru l-munzilīn',en:'My Lord, let me land at a blessed landing place, for You are the best to accommodate.',root:['ن','ز','ل'],
+  words:[{ar:'نَزَلَ',tr:'nazala',en:'he came down, he stayed (at a hotel)'},{ar:'مَنْزِلٌ',tr:'manzil',en:'a home, a house'},{ar:'نُزُلٌ',tr:'nuzul',en:'an inn, a place of lodging'},{ar:'نَزِيلٌ',tr:'nazīl',en:'a hotel guest'}]},
+ start:'h1',nodes:{
+  h1:{npc:{ar:{m:'أَهْلًا وَسَهْلًا! كَيْفَ أُسَاعِدُكَ؟',f:'أَهْلًا وَسَهْلًا! كَيْفَ أُسَاعِدُكِ؟'},tr:{m:'ahlan wa sahlan! kayfa usāʿiduk?',f:'ahlan wa sahlan! kayfa usāʿiduki?'},en:'Welcome! How can I help you?'},
+   cue:'Tell him you have a booking.',opts:[
+   {ar:'عِنْدِي حَجْزٌ لِثَلَاثِينَ لَيْلَةً.',tr:'ʿindī ḥajzun li-thalāthīna laylah.',en:'I have a reservation for thirty nights.',next:'h2'}]},
+  h2:{npc:{ar:{m:'مَا اسْمُكَ؟',f:'مَا اسْمُكِ؟'},tr:{m:'ma smuk?',f:'ma smuki?'},en:'What is your name?'},
+   cue:'Say "my name is" and then your own name.',opts:[
+   {ar:'اسْمِي ...',tr:'ismī ...',en:'My name is ...',next:'h3',free:'اسمي',freeTr:'ismi'}]},
+  h3:{npc:{ar:{m:'تَفَضَّلْ، هَٰذَا مِفْتَاحُكَ. غُرْفَتُكَ فِي الطَّابِقِ الثَّانِي.',f:'تَفَضَّلِي، هَٰذَا مِفْتَاحُكِ. غُرْفَتُكِ فِي الطَّابِقِ الثَّانِي.'},tr:{m:'tafaḍḍal, hādhā miftāḥuk. ghurfatuka fi ṭ-ṭābiqi th-thānī.',f:'tafaḍḍalī, hādhā miftāḥuki. ghurfatuki fi ṭ-ṭābiqi th-thānī.'},en:'Here you are, this is your key. Your room is on the second floor.'},
+   cue:'Ask a question.',opts:[
+   {ar:'مَتَى الْفُطُورُ؟',tr:'matā l-fuṭūr?',en:'When is breakfast?',next:'h4'},
+   {ar:'أَيْنَ الْمِصْعَدُ؟',tr:'ayna l-miṣʿad?',en:'Where is the elevator?',next:'h4b'}]},
+  h4:{npc:{ar:'الْفُطُورُ بَعْدَ صَلَاةِ الْفَجْرِ، مِنَ السَّادِسَةِ إِلَى الْعَاشِرَةِ.',tr:'al-fuṭūru baʿda ṣalāti l-fajr, mina s-sādisati ila l-ʿāshirah.',en:'Breakfast is after the Fajr prayer, from six until ten.'},
+   cue:'Ask another question, or thank him.',opts:[
+   {ar:'أَيْنَ الْمِصْعَدُ؟',tr:'ayna l-miṣʿad?',en:'Where is the elevator?',next:'h4b'},
+   {ar:'شُكْرًا جَزِيلًا.',tr:'shukran jazīlan.',en:'Thank you very much.',next:'h5'}]},
+  h4b:{npc:{ar:'الْمِصْعَدُ عَلَى الْيَمِينِ.',tr:'al-miṣʿadu ʿala l-yamīn.',en:'The elevator is on the right.'},
+   cue:'Ask another question, or thank him.',opts:[
+   {ar:'مَتَى الْفُطُورُ؟',tr:'matā l-fuṭūr?',en:'When is breakfast?',next:'h4'},
+   {ar:'شُكْرًا جَزِيلًا.',tr:'shukran jazīlan.',en:'Thank you very much.',next:'h5'}]},
+  h5:{npc:{ar:'عَفْوًا. نَوْمًا هَنِيئًا!',tr:'ʿafwan. nawman hanīʾan!',en:"You're welcome. Sleep well!"},
+   cue:'Wish him a good night.',opts:[
+   {ar:'تُصْبِحُ عَلَى خَيْرٍ.',tr:'tuṣbiḥu ʿalā khayr.',en:'Good night (may you wake to goodness).',next:'end'}]}
+ }},
+{id:'talk',name:'Ustadh Hamid',place:'Outside the Prophet’s Mosque, after ʿIsha',npc:'Ustadh Hamid',
+ start:'k1',nodes:{
+  k1:{npc:{ar:{m:'السَّلَامُ عَلَيْكُمْ! أَنَا الْأُسْتَاذُ حَامِدٌ، مُنَسِّقُ الْبَرْنَامَجِ. أَهْلًا بِكَ! كَيْفَ كَانَتْ رِحْلَتُكَ؟',f:'السَّلَامُ عَلَيْكُمْ! أَنَا الْأُسْتَاذُ حَامِدٌ، مُنَسِّقُ الْبَرْنَامَجِ. أَهْلًا بِكِ! كَيْفَ كَانَتْ رِحْلَتُكِ؟'},
+    tr:{m:'as-salāmu ʿalaykum! ana l-ustādhu Ḥāmid, munassiqu l-barnāmaj. ahlan bik! kayfa kānat riḥlatuk?',f:'as-salāmu ʿalaykum! ana l-ustādhu Ḥāmid, munassiqu l-barnāmaj. ahlan biki! kayfa kānat riḥlatuki?'},
+    en:'Peace be upon you! I am Ustadh Hamid, the program coordinator. Welcome! How was your journey?'},
+   cue:'Return his salam in your head, then tell him how the journey went.',opts:[
+   {ar:'كَانَتْ رِحْلَتِي طَوِيلَةً، لَكِنَّهَا جَمِيلَةٌ.',tr:'kānat riḥlatī ṭawīlatan, lākinnahā jamīlah.',en:'My journey was long, but it was beautiful.',next:'k2'},
+   {ar:'الْحَمْدُ لِلّٰهِ، كَانَتْ رِحْلَةً مُرِيحَةً.',tr:'al-ḥamdu lillāh, kānat riḥlatan murīḥah.',en:'Praise be to God, it was a comfortable journey.',next:'k2'}]},
+  k2:{npc:{ar:{m:'الْحَمْدُ لِلّٰهِ عَلَى السَّلَامَةِ. لِمَاذَا تَتَعَلَّمُ الْعَرَبِيَّةَ؟',f:'الْحَمْدُ لِلّٰهِ عَلَى السَّلَامَةِ. لِمَاذَا تَتَعَلَّمِينَ الْعَرَبِيَّةَ؟'},tr:{m:'al-ḥamdu lillāhi ʿala s-salāmah. limādhā tataʿallamu l-ʿarabiyyah?',f:'al-ḥamdu lillāhi ʿala s-salāmah. limādhā tataʿallamīna l-ʿarabiyyah?'},en:'Thank God you arrived safely. Why are you learning Arabic?'},
+   cue:'Tell him why.',opts:[
+   {ar:'أَقْرَأُ الْقُرْآنَ، وَأُرِيدُ أَنْ أَتَكَلَّمَ بِالْعَرَبِيَّةِ.',tr:'aqraʾu l-qurʾān, wa urīdu an atakallama bil-ʿarabiyyah.',en:'I read the Quran, and I want to speak Arabic.',next:'k3'},
+   {ar:'أُرِيدُ أَنْ أَفْهَمَ الْقُرْآنَ بِلَا تَرْجَمَةٍ.',tr:'urīdu an afhama l-qurʾāna bilā tarjamah.',en:'I want to understand the Quran without a translation.',next:'k3'}]},
+  k3:{npc:{ar:{m:'نِيَّةٌ طَيِّبَةٌ! هَلْ نَزَلْتَ فِي فُنْدُقٍ قَرِيبٍ؟',f:'نِيَّةٌ طَيِّبَةٌ! هَلْ نَزَلْتِ فِي فُنْدُقٍ قَرِيبٍ؟'},tr:{m:'niyyatun ṭayyibah! hal nazalta fī funduqin qarīb?',f:'niyyatun ṭayyibah! hal nazalti fī funduqin qarīb?'},en:'A good intention! Are you staying at a hotel nearby?'},
+   cue:'He used nazala, from tonight’s root. Use it back.',opts:[
+   {ar:'نَعَمْ، نَزَلْتُ فِي فُنْدُقِ النُّورِ.',tr:'naʿam, nazaltu fī funduqi n-nūr.',en:'Yes, I am staying at the Al-Nur Hotel.',next:'k4'}]},
+  k4:{npc:{ar:'مُمْتَازٌ! الدَّرْسُ الْأَوَّلُ غَدًا بَعْدَ صَلَاةِ الظُّهْرِ.',tr:'mumtāz! ad-darsu l-awwalu ghadan baʿda ṣalāti ẓ-ẓuhr.',en:'Excellent! The first lesson is tomorrow after the Dhuhr prayer.'},
+   cue:'Promise to be there, or ask where the class is.',opts:[
+   {ar:'إِنْ شَاءَ اللهُ، سَأَكُونُ هُنَاكَ.',tr:'in shāʾa llāh, sa-akūnu hunāk.',en:'God willing, I will be there.',next:'k5'},
+   {ar:'أَيْنَ الْفَصْلُ؟',tr:'ayna l-faṣl?',en:'Where is the classroom?',next:'k4b'}]},
+  k4b:{npc:{ar:'الْفَصْلُ فِي الْمَعْهَدِ، قُرْبَ بَابِ السَّلَامِ.',tr:'al-faṣlu fi l-maʿhad, qurba bābi s-salām.',en:'The class is in the institute, near Bab as-Salam.'},
+   cue:'Now promise to be there.',opts:[
+   {ar:'إِنْ شَاءَ اللهُ، سَأَكُونُ هُنَاكَ.',tr:'in shāʾa llāh, sa-akūnu hunāk.',en:'God willing, I will be there.',next:'k5'}]},
+  k5:{npc:{ar:{m:'بَارَكَ اللهُ فِيكَ. فِي أَمَانِ اللهِ.',f:'بَارَكَ اللهُ فِيكِ. فِي أَمَانِ اللهِ.'},tr:{m:'bāraka llāhu fīk. fī amāni llāh.',f:'bāraka llāhu fīki. fī amāni llāh.'},en:'May God bless you. Go in God’s protection.'},
+   cue:'Return the blessing and say goodbye.',opts:[
+   {ar:'وَفِيكَ بَارَكَ اللهُ. مَعَ السَّلَامَةِ.',tr:'wa fīka bāraka llāh. maʿa s-salāmah.',en:'And may God bless you too. Goodbye.',next:'end'}]}
+ }}
+];
+const STEPS=['Airport','Taxi','Hotel','Ustadh Hamid'];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='qul.day1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+let st=Object.assign({g:null,scene:-1,spoken:0,skipped:0,done:[],audio:false,tr:false,en:true,typed:0},load()||{});
+const G=x=>x&&typeof x==='object'?x[st.g||'f']:x;
+
+/* toggles */
+function applyPrefs(){
+  document.body.classList.toggle('audio-off',!canSpeak());
+  document.body.classList.toggle('notr',!st.tr);
+  document.body.classList.toggle('noen',!st.en);
+  $('#tAudio').setAttribute('aria-pressed',st.audio);$('#tTr').setAttribute('aria-pressed',st.tr);$('#tEn').setAttribute('aria-pressed',st.en);
+  $('#tAudio').style.display=canSpeak()?'':'none';
+}
+$('#tAudio').onclick=()=>{st.audio=!st.audio;save();applyPrefs()};
+$('#tTr').onclick=()=>{st.tr=!st.tr;save();applyPrefs()};
+$('#tEn').onclick=()=>{st.en=!st.en;save();applyPrefs()};
+
+/* capabilities */
+/* The browser's own Arabic speech recognition, wrapped in a small listener object */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function makeDict(){
+  if(!SR)return null;
+  let rec=null,cbP=()=>{},cbF=()=>{},cbS=()=>{},done=null;
+  return{onPartial(f){cbP=f},onFinal(f){cbF=f},onState(f){cbS=f},
+    start(){return new Promise((res,rej)=>{let started=false;
+      try{rec=new SR();rec.lang='ar-SA';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1}catch(e){rej({code:'failed'});return}
+      rec.onstart=()=>{started=true;cbS({state:'listening'});res()};
+      rec.onresult=e=>{let p='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)cbF({text:r[0].transcript});else p+=r[0].transcript}if(p)cbP({text:p})};
+      rec.onerror=e=>{const c=(e.error==='not-allowed'||e.error==='service-not-allowed')?'not_granted':e.error;if(!started)rej({code:c})};
+      rec.onend=()=>{rec=null;cbS({state:'idle'});if(done){done();done=null}};
+      try{rec.start()}catch(e){rej({code:'failed'})}})},
+    stop(){return new Promise(r=>{if(!rec){r();return}done=r;try{rec.stop()}catch(e){r()}setTimeout(r,1500)})}};
+}
+let dict=makeDict();
+/* The browser's own Arabic voice, when the device has one */
+const synth=('speechSynthesis' in window)?window.speechSynthesis:null;
+let arVoice=null;
+function pickVoice(){if(!synth)return;const v=synth.getVoices();arVoice=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null;applyPrefs()}
+function canSpeak(){return !!arVoice}
+function strip(s){return String(s).replace(/<[^>]+>/g,'')}
+function say(text){
+  if(!synth||!arVoice)return;
+  const t=strip(text).replace(/\.\.\./g,'');
+  try{synth.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=arVoice;u.lang=arVoice.lang;u.rate=.85;synth.speak(u)}catch(e){}
+}
+function track(name){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'qul-'+name,title:'Qul '+name,event:true})}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();say(b.dataset.say)}});
+const ear=t=>`<button class="ear" data-say="${esc(strip(t))}" aria-label="Listen">${ICON_EAR}</button>`;
+
+/* scene picture */
+function setPicture(i){
+  const ids=['airport','taxi','hotel','talk'];
+  document.querySelectorAll('g.scn').forEach(g=>g.classList.toggle('show',g.id==='g-'+ids[Math.max(0,Math.min(3,i))]));
+  const places=SCENES.map(S=>S.place);
+  $('#place').innerHTML=i<0?'<b>Madinah</b> · your first night':i>3?'<b>Day 1</b> complete':'<b>'+esc(STEPS[i])+'</b> · '+esc(places[i]);
+  $('#steps').innerHTML=STEPS.map((s,k)=>`<div class="${k===i?'on':st.done.includes(k)?'done':''}">${st.done.includes(k)?'✓ ':''}${esc(s)}</div>`).join('');
+}
+
+/* normalising and matching */
+function normAr(s){return String(s).replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ء-ي\s]/g,' ').replace(/\s+/g,' ').trim()}
+function normLat(s){return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[ʿʾ'`’\-]/g,'').replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim()}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function close(a,b){if(a===b)return true;const L=Math.max(a.length,b.length);return L>3&&lev(a,b)<=(L>6?2:1)}
+function cover(target,heard){
+  const t=target.split(' ').filter(Boolean),h=heard.split(' ').filter(Boolean);
+  const hit=t.map(w=>h.some(x=>close(w,x)||(w.length>3&&(x.endsWith(w)||w.endsWith(x))&&Math.min(w.length,x.length)>2)));
+  return{score:t.length?hit.filter(Boolean).length/t.length:0,hit};
+}
+function scoreOpt(o,text){
+  if(o.free){const a=normAr(text),l=normLat(text);return(a.includes(o.free)||l.includes(o.freeTr)||/\bmy name\b/.test(l))?1:0}
+  const a=cover(normAr(G(o.ar)),normAr(text)),l=cover(normLat(G(o.tr)),normLat(text));
+  return Math.max(a.score,l.score);
+}
+
+/* intro */
+function intro(){
+  setPicture(-1);
+  $('#play').innerHTML=`<div class="card">
+   <h1>Your first night in Madinah</h1>
+   <p class="lede">You have just landed for a 30-day Arabic program. Tonight you get through passport control, a taxi and your hotel, then you meet your program coordinator. Every line is in Fusha, and you move forward only by saying it out loud.</p>
+   <h3>Who is traveling?</h3>
+   <p class="note">Arabic changes its forms for a man or a woman, so people will speak to you correctly.</p>
+   <div class="pick">
+     <button data-g="f" aria-pressed="${st.g==='f'}"><span class="ar">أُخْتٌ</span>A sister</button>
+     <button data-g="m" aria-pressed="${st.g==='m'}"><span class="ar">أَخٌ</span>A brother</button>
+   </div>
+   <div class="row"><button class="btn" id="go" ${st.g?'':'disabled'}>Begin Day 1</button>${st.done.length?'<button class="btn ghost" id="reset">Start over</button>':''}</div>
+   <p class="note" style="margin-top:16px">Speaking works best in Chrome, and also in Safari and Edge. Your browser will ask for the microphone once. Where it can't listen, you can type your line in Arabic letters or transliteration instead.</p></div>`;
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{st.g=b.dataset.g;save();intro()});
+  $('#go').onclick=()=>{track('begin');const next=[0,1,2,3].find(k=>!st.done.includes(k));next===undefined?finale():next===3?talk():warm(next)};
+  const r=$('#reset');if(r)r.onclick=()=>{st=Object.assign(st,{scene:-1,spoken:0,skipped:0,done:[],typed:0});save();intro()};
+}
+
+/* warm-up */
+function warm(i){
+  const S=SCENES[i],W=S.warm;st.scene=i;save();setPicture(i);
+  $('#play').innerHTML=`<div class="card">
+   <h2>Before the ${esc(S.name.toLowerCase())}: a word you already know</h2>
+   <div class="verse"><small>${esc(W.from)}</small><div class="row" style="flex-wrap:nowrap"><div class="ar" style="flex:1">${W.ar}</div>${ear(W.ar)}</div>
+   <div class="tr">${esc(W.tr)}</div><div class="en">${esc(W.en)}</div></div>
+   <p class="note">The marked word grows from three root letters. Here is what else grows from them, and you will need these tonight.</p>
+   <div class="root">${W.root.map(r=>`<span>${r}</span>`).join('')}</div>
+   <div class="words">${W.words.map(w=>`<div class="word"><div><span class="ar">${esc(w.ar)}</span><div class="tr">${esc(w.tr)}</div><div class="en">${esc(w.en)}</div></div>${ear(w.ar)}</div>`).join('')}</div>
+   <button class="btn" id="go">Start the scene</button></div>`;
+  $('#go').onclick=()=>scene(i);
+}
+
+/* dialogue */
+let cur=null;
+function bubble(who,name,ar,tr,en,extra=''){
+  const d=document.createElement('div');d.className='b '+who+extra;
+  d.innerHTML=`<div class="t">${name?`<span class="who">${esc(name)}</span>`:''}<span class="ar">${esc(ar)}</span><span class="tr">${esc(tr)}</span><div class="en">${esc(en)}</div></div>${ear(ar)}`;
+  $('#log').appendChild(d);return d;
+}
+function scene(i){
+  const S=SCENES[i];setPicture(i);
+  $('#play').innerHTML=`<div class="card"><h2>${esc(S.name)}</h2><div class="log" id="log"></div><div class="turn" id="turn"></div></div>`;
+  step(i,S.start);
+}
+function step(i,id){
+  const S=SCENES[i];
+  if(id==='end'){sceneDone(i);return}
+  const n=S.nodes[id];
+  if(n.npc){bubble('npc',S.npc,G(n.npc.ar),G(n.npc.tr),n.npc.en);if(st.audio)say(G(n.npc.ar))}
+  cur={i,n,mode:'scene'};turnUI();
+}
+function turnUI(){
+  const n=cur.n;
+  $('#turn').innerHTML=`<p class="cue">Your turn. ${esc(n.cue)}</p>
+   <div class="opts">${n.opts.map((o,k)=>`<div class="opt" data-k="${k}"><div class="t"><span class="ar">${esc(G(o.ar))}</span><span class="tr">${esc(G(o.tr))}</span><div class="en">${esc(o.en)}</div></div>${o.free?'':ear(G(o.ar))}</div>`).join('')}</div>
+   ${micBlock(n.opts.length>1?'Say one of these':'Say it')}`;
+  wireTurn();
+  $('#turn').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function micBlock(label){return `<div class="microw"><button class="mic" id="mic" aria-label="${esc(label)}">${ICON_MIC}</button>
+   <div class="heard"><div id="micLabel"><b>${esc(label)}</b><div class="note">Tap the microphone, speak, then tap again.</div></div><div class="msg" id="msg"></div></div></div>
+   <div class="typer" id="typer"><input id="typed" dir="auto" placeholder="Type in Arabic or transliteration" autocomplete="off"><button class="btn" id="typedGo">Check</button></div>
+   <div class="links"><button id="typeBtn">Type instead</button>${cur.mode==='scene'?'<button id="skipBtn">Skip this line</button>':''}</div>`}
+function wireTurn(){
+  refreshMic();
+  $('#mic').onclick=micClick;
+  $('#typeBtn').onclick=()=>{$('#typer').classList.add('show');$('#typed').focus()};
+  const go=()=>{const v=$('#typed').value.trim();if(v)submit(v,false)};
+  $('#typedGo').onclick=go;$('#typed').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+  const sk=$('#skipBtn');if(sk)sk.onclick=()=>accept(0,false);
+}
+function refreshMic(){
+  const m=$('#mic');if(!m)return;
+  if(!dict){m.style.display='none';const t=$('#typer');if(t)t.classList.add('show');const b=$('#typeBtn');if(b)b.style.display='none'}
+  else{m.style.display='';const b=$('#typeBtn');if(b)b.style.display=''}
+}
+
+/* dictation */
+let listening=false,heard='',evalTimer=null,stopping=false;
+function wireDict(){
+  dict.onPartial(({text})=>{const l=$('#msg');if(l&&listening){l.className='msg';l.textContent=(heard+' '+text).trim()}});
+  dict.onFinal(({text})=>{heard=(heard+' '+text).trim();const l=$('#msg');if(l){l.className='msg';l.textContent=heard}
+    if(cur){clearTimeout(evalTimer);evalTimer=setTimeout(()=>{if(cur&&!stopping&&bestOf(heard).s>=.6){const h=heard;stopMic();submit(h,true)}},500)}});
+  dict.onState(({state})=>{const was=listening;listening=state==='listening';const m=$('#mic');if(m)m.classList.toggle('on',listening);
+    /* the browser stopped listening by itself after a pause */
+    if(was&&!listening&&!stopping&&cur){if(heard)submit(heard,true);else{const l=$('#msg');if(l){l.className='msg bad';l.textContent='I didn’t catch anything. Tap and try again.'}}}});
+}
+if(dict)wireDict();
+function micClick(){
+  if(!dict)return;
+  if(listening){stopMic(true);return}
+  heard='';stopping=false;clearTimeout(evalTimer);evalTimer=null;
+  const p=dict.start();
+  $('#msg').className='msg';$('#msg').textContent='Listening…';
+  Promise.resolve(p).catch(err=>{const c=err&&err.code||err;$('#msg').className='msg bad';
+    $('#msg').textContent=c==='not_granted'?'Microphone access was declined, so type your line instead.':'The microphone could not start. Try again, or type instead.';
+    if(c==='not_granted'){dict=null;refreshMic()}});
+}
+function stopMic(check){
+  if(!dict)return;const d=dict;stopping=true;
+  Promise.resolve(d.stop()).catch(()=>{}).then(()=>{listening=false;const m=$('#mic');if(m)m.classList.remove('on');
+    if(check){if(heard)submit(heard,true);else{const l=$('#msg');if(l){l.className='msg bad';l.textContent='I didn’t catch anything. Tap and try again.'}}}});
+}
+
+/* checking a line */
+function bestOf(text){let k=0,s=-1;cur.n.opts.forEach((o,j)=>{const v=scoreOpt(o,text);if(v>s){s=v;k=j}});return{k,s}}
+async function submit(text,spoken){
+  if(!cur||!cur.n)return;
+  const {k,s}=bestOf(text);
+  if(s>=.6){accept(k,spoken,text);return}
+  fail(k,text);
+}
+function fail(k,text,note){
+  const o=cur.n.opts[k];
+  document.querySelectorAll('.opt').forEach(el=>el.classList.toggle('best',+el.dataset.k===k));
+  if(!o.free){
+    const words=G(o.ar).split(' '),c=cover(normAr(G(o.ar)),normAr(text)),cl=cover(normLat(G(o.tr)),normLat(text));
+    const hit=c.score>=cl.score?c.hit:words.map((_,j)=>cl.hit[j]);
+    const el=document.querySelector(`.opt[data-k="${k}"] .ar`);
+    if(el)el.innerHTML=words.map((w,j)=>`<span class="${hit[j]?'ok':'miss'}">${esc(w)}</span>`).join(' ');
+  }
+  const msg=$('#msg');msg.className='msg bad';
+  msg.textContent=(note?note+' ':'')+'Not quite yet. The underlined words were missing, so listen once and try again.';
+}
+function accept(k,spoken,text){
+  const o=cur.n.opts[k],S=SCENES[cur.i];
+  let ar=G(o.ar),tr=G(o.tr);
+  if(o.free&&text){const name=text.replace(/^(اسمي|إسمي|ismi|my name is)\s*/i,'').trim();ar='اسْمِي '+(name||'…');tr='ismī '+(name||'…')}
+  bubble('me','',ar,tr,o.en,spoken?'':' skip');
+  if(spoken)st.spoken++;else if(!text)st.skipped++;else st.typed=(st.typed||0)+1;save();
+  step(cur.i,o.next);
+}
+function sceneDone(i){
+  if(!st.done.includes(i))st.done.push(i);save();setPicture(i);track('done-'+SCENES[i].id);
+  if(i===3){finale();return}
+  const next=i+1;
+  $('#turn').innerHTML=`<p class="stars">★</p><h3>${esc(SCENES[i].name)} done.</h3>
+   <p class="note">${st.spoken} line${st.spoken===1?'':'s'} spoken so far tonight.</p>
+   <button class="btn" id="go">${next<3?'On to the '+esc(SCENES[next].name.toLowerCase()):'Meet your coordinator'}</button>`;
+  $('#go').onclick=()=>next<3?warm(next):talk();
+}
+
+/* meeting Ustadh Hamid */
+function talk(){
+  st.scene=3;save();setPicture(3);
+  $('#play').innerHTML=`<div class="card"><h2>Meeting Ustadh Hamid</h2>
+   <p class="lede">He bumps into you outside the masjid after ʿIsha. This is your first real conversation, so take your time.</p>
+   <div class="log" id="log"></div><div class="turn" id="turn"></div></div>`;
+  step(3,SCENES[3].start);
+}
+
+/* end of day */
+function finale(){
+  track('finish');
+  if(!st.done.includes(3))st.done.push(3);st.scene=4;save();setPicture(4);cur=null;
+  $('#play').innerHTML=`<div class="card"><h2>Day 1 complete. Alhamdulillah.</h2>
+   <p class="lede">You landed, bargained for a taxi, checked in and talked with your coordinator, all in Fusha.</p>
+   <div class="sum"><div><b>${st.spoken}</b>lines spoken</div><div><b>${st.typed||0}</b>lines typed</div><div><b>${st.skipped}</b>lines skipped</div><div><b>12</b>new words from 3 roots</div></div>
+   <h3>Tonight's roots</h3>
+   <div class="rootlist">${SCENES.filter(S=>S.warm).map(S=>`<span>${S.warm.root.join(' ')}</span>`).join('')}</div>
+   <p class="note">Day 2 takes you to the masjid and the market. Replay any scene to say every line without skipping.</p>
+   <div class="row"><button class="btn" id="again">Replay Day 1</button></div></div>`;
+  $('#again').onclick=()=>{st=Object.assign(st,{scene:-1,spoken:0,skipped:0,done:[],typed:0});save();intro()};
+}
+
+applyPrefs();
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+if(st.scene>=0&&st.scene<3&&st.g)warm(st.scene);
+else if(st.scene===3&&st.g)talk();
+else if(st.scene===4)finale();
+else intro();
+}
+</script>
+<script data-goatcounter="https://nowyouhavelanded.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
