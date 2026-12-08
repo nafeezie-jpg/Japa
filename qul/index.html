@@ -592,14 +592,43 @@ function setPicture(i){
 const synth=('speechSynthesis' in window)?window.speechSynthesis:null;
 let arVoice=null;
 /* speech queue: Jamila always finishes; auto lines wait their turn; taps interrupt */
-let spQ=[],spNow=null,spGuard=null;
+let spQ=[],spNow=null,spGuard=null,spItem=null,spStart=0,spUnlocked=false,spLastJ=null;
+/* if the browser silently dropped a line (no events), move on */
+setInterval(()=>{if(spNow&&synth&&!synth.speaking&&!synth.pending&&Date.now()-spStart>1500&&spNow.__done)spNow.__done()},500);
+/* phones only allow speech after a tap: unlock it, and sound effects, on the first touch */
+function unlockAudio(){
+  try{ax()}catch(e){}
+  if(!synth||spUnlocked)return;spUnlocked=true;
+  const missed=spLastJ&&!spLastJ.started?spLastJ:null;
+  /* anything "playing" before the first tap was blocked by the phone: drop it */
+  if(spNow&&!(spItem&&spItem.started)){spNow=null;spItem=null;clearTimeout(spGuard)}
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch(e){}
+  if(missed){missed.started=true;spQ=spQ.filter(x=>x.kind!=='jamila');spQ.unshift({t:missed.t,v:missed.v,r:missed.r,p:missed.p,kind:'jamila'})}
+  spPump();
+}
+document.addEventListener('pointerdown',unlockAudio,{capture:true});
+document.addEventListener('keydown',unlockAudio,{capture:true});
+/* little sound effects, made in the browser, no files */
+let actx=null;
+function ax(){if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(A)actx=new A()}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function tone(f,t0,d,type,vol){const a=actx;if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const sfx={
+  right:()=>{if(!ax())return;tone(784,0,.16,'triangle',.24);tone(1175,.09,.32,'triangle',.24)},
+  combo:()=>{if(!ax())return;[1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.07,.25,'triangle',.2))},
+  pop:()=>{if(!ax())return;tone(988,0,.12,'sine',.2);tone(1319,.05,.14,'sine',.14)},
+  wrong:()=>{if(!ax())return;tone(233,0,.16,'square',.07);tone(185,.11,.24,'square',.07)},
+  fanfare:()=>{if(!ax())return;[[784,0],[988,.12],[1175,.24],[1568,.36],[1175,.5],[1568,.62]].forEach(([f,t])=>tone(f,t,.3,'triangle',.2))}
+};
 function spPump(){
   if(spNow||!spQ.length||!synth)return;
   const it=spQ.shift();
   try{
     const u=new SpeechSynthesisUtterance(it.t);u.voice=it.v;u.lang=it.v.lang;u.rate=it.r;u.pitch=it.p;
-    spNow=u;
-    const done=()=>{if(spNow!==u)return;spNow=null;clearTimeout(spGuard);if(it.cb)it.cb();spPump()};
+    spNow=u;spItem=it;spStart=Date.now();
+    const done=()=>{if(spNow!==u)return;spNow=null;spItem=null;clearTimeout(spGuard);if(it.cb)it.cb();spPump()};
+    u.__done=done;u.onstart=()=>{it.started=true};if(it.kind==='jamila')spLastJ=it;
     u.onend=done;u.onerror=done;
     clearTimeout(spGuard);spGuard=setTimeout(done,Math.max(4000,it.t.length*140));
     synth.speak(u);
@@ -693,11 +722,11 @@ function rootRush(i){
   document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
     if(found===3||b.classList.contains('yes'))return;const t=tiles[+b.dataset.k];
     b.querySelector('small').textContent=t.en;
-    if(t.ok){b.classList.add('yes');found++;bump({stars:5});say(t.ar);
-      if(found===3){burst('+15 ⭐');jm(rnd(J.rushDone),'laugh');st.bag.push(...tiles.filter(t=>t.ok).map(t=>t.ar));save();
+    if(t.ok){b.classList.add('yes');found++;bump({stars:5});sfx.pop();say(t.ar);
+      if(found===3){burst('+15 ⭐');sfx.combo();jm(rnd(J.rushDone),'laugh');st.bag.push(...tiles.filter(t=>t.ok).map(t=>t.ar));save();
         document.querySelectorAll('.tile').forEach(x=>x.disabled=true);$('#go').hidden=false}
       else camC&&camC.set('happy')}
-    else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');jm(QUIP[t.ar]||rnd(J.wrong),'shock')}
+    else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx.wrong();jm(QUIP[t.ar]||rnd(J.wrong),'shock')}
   });
   $('#go').onclick=()=>matchPairs(i);
 }
@@ -716,10 +745,10 @@ function matchPairs(i){
   const tryPair=()=>{
     if(!selL||!selR)return;
     const a=selL,b=selR;selL=selR=null;
-    if(a.dataset.k===b.dataset.k){[a,b].forEach(x=>{x.classList.remove('sel');x.classList.add('ok');x.disabled=true});done++;say(a.textContent);meet(a.textContent);bump({stars:2});
+    if(a.dataset.k===b.dataset.k){[a,b].forEach(x=>{x.classList.remove('sel');x.classList.add('ok');x.disabled=true});done++;sfx.pop();say(a.textContent);meet(a.textContent);bump({stars:2});
       if(camC)camC.set('happy');
       if(done===P.length){save();jm(rnd(["All matched! These words are yours now.","Clean sweep. Your brain is a sponge. A Madinah sponge."]),'laugh');$('#go').hidden=false}}
-    else{[a,b].forEach(x=>{x.classList.remove('sel');x.classList.add('no');setTimeout(()=>x.classList.remove('no'),450)});jm(rnd(["Not a pair. They're not even friends.","Nope! Try another one.","Close, but those two have never met."]),'shock')}
+    else{sfx.wrong();[a,b].forEach(x=>{x.classList.remove('sel');x.classList.add('no');setTimeout(()=>x.classList.remove('no'),450)});jm(rnd(["Not a pair. They're not even friends.","Nope! Try another one.","Close, but those two have never met."]),'shock')}
   };
   document.querySelectorAll('.pr').forEach(b=>b.onclick=()=>{
     if(b.dataset.s==='L'){document.querySelectorAll('.pr[data-s="L"]').forEach(x=>x.classList.remove('sel'));selL=b}else{document.querySelectorAll('.pr[data-s="R"]').forEach(x=>x.classList.remove('sel'));selR=b}
@@ -762,8 +791,8 @@ function rootForge(){
       <div class="forms">${opts.map(k=>`<button data-k="${k}">${esc(forge(v,k))}</button>`).join('')}</div>`;
     document.querySelectorAll('.forms button').forEach(b=>b.onclick=()=>{
       const k=+b.dataset.k;
-      if(k===p){b.classList.add('yes');say(forge(v,k));bump({stars:5});jm(rnd(J.forgeRight),'happy');q++;setTimeout(ask,900)}
-      else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');jm(`Ha! That one means "${PERSONS[k][0]} ${V.en}". Check the ending in the table.`,'shock')}
+      if(k===p){b.classList.add('yes');sfx.right();say(forge(v,k));bump({stars:5});jm(rnd(J.forgeRight),'happy');q++;setTimeout(ask,900)}
+      else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx.wrong();jm(`Ha! That one means "${PERSONS[k][0]} ${V.en}". Check the ending in the table.`,'shock')}
     });
   };
   ask();
@@ -850,7 +879,7 @@ function check(){
   const sameWords=P.length===S.length&&P.every(t=>need.some(a=>a.includes(t.w)));
   const reason=wrongTile?wrongTile.why:P.length<S.length?'A word is missing.':sameWords?'Right words, wrong order. Arabic goes right to left.':'One of those words is off.';
   if(wrongTile){const el=document.querySelector(`#strip .w[data-id="${wrongTile.id}"]`);if(el)el.classList.add('bad')}
-  react(meC,'sad',1200);
+  react(meC,'sad',1200);sfx.wrong();
   if(cur.tries>=2){
     const used=new Set();
     cur.placed=S.map(s=>{const t=cur.pool.find(t=>!used.has(t.id)&&fits(s,t.w));used.add(t.id);return t.id});
@@ -880,7 +909,7 @@ function win(){
   const combo=st.streak>=3;if(combo)pts+=5;
   st.built++;
   bump(Object.assign({stars:pts},o.fx||{}));
-  if(!helped)burst(combo?`🔥 ${st.streak} in a row · +${pts} ⭐`:`+${pts} ⭐`);
+  if(!helped){burst(combo?`🔥 ${st.streak} in a row · +${pts} ⭐`:`+${pts} ⭐`);combo?sfx.combo():sfx.right()}
   jm(helped?"There you go. Now say it, so it sticks.":combo&&st.streak%3===0?rnd(J.streak):rnd(J.right),combo?'laugh':'happy');
   react(meC,'happy');react(npcC,'happy',1500);
   const i=cur.i,nx=pickOne(o.next),sayLine=o.say;cur=null;
@@ -933,7 +962,7 @@ function sceneDone(i){
   $('#sc').innerHTML=`<div style="text-align:center"><div style="font-size:54px">✅</div><h2>${esc(S.name)} done</h2>
    <p class="sub">💰 ${st.riyals} riyals · 😎 ${st.cool} cool · ⭐ ${st.stars}</p>
    <button class="btn gold" id="go" style="width:100%">${i<2?'Next stop ▶':'Meet your teacher 👨🏽‍🏫'}</button></div>`;
-  jm(J.done[S.id],'laugh');react(meC,'happy');react(npcC,'happy');
+  jm(J.done[S.id],'laugh');react(meC,'happy');react(npcC,'happy');sfx.fanfare();
   $('#go').onclick=()=>i<2?rootRush(i+1):matchPairs(3);
 }
 
@@ -965,6 +994,7 @@ function finale(){
      <button class="btn lite" id="again">Play again</button>
    </div>
    <p class="sub" style="margin-top:16px">Day 2, the masjid and the market, brings these frames back with new blanks.</p></div>`;
+  sfx.fanfare();
   mountJamal("Day 1 done! Go sleep. Fajr is in four hours. Just kidding. Three.",'laugh');
   $('#copy').onclick=()=>{try{navigator.clipboard.writeText(share).then(()=>toast('Copied. Go and brag.')).catch(()=>toast('Copy did not work here.'))}catch(e){toast('Copy did not work here.')}};
   $('#wa').onclick=()=>track('share');
