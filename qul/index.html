@@ -53,6 +53,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <span class="m" id="mC" title="Cool">😎 50</span>
       <span class="m" id="mS" title="Stars">⭐ 0</span>
     </div>
+    <button class="snd" id="jv" aria-pressed="true" aria-label="Jamal's voice" title="Jamal's voice" hidden>🐪</button>
     <button class="snd" id="snd" aria-pressed="false" aria-label="Read lines aloud" hidden>🔊</button>
   </div>
 </header>
@@ -412,21 +413,21 @@ const PICS=['airport','taxi','hotel','talk'];
 /* ================= Jamal the camel, your guide ================= */
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const J={
- intro:"Ahlan! I'm Jamal. Yes, a camel called Camel. My parents were not creative. I'll be with you all night.",
- rush:["Warm-up! You already know this word from your prayers. Find its cousins.","Root hunt! Three of these come from the same three letters. The others are pretending."],
- rushDone:["All three! Your Quran has been doing push-ups.","Look at you. Hafiz energy.","Found them all. I knew you were the clever one in the family."],
- frames:["Frames are like jollof. One base, endless versions.","Learn one frame, steal a hundred sentences. Halal stealing."],
- scene:{airport:"Passport control. Smile. Not too much. He hates that.",taxi:"Taxi time. Rule one: never accept the first price. Rule two: see rule one.",hotel:"Hotel! If he offers an upgrade, check your wallet before your heart.",talk:"Your teacher! Best Arabic now. No pressure. Okay, a little pressure."},
- build:["Tap the words in order. Arabic goes right to left, like my moods.","Build it. Every word has its meaning underneath, so no stress.","Same as before. Tap, tap, check. You've got this."],
- right:["Mashallah! Even I'm impressed, and I've walked to Makkah forty times.","Clean. Like a freshly swept masjid floor.","Your Arabic teacher would cry. Happy tears.","Smooth. Smoother than my hump.","Sibawayh is smiling somewhere.","Perfect. I'd give you a date. The fruit, relax.","Who taught you that? Oh right. Me.","Correct! Do I hear a native speaker?"],
- streak:["Three in a row! Who is this person?","You're on fire. Not literally. It's already hot enough here.","Another one! Should I start calling you Ustadha?"],
- wrong:["Close! Even camels trip sometimes.","Brave attempt. Wrong, but brave.","Almost! Wallahi, almost.","Not quite. Don't worry, I won't tell your aunty."],
- fill:["Let me hoof it for you. Read it once, then carry on. No shame here.","Here's the answer. Next time it's yours, insha'Allah."],
- hint:["Psst. The glowing one.","I'm not saying it's that one. But it's glowing."],
- say:["Now say it out loud. Nobody's watching. Except me. I'm always watching.","Out loud, please. Your mouth needs practice too.","Say it like you're ordering suya and you're very hungry."],
- forge:["Every past-tense verb wears the same endings. Learn six, use them on thousands of roots.","Welcome to the Forge. We make verbs here. Hot ones."],
- forgeRight:["Forged! Blacksmith of verbs.","Hot off the anvil.","That's it. You just conjugated. Tell your friends."],
- done:{airport:"You got in! The officer almost smiled. I saw it.",taxi:"You survived Abu Salim. Many have not.",hotel:"Key in hand. Bed is near. Fajr is also near. Sorry."}
+ intro:"Ahlan. I'm Jamal. Yes, a camel called Camel. I have carried kings, scholars, and one very confused tourist. Today, I carry you.",
+ rush:["Warm-up. You know this word from your prayers. I would be embarrassed if you didn't.","Root hunt. Three are real family. The others are imposters, like my cousin who says he is a horse."],
+ rushDone:["All three. Obviously. You learned from the best. Me.","Hafiz energy. I'll allow it.","See? Your Quran was training you this whole time. You're welcome."],
+ frames:["Frames are like jollof. One base, endless versions. I invented that analogy.","Learn one frame, steal a hundred sentences. Halal stealing. I checked."],
+ scene:{airport:"Passport control. Smile. Not too much. He hates that. Like me, honestly.",taxi:"Taxi time. Never accept the first price. I never do. Nobody overcharges a camel.",hotel:"Hotel. If he offers an upgrade, check your wallet. I sleep outside. By choice. Very humble.",talk:"Your teacher. Impress him. Not as much as you impress me, but still."},
+ build:["Tap the words in order. Arabic goes right to left. Like my moods. Like everything superior."],
+ right:["Correct. As expected. I trained you.","Mashallah. Even I'm impressed, and I am very hard to impress.","Clean. Almost as clean as my eyelashes.","Sibawayh just nodded in his grave. I felt it.","Perfect. I'd give you a date. The fruit. Relax.","Look at you. Practically a local. A local who still needs me, but still.","Correct! I'll pretend I'm surprised."],
+ streak:["Three in a row. Who is this person, and what have you done with my student?","You're on fire. Careful, it is already forty degrees.","Another one? Fine. I'll start calling you Professor."],
+ wrong:["Bold choice. Wrong, but bold.","Hmm. I've seen camels do better. Actually, I haven't. But still.","Almost. Wallahi, almost. Try again. I'll wait. I'm very patient, for a genius.","No. But I respect the confidence."],
+ fill:["Let me hoof it for you. Read it once. I won't tell anyone.","Here is the answer. You owe me one date. The fruit."],
+ hint:["Psst. The glowing one. You're welcome.","I'm not saying it's that one. But it is glowing. Draw your own conclusions."],
+ say:["Now say it out loud. Nobody's watching. Except me. I'm always watching.","Out loud, please. Your mouth needs the gym too.","Say it like you're ordering suya and you're starving."],
+ forge:["Welcome to the Forge. We make verbs here. Hot ones. Six endings, thousands of verbs. Easy. For me."],
+ forgeRight:["Forged. Blacksmith of verbs.","Hot off the anvil. Don't touch it.","You just conjugated. Tell your friends. Mention me."],
+ done:{airport:"You're in. The officer almost smiled. I saw it. Rare.",taxi:"You survived Abu Salim. Many have not. I have, but I'm me.",hotel:"Key in hand. Bed is near. Fajr is also near. Sorry."}
 };
 const QUIP={'فَرَسٌ':"That's a horse. I'm offended on behalf of all camels.",'سَرِيرٌ':"That's a bed. Tempting after the flight, but no.",'رَسَمَ':"He drew. Same letters, shuffled. Sneaky, right?",
  'جَارٌ':"Your neighbour! Lovely person, wrong root.",'رَجَاءٌ':"Hope. Keep the hope, drop the tile.",'جَرَى':"He ran. Like you will when you hear the taxi price.",
@@ -445,7 +446,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='qul.v4';
 let st=null;
-const fresh=()=>({g:st&&st.g||null,skin:st&&st.skin!=null?st.skin:1,outfit:st&&st.outfit!=null?st.outfit:0,seen:st&&st.seen||{},scene:-1,phase:'intro',riyals:300,cool:50,stars:0,built:0,firstTry:0,said:0,skipped:0,streak:0,best:0,bag:[],audio:st&&st.audio||false});
+const fresh=()=>({g:st&&st.g||null,skin:st&&st.skin!=null?st.skin:1,outfit:st&&st.outfit!=null?st.outfit:0,seen:st&&st.seen||{},scene:-1,phase:'intro',riyals:300,cool:50,stars:0,built:0,firstTry:0,said:0,skipped:0,streak:0,best:0,bag:[],audio:st&&st.audio||false,jv:st&&st.jv===false?false:true});
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||typeof st!=='object')st=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -552,7 +553,8 @@ function mountJamal(t,e){const el=$('#cam');if(!el)return;camC=Char(el,'camel');
 function jm(t,e){
   const p=$('#jmt');if(!p||!camC)return;
   clearInterval(typeT);p.textContent='';let i=0;
-  camC.talk(Math.min(2600,t.length*28),e||'happy');
+  const n=jamalSay(t);
+  camC.talk(n?Math.min(7000,n*64):Math.min(2600,t.length*28),e||'happy');
   const paint=()=>{p.innerHTML=esc(t.slice(0,i))+'<span class="ghost">'+esc(t.slice(i))+'</span>'};paint();
   typeT=setInterval(()=>{i+=2;paint();if(i>=t.length)clearInterval(typeT)},22);
 }
@@ -587,7 +589,19 @@ function setPicture(i){
 /* ================= sound ================= */
 const synth=('speechSynthesis' in window)?window.speechSynthesis:null;
 let arVoice=null;
-function pickVoice(){if(!synth)return;const v=synth.getVoices();arVoice=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null;
+let enVoice=null;
+function pickEn(v){const pref=[/Daniel/i,/Google UK English Male/i,/\b(Ryan|George|Thomas|Arthur)\b/i,/\b(Oliver|Alex|Fred|Aaron)\b/i];
+  for(const r of pref){const x=v.find(x=>/^en/i.test(x.lang)&&r.test(x.name));if(x)return x}
+  return v.find(x=>/^en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
+function jamalSay(t){
+  if(!synth||!enVoice||st.jv===false)return 0;
+  const keep=[];for(const s of t.split(/(?<=[.!?])\s+/)){if(/[\u0600-\u06FF]/.test(s))break;keep.push(s)}
+  const x=keep.join(' ').replace(/\(.*?\)/g,'').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu,'').trim();
+  if(!x)return 0;
+  try{synth.cancel();const u=new SpeechSynthesisUtterance(x);u.voice=enVoice;u.lang=enVoice.lang;u.rate=1.02;u.pitch=.78;synth.speak(u)}catch(e){return 0}
+  return x.length;
+}
+function pickVoice(){if(!synth)return;const v=synth.getVoices();enVoice=pickEn(v);$('#jv').hidden=!enVoice;$('#jv').setAttribute('aria-pressed',st.jv!==false);arVoice=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null;
   $('#snd').hidden=!arVoice;$('#snd').setAttribute('aria-pressed',!!st.audio)}
 function voiceHelp(){
   const ua=navigator.userAgent;
@@ -601,6 +615,7 @@ function say(t,cb){
   try{synth.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,''));u.voice=arVoice;u.lang=arVoice.lang;u.rate=.85;if(cb)u.onend=cb;synth.speak(u)}catch(e){if(cb)cb()}
   return true;
 }
+$('#jv').onclick=()=>{st.jv=st.jv===false;save();$('#jv').setAttribute('aria-pressed',st.jv!==false);if(!st.jv&&synth)synth.cancel();else jm("Thank you. The world deserves to hear me.",'laugh')};
 $('#snd').onclick=()=>{st.audio=!st.audio;save();$('#snd').setAttribute('aria-pressed',st.audio)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();if(!say(b.dataset.say))voiceHelp()}});
 const ear=t=>`<button class="ear" data-say="${esc(t)}" aria-label="Listen">🔊</button>`;
@@ -636,7 +651,7 @@ function intro(){
   document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{st.g=b.dataset.g;save();intro()});
   document.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{st.skin=+b.dataset.skin;save();document.querySelectorAll('[data-skin]').forEach(x=>x.setAttribute('aria-pressed',x===b));prev()});
   document.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{st.outfit=+b.dataset.out;save();document.querySelectorAll('[data-out]').forEach(x=>x.setAttribute('aria-pressed',x===b));prev()});
-  $('#go').onclick=()=>{const k={g:st.g,skin:st.skin,outfit:st.outfit,seen:st.seen,audio:st.audio};st=Object.assign(fresh(),k);track('begin');rootRush(0)};
+  $('#go').onclick=()=>{const k={g:st.g,skin:st.skin,outfit:st.outfit,seen:st.seen,audio:st.audio,jv:st.jv};st=Object.assign(fresh(),k);track('begin');rootRush(0)};
 }
 
 /* ================= Root Rush ================= */
@@ -927,7 +942,7 @@ function finale(){
   mountJamal("Day 1 done! Go sleep. Fajr is in four hours. Just kidding. Three.",'laugh');
   $('#copy').onclick=()=>{try{navigator.clipboard.writeText(share).then(()=>toast('Copied. Go and brag.')).catch(()=>toast('Copy did not work here.'))}catch(e){toast('Copy did not work here.')}};
   $('#wa').onclick=()=>track('share');
-  $('#again').onclick=()=>{const k={g:st.g,skin:st.skin,outfit:st.outfit,seen:st.seen,audio:st.audio};st=Object.assign(fresh(),k);rootRush(0)};
+  $('#again').onclick=()=>{const k={g:st.g,skin:st.skin,outfit:st.outfit,seen:st.seen,audio:st.audio,jv:st.jv};st=Object.assign(fresh(),k);rootRush(0)};
 }
 
 /* ================= start ================= */
