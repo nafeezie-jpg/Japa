@@ -1,0 +1,81 @@
+/* Day 22 · At the doctor */
+QULDAY(22,{
+ budget:250,
+ roots:{r:{from:"An-Nisaʾ 4:104",ar:'إِن تَكُونُوا تَأْلَمُونَ فَإِنَّهُمْ <mark>يَأْلَمُونَ</mark> كَمَا تَأْلَمُونَ',root:['أ','ل','م'],
+  tiles:[{ar:'أَلَمٌ',en:'pain',ok:1},{ar:'مُؤْلِمٌ',en:'painful',ok:1},{ar:'أَلِيمٌ',en:'grievous',ok:1},{ar:'أَمَلٌ',en:'hope · أ م ل'},{ar:'مَلِيءٌ',en:'full · م ل أ'},{ar:'لَيْمُونٌ',en:'lemon · ل ي م ن'}],
+  quips:{'أَمَلٌ':"Hope. Same letters, shuffled. Hope is not pain. Usually.",'مَلِيءٌ':"Full. Full of wrong answers today?",'لَيْمُونٌ':"Lemon. Good for a cold. Not for this."}}},
+ match:{
+  a:[['يُؤْلِمُنِي','it hurts me'],['رَأْسِي','my head'],['بَطْنِي','my stomach'],['الْمُشْكِلَةُ','the problem'],['سَيَرَاكَ','he will see you']],
+  b:[['تَشْكُو','you complain of'],['تَمْرًا','dates'],['خَطِيرًا','serious'],['يَجِبُ','it is necessary'],['الْوَصْفَةُ','the prescription']],
+  c:[['مَرِيضًا','sick'],['قَالَ','he said'],['فَاتَكَ','you missed'],['شَرَحَتْهُ','she explained it'],['يُسَلِّمُكَ','may He keep you safe']]},
+ frames:{
+  a:[{f:'يُؤْلِمُنِي <u>___</u>',en:'My ___ hurts',ex:['يُؤْلِمُنِي رَأْسِي','يُؤْلِمُنِي بَطْنِي']},
+     {f:'مُنْذُ <u>___</u>',en:'Since ___',ex:['مُنْذُ أَمْسِ','مُنْذُ ثَلَاثَةِ أَيَّامٍ']}],
+  b:[{f:'هَلْ يَجِبُ أَنْ <u>___</u>؟',en:'Do I have to ___?',ex:['هَلْ يَجِبُ أَنْ أَرْتَاحَ؟','هَلْ يَجِبُ أَنْ آخُذَ دَوَاءً؟']},
+     {f:'كُنْتُ <u>___</u>',en:'I was ___',ex:['كُنْتُ مَرِيضًا','كُنْتُ مَرِيضَةً']}]},
+ scenes:{
+  a:{name:'The clinic',npc:'Nurse Salma',look:{skin:'#c98d5e',hat:'hijab',hij:'#f4f1ea',outfit:'#2f9a6f',beard:'none'},
+   intro:"The clinic. The waiting room has old magazines and a TV playing Quran. Very calming. Mostly.",
+   done:"Checked in without an appointment. In Arabic. The nurse is impressed. Nurses are never impressed.",
+   start:'c1',nodes:{
+    c1:{npc:{ar:{m:'هَلْ عِنْدَكَ مَوْعِدٌ؟',f:'هَلْ عِنْدَكِ مَوْعِدٌ؟'},en:'Do you have an appointment?'},
+     opts:[{ic:'🙅🏽',g:"No, I don't have an appointment",w:['لَا','لَيْسَ','عِنْدِي','مَوْعِدٌ'],next:'c2'}],
+     skip:{t:'You looked lost. She knew immediately.',fx:{cool:-1},next:'c2'}},
+    c2:{npc:{ar:'مَا الْمُشْكِلَةُ؟',en:'What is the problem?'},
+     opts:[{ic:'🤕',g:'My head hurts',w:['يُؤْلِمُنِي','رَأْسِي'],x:[['رَأْسُكِ','رَأْسُكِ is YOUR head. Mine is رَأْسِي.']],next:'c3'},
+           {ic:'🤢',g:'My stomach hurts',w:['يُؤْلِمُنِي','بَطْنِي'],x:[['بَطْنُكِ','بَطْنُكِ is YOUR stomach. Mine is بَطْنِي.']],next:'c3'}],
+     skip:{t:'You pointed everywhere. She wrote "everything".',fx:{cool:-2},next:'c3'}},
+    c3:{npc:{ar:{m:'اجْلِسْ هُنَا. الطَّبِيبُ سَيَرَاكَ بَعْدَ قَلِيلٍ.',f:'اجْلِسِي هُنَا. الطَّبِيبُ سَيَرَاكِ بَعْدَ قَلِيلٍ.'},en:'Sit here. The doctor will see you shortly.'},
+     opts:[{ic:'⏳',g:'How long will I wait?',w:['كَمْ','سَأَنْتَظِرُ'],next:'c4'}],
+     skip:{t:'You sat down and read a magazine from 2009.',fx:{cool:0},next:'c4'}},
+    c4:{npc:{ar:'رُبْعَ سَاعَةٍ تَقْرِيبًا.',en:'About a quarter of an hour.'},
+     opts:[{ic:'🙏',g:'Okay, thank you',w:['حَسَنًا','شُكْرًا'],next:'end',fx:{cool:3},say:'A quarter of an hour. Clinic minutes. You should have brought a book.'}],
+     skip:{t:'You sighed. She has heard that sigh a million times.',fx:{cool:-1}}}
+   }},
+  b:{name:'The doctor',npc:'Dr Khalid',look:{skin:'#c98d5e',hat:'none',outfit:'#f4f1ea',beard:'short',glasses:1},
+   intro:"The doctor. Tell him the truth. Including how many dates you ate. All of them.",
+   done:"Diagnosis: too many dates. Treatment: fewer dates. Medical science is amazing.",
+   start:'d1',nodes:{
+    d1:{npc:{ar:{m:'مِمَّ تَشْكُو؟',f:'مِمَّ تَشْكِينَ؟'},en:'What seems to be the problem?'},
+     opts:[{ic:'😣',g:'My stomach has hurt since yesterday',w:['يُؤْلِمُنِي','بَطْنِي','مُنْذُ','أَمْسِ'],next:'d2'}],
+     skip:{t:'You held your stomach and made a face. Universal.',fx:{cool:-1},next:'d2'}},
+    d2:{npc:{ar:{m:'مَاذَا أَكَلْتَ أَمْسِ؟',f:'مَاذَا أَكَلْتِ أَمْسِ؟'},en:'What did you eat yesterday?'},
+     opts:[{ic:'🌴',g:'I ate a lot of dates',w:['أَكَلْتُ','تَمْرًا','كَثِيرًا'],x:[['أَكَلَ','أَكَلَ is HE ate. I ate is أَكَلْتُ.']],next:'d3',say:"A lot of dates. How many? Don't answer. I saw."},
+           {ic:'🌶️',g:'I ate spicy food',w:['أَكَلْتُ','طَعَامًا','حَارًّا'],next:'d3'}],
+     skip:{t:'You looked at the ceiling. Guilty.',fx:{cool:-1},next:'d3'}},
+    d3:{npc:{ar:{m:'لَيْسَ خَطِيرًا. لَا تَأْكُلْ كَثِيرًا الْيَوْمَ.',f:'لَيْسَ خَطِيرًا. لَا تَأْكُلِي كَثِيرًا الْيَوْمَ.'},en:"It isn't serious. Don't eat much today."},
+     opts:[{ic:'💊',g:'Do I have to take medicine?',w:['هَلْ','يَجِبُ','أَنْ','آخُذَ','دَوَاءً'],x:[['آخُذُ','After أَنْ the verb ends in -a: آخُذَ.']],next:'d4'}],
+     skip:{t:'You asked "pills?" He nodded.',fx:{cool:-1},next:'d4'}},
+    d4:{npc:{ar:{m:'نَعَمْ، هَٰذِهِ الْوَصْفَةُ. وَارْتَحِ الْيَوْمَ.',f:'نَعَمْ، هَٰذِهِ الْوَصْفَةُ. وَارْتَاحِي الْيَوْمَ.'},en:"Yes, here's the prescription. And rest today."},
+     opts:[{ic:'🩺',g:'Thank you, doctor',w:['شُكْرًا','يَا','دُكْتُورُ'],next:'end',fx:{cool:3}}],
+     skip:{t:'You saluted the doctor. He saluted back. Everyone salutes you.',fx:{cool:0}}}
+   }},
+  c:{name:'Back in class',npc:'Ustadh Hamid',look:{skin:'#b07a50',hat:'kufi',outfit:'#f4f1ea',beard:'full',glasses:1},
+   intro:"Back in class after being sick. Explain where you were. Truthfully. The dates are a matter of record.",
+   done:"Sick note delivered in Arabic, and Khadija saved you again. Your study partner deserves a medal.",
+   start:'e1',nodes:{
+    e1:{npc:{ar:{m:'أَيْنَ كُنْتَ أَمْسِ؟',f:'أَيْنَ كُنْتِ أَمْسِ؟'},en:'Where were you yesterday?'},
+     opts:[{ic:'🤒',g:'I was sick',w:['كُنْتُ',{m:'مَرِيضًا',f:'مَرِيضَةً'}],x:[['مَرِيضٌ','After كُنْتُ the word takes -an: مَرِيضًا.']],next:'e2'}],
+     skip:{t:'You coughed. Unconvincingly.',fx:{cool:-2},next:'e2'}},
+    e2:{npc:{ar:{m:'سَلَامَتُكَ! مَاذَا قَالَ الطَّبِيبُ؟',f:'سَلَامَتُكِ! مَاذَا قَالَ الطَّبِيبُ؟'},en:'Get well! What did the doctor say?'},
+     opts:[{ic:'👨🏽‍⚕️',g:'He said: it is not serious',w:['قَالَ','لَيْسَ','خَطِيرًا'],x:[['خَطِيرٌ','After لَيْسَ the word takes -an: خَطِيرًا.']],next:'e3'}],
+     skip:{t:'You showed him the prescription. He read it seriously.',fx:{cool:0},next:'e3'}},
+    e3:{npc:{ar:{m:'هَلْ فَهِمْتَ الدَّرْسَ الَّذِي فَاتَكَ؟',f:'هَلْ فَهِمْتِ الدَّرْسَ الَّذِي فَاتَكِ؟'},en:'Did you understand the lesson you missed?'},
+     opts:[{ic:'👩🏿',g:'Khadija explained it to me',w:['خَدِيجَةُ','شَرَحَتْهُ','لِي'],x:[['شَرَحَهُ','Khadija is a woman, so the verb takes -at: شَرَحَتْهُ.']],next:'e4',say:"Khadija again. The real teacher of this class. Don't tell Hamid."}],
+     skip:{t:'You said "yes". He tested you. You passed. Barely.',fx:{cool:-1},next:'e4'}},
+    e4:{npc:{ar:{m:'الْحَمْدُ لِلّٰهِ عَلَى سَلَامَتِكَ.',f:'الْحَمْدُ لِلّٰهِ عَلَى سَلَامَتِكِ.'},en:'Praise God you are well.'},
+     opts:[{ic:'🤲',g:'May God keep you safe',w:['اللهُ','يُسَلِّمُكَ'],x:[['يُسَلِّمُكِ','يُسَلِّمُكِ is to a woman. He is a man: يُسَلِّمُكَ.']],next:'end',fx:{cool:4}}],
+     skip:{t:'You smiled and opened your book. Back to work.',fx:{cool:0}}}
+   }}
+ },
+ gloss:{'مَوْعِدٌ':'an appointment','يُؤْلِمُنِي':'it hurts me','رَأْسِي':'my head','رَأْسُكِ':'your head','بَطْنِي':'my stomach','بَطْنُكِ':'your stomach','سَأَنْتَظِرُ':'I will wait',
+  'تَمْرًا':'dates','طَعَامًا':'food','حَارًّا':'spicy','يَجِبُ':'it is necessary','آخُذَ':'I take','آخُذُ':'I take','دُكْتُورُ':'doctor',
+  'مَرِيضًا':'sick','مَرِيضَةً':'sick (woman)','مَرِيضٌ':'sick','قَالَ':'he said','خَطِيرًا':'serious','خَطِيرٌ':'serious','شَرَحَتْهُ':'she explained it','شَرَحَهُ':'he explained it','يُسَلِّمُكَ':'keeps you safe','يُسَلِّمُكِ':'keeps you safe (woman)'},
+ lessons:[
+  {name:'The clinic',pic:'clinic',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
+  {name:'The doctor',pic:'clinic',steps:[['match','b'],['frames','b'],['scene','b']]},
+  {name:'Back in class',pic:'class',steps:[['match','c'],['scene','c']]}],
+ framesTaught:['a','b'],
+ finale:"Day twenty-two. You survived the doctor, the dates, and Hamid's questions. Fully recovered. In Arabic.",
+ next:"Day 23: the lost phone. Don't panic. Describe it. Then panic."
+});

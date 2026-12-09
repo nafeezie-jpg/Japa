@@ -1,0 +1,82 @@
+/* Day 23 · The lost phone */
+QULDAY(23,{
+ budget:250,
+ roots:{r:{from:'Yusuf 12:72',ar:'قَالُوا <mark>نَفْقِدُ</mark> صُوَاعَ الْمَلِكِ',root:['ف','ق','د'],
+  tiles:[{ar:'فَقَدَ',en:'he lost',ok:1},{ar:'مَفْقُودٌ',en:'missing',ok:1},{ar:'فِقْدَانٌ',en:'loss',ok:1},{ar:'قَدَمٌ',en:'a foot · ق د م'},{ar:'فُنْدُقٌ',en:'a hotel · ف ن د ق'},{ar:'دَقِيقٌ',en:'flour · د ق ق'}],
+  quips:{'قَدَمٌ':"A foot. Put your best foot forward. And try again.",'فُنْدُقٌ':"A hotel. Four letters. This root only has three.",'دَقِيقٌ':"Flour. Bake a cake. Wrong root."}}},
+ match:{
+  a:[['فَقَدْتُ','I lost'],['هَاتِفِي','my phone'],['رَأَيْتُهُ','I saw it'],['آخِرَ','last'],['لَحْظَةً','one moment']],
+  b:[['لَوْنُهُ','its colour'],['غِطَاءٌ','a cover'],['الشَّاشَةِ','the screen'],['صُورَةُ','a picture of'],['الْقُبَّةِ','the dome']],
+  c:[['وَجَدْتُ','I found'],['تَحْتَ','under'],['السَّجَّادَةِ','the carpet'],['وَاجِبٍ','a duty'],['سَأَنْتَبِهُ','I will be careful']]},
+ frames:{
+  a:[{f:'فَقَدْتُ <u>___</u>',en:'I lost ___',ex:['فَقَدْتُ هَاتِفِي','فَقَدْتُ مِفْتَاحِي']},
+     {f:'آخِرَ مَرَّةٍ <u>___</u>',en:'The last time ___',ex:['آخِرَ مَرَّةٍ رَأَيْتُهُ فِي الْمَسْجِدِ','آخِرَ مَرَّةٍ كَانَ مَعِي']}],
+  b:[{f:'لَوْنُهُ <u>___</u>',en:'Its colour is ___',ex:['لَوْنُهُ أَسْوَدُ','لَوْنُهُ أَزْرَقُ']},
+     {f:'عَلَيْهِ <u>___</u>',en:'It has ___ on it',ex:['عَلَيْهِ غِطَاءٌ أَخْضَرُ','عَلَيْهِ صُورَةُ عَائِلَتِي']}]},
+ scenes:{
+  a:{name:'Lost and found',npc:'Officer Saeed',look:{skin:'#c98d5e',hat:'cap',outfit:'#2f5a4d',beard:'mous'},
+   intro:"Your phone is gone. Breathe. The masjid lost and found has seen everything. Even a goat once.",
+   done:"Report filed in Arabic. Now describe it properly. The office has four hundred black phones.",
+   start:'l1',nodes:{
+    l1:{npc:{ar:{m:'كَيْفَ أُسَاعِدُكَ؟',f:'كَيْفَ أُسَاعِدُكِ؟'},en:'How can I help you?'},
+     opts:[{ic:'📱',g:'I lost my phone',w:['فَقَدْتُ','هَاتِفِي'],x:[['فَقَدَ','فَقَدَ is HE lost. I lost is فَقَدْتُ.']],next:'l2'}],
+     skip:{t:'You patted all your pockets in front of him. Six times.',fx:{cool:-2},next:'l2'}},
+    l2:{npc:{ar:{m:'أَيْنَ فَقَدْتَهُ؟',f:'أَيْنَ فَقَدْتِهِ؟'},en:'Where did you lose it?'},
+     opts:[{ic:'🕌',g:'The last time I saw it was in the masjid',w:['آخِرَ','مَرَّةٍ','رَأَيْتُهُ','فِي','الْمَسْجِدِ'],x:[['رَأَيْتَهُ','رَأَيْتَهُ is YOU saw it. I saw it is رَأَيْتُهُ.']],next:'l3'},
+           {ic:'🤷🏽',g:"I don't know",w:['لَا','أَعْرِفُ'],next:'l3',say:"You don't know. Of course. That's what lost means."}],
+     skip:{t:'You waved at the entire masjid. Big help.',fx:{cool:-2},next:'l3'}},
+    l3:{npc:{ar:'مَتَى؟',en:'When?'},
+     opts:[{ic:'🕐',g:'After the Dhuhr prayer',w:['بَعْدَ','صَلَاةِ','الظُّهْرِ'],x:[['قَبْلَ','قَبْلَ is before. After is بَعْدَ.']],next:'l4'}],
+     skip:{t:'You said "today". He wrote "today". Useful.',fx:{cool:-1},next:'l4'}},
+    l4:{npc:{ar:{m:'عِنْدَنَا هَوَاتِفُ كَثِيرَةٌ. صِفْهُ لِي.',f:'عِنْدَنَا هَوَاتِفُ كَثِيرَةٌ. صِفِيهِ لِي.'},en:'We have many phones. Describe it to me.'},
+     opts:[{ic:'✋🏽',g:'Okay, one moment',w:['حَسَنًا','لَحْظَةً'],next:'end',fx:{cool:2}}],
+     skip:{t:'You took a deep breath. Ready.',fx:{cool:0}}}
+   }},
+  b:{name:'Describe the phone',npc:'Officer Saeed',look:{skin:'#c98d5e',hat:'cap',outfit:'#2f5a4d',beard:'mous'},
+   intro:"Describe your phone. Colour, cover, wallpaper. If your wallpaper is embarrassing, now is the time to lie.",
+   done:"Found! Black phone, camel cover, green dome wallpaper. Excellent taste, by the way.",
+   start:'p1',nodes:{
+    p1:{npc:{ar:'مَا لَوْنُهُ؟',en:'What colour is it?'},
+     opts:[{ic:'🎨',g:'Its colour is...',w:['لَوْنُهُ',['أَسْوَدُ','أَزْرَقُ','أَبْيَضُ','ذَهَبِيٌّ']],x:[['لَوْنُهَا','هَاتِف is masculine, so لَوْنُهُ.']],next:'p2'}],
+     skip:{t:'You pointed at his black phone. He has a black phone. Everyone does.',fx:{cool:-1},next:'p2'}},
+    p2:{npc:{ar:'وَهَلْ عَلَيْهِ غِطَاءٌ؟',en:'And does it have a cover?'},
+     opts:[{ic:'🐪',g:'Yes, a green cover with a camel on it',w:['غِطَاءٌ','أَخْضَرُ','عَلَيْهِ','نَاقَةٌ'],x:[['خَضْرَاءُ','غِطَاء is masculine, so أَخْضَرُ.']],next:'p3',say:'A camel phone cover. Excellent taste. I approve.'}],
+     skip:{t:'You drew a camel on paper. He said "ah, that one".',fx:{cool:0},next:'p3'}},
+    p3:{npc:{ar:'وَمَا الصُّورَةُ عَلَى الشَّاشَةِ؟',en:'And what is the picture on the screen?'},
+     opts:[{ic:'👨‍👩‍👧',g:'A picture of my family',w:['صُورَةُ','عَائِلَتِي'],next:'p4'},
+           {ic:'💚',g:'A picture of the green dome',w:['صُورَةُ','الْقُبَّةِ','الْخَضْرَاءِ'],x:[['الْأَخْضَرِ','قُبَّة is feminine, so الْخَضْرَاءِ.']],next:'p4'}],
+     skip:{t:'You blushed. The wallpaper is a selfie. With me.',fx:{cool:1},next:'p4'}},
+    p4:{npc:{ar:'هَٰذَا هُوَ؟',en:'Is this it?'},
+     opts:[{ic:'🙌🏾',g:"Yes! That's it! Praise God!",w:['نَعَمْ','هَٰذَا','هُوَ','الْحَمْدُ','لِلّٰهِ'],next:'end',fx:{cool:4}}],
+     skip:{t:'You grabbed it and kissed it. He looked away.',fx:{cool:1}}}
+   }},
+  c:{name:'The honest finder',npc:'Hajjah Fatima, from Egypt',look:{skin:'#c98d5e',hat:'hijab',hij:'#3a3a3a',outfit:'#3a3a3a',beard:'none',glasses:1},
+   intro:"The lady who found your phone is here. Thank her properly. Honest people deserve full sentences.",
+   done:"An honest Egyptian Hajjah, a du'a, and your phone. Madinah is full of good people. Like her. And me.",
+   start:'f1',nodes:{
+    f1:{npc:{ar:{m:'وَجَدْتُ هَاتِفَكَ تَحْتَ السَّجَّادَةِ.',f:'وَجَدْتُ هَاتِفَكِ تَحْتَ السَّجَّادَةِ.'},en:'I found your phone under the carpet.'},
+     opts:[{ic:'🤲',g:'God reward you, Hajjah!',w:['جَزَاكِ','اللهُ','خَيْرًا','يَا','حَاجَّةُ'],x:[['جَزَاكَ','جَزَاكَ is to a man. She is a woman: جَزَاكِ.']],next:'f2'}],
+     skip:{t:'You hugged her. She laughed and patted your head.',fx:{cool:1},next:'f2'}},
+    f2:{npc:{ar:{m:'لَا شُكْرَ عَلَى وَاجِبٍ. مِنْ أَيْنَ أَنْتَ؟',f:'لَا شُكْرَ عَلَى وَاجِبٍ. مِنْ أَيْنَ أَنْتِ؟'},en:'No thanks needed for a duty. Where are you from?'},
+     opts:[{ic:'🇳🇬',g:'From Nigeria. And you?',w:['مِنْ','نَيْجِيرِيَا','وَأَنْتِ'],x:[['وَأَنْتَ','وَأَنْتَ is to a man. She is a woman: وَأَنْتِ.']],next:'f3'}],
+     skip:{t:'You showed her your passport. She said "Nigeria, very nice".',fx:{cool:0},next:'f3'}},
+    f3:{npc:{ar:'مِنْ مِصْرَ. جِئْتُ لِلْعُمْرَةِ مَعَ ابْنِي.',en:'From Egypt. I came for Umrah with my son.'},
+     opts:[{ic:'🕋',g:'May God accept your Umrah',w:['تَقَبَّلَ','اللهُ','عُمْرَتَكِ'],x:[['عُمْرَتِي','عُمْرَتِي is MY Umrah. Hers is عُمْرَتَكِ.']],next:'f4',fx:{cool:3}}],
+     skip:{t:'You said "Egypt! Pyramids!" She sighed. Everybody says that.',fx:{cool:-1},next:'f4'}},
+    f4:{npc:{ar:{m:'آمِينَ يَا رَبِّ. انْتَبِهْ لِهَاتِفِكَ!',f:'آمِينَ يَا رَبِّ. انْتَبِهِي لِهَاتِفِكِ!'},en:'Ameen. Take care of your phone!'},
+     opts:[{ic:'🙏',g:'I will be careful, God willing',w:['سَأَنْتَبِهُ','إِنْ','شَاءَ','اللهُ'],x:[['سَيَنْتَبِهُ','سَيَنْتَبِهُ is HE will be careful. I will is سَأَنْتَبِهُ.']],next:'end',fx:{cool:4}}],
+     skip:{t:'You put the phone in your deepest pocket and zipped it.',fx:{cool:0}}}
+   }}
+ },
+ gloss:{'فَقَدْتُ':'I lost','فَقَدَ':'he lost','هَاتِفِي':'my phone','آخِرَ':'last','رَأَيْتُهُ':'I saw it','رَأَيْتَهُ':'you saw it','صَلَاةِ':'the prayer of','لَحْظَةً':'one moment',
+  'لَوْنُهُ':'its colour','لَوْنُهَا':'her colour','أَسْوَدُ':'black','أَزْرَقُ':'blue','أَبْيَضُ':'white','غِطَاءٌ':'a cover','أَخْضَرُ':'green','خَضْرَاءُ':'green (fem.)','عَلَيْهِ':'on it','نَاقَةٌ':'a she-camel',
+  'صُورَةُ':'a picture of','الْقُبَّةِ':'the dome','الْخَضْرَاءِ':'the green (fem.)','الْأَخْضَرِ':'the green','حَاجَّةُ':'Hajjah','وَأَنْتِ':'and you (woman)','تَقَبَّلَ':'may He accept','عُمْرَتَكِ':'your Umrah (woman)','عُمْرَتِي':'my Umrah',
+  'سَأَنْتَبِهُ':'I will be careful','سَيَنْتَبِهُ':'he will be careful'},
+ lessons:[
+  {name:'Lost and found',pic:'talk',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
+  {name:'Describe the phone',pic:'talk',steps:[['match','b'],['frames','b'],['scene','b']]},
+  {name:'The honest finder',pic:'talk',steps:[['match','c'],['scene','c']]}],
+ framesTaught:['a','b'],
+ finale:"Day twenty-three. Lost, described, found, and thanked. All in Arabic. Your phone is back and so is your faith in humanity.",
+ next:'Day 24: asking for help. And giving it. Both count.'
+});
