@@ -659,7 +659,7 @@ function spAdd(it,now){
 }
 /* Jamila's recorded voice: qul/voice/index.json maps each spoken line to an mp3. Missing lines use the device voice. */
 let VOICE={};
-fetch('/qul/voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{VOICE=j||{}}).catch(()=>{});
+fetch('/qul/voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{VOICE=j||{};if(Object.keys(VOICE).length){const b=document.getElementById('jv');if(b){b.hidden=false;b.setAttribute('aria-pressed',st.jv!==false)}}}).catch(()=>{});
 const vo=new Audio();vo.preload='auto';
 const SILENT='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAACAAAA/oAR0dHR0dHR0dHR0dHYmJiYmJiYmJiYmJifHx8fHx8fHx8fHx8fJaWlpaWlpaWlpaWlrGxsbGxsbGxsbGxsbHLy8vLy8vLy8vLy8vl5eXl5eXl5eXl5eXl////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQC1AAAAAAAAAP6yysejgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
 let enVoice=null;
@@ -678,7 +678,7 @@ function jamalSay(t){
   else return 0;
   return x.length;
 }
-function pickVoice(){if(!synth)return;const v=synth.getVoices();enVoice=pickEn(v);$('#jv').hidden=!enVoice;$('#jv').setAttribute('aria-pressed',st.jv!==false);arVoice=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null;
+function pickVoice(){if(!synth)return;const v=synth.getVoices();enVoice=pickEn(v);$('#jv').hidden=!enVoice&&!Object.keys(VOICE).length;$('#jv').setAttribute('aria-pressed',st.jv!==false);arVoice=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null;
   $('#snd').hidden=!arVoice;$('#snd').setAttribute('aria-pressed',!!st.audio)}
 function voiceHelp(){
   const ua=navigator.userAgent;
@@ -692,7 +692,7 @@ function say(t,cb,auto){
   spAdd({t:String(t).replace(/<[^>]+>/g,''),v:arVoice,r:.85,p:1,kind:'ar',cb},!auto);
   return true;
 }
-$('#jv').onclick=()=>{st.jv=st.jv===false;save();$('#jv').setAttribute('aria-pressed',st.jv!==false);if(!st.jv&&synth){spQ=spQ.filter(x=>x.kind!=='jamila');if(spNow&&spNow.voice===enVoice){try{synth.cancel()}catch(e){}spNow=null;spPump()}}else jm("Thank you. The world deserves to hear me.",'laugh')};
+$('#jv').onclick=()=>{st.jv=st.jv===false;save();$('#jv').setAttribute('aria-pressed',st.jv!==false);if(!st.jv){spQ=spQ.filter(x=>x.kind!=='jamila');if(spNow&&spNow.voice===null&&spItem&&spItem.kind==='jamila'){try{vo.pause()}catch(e){}clearTimeout(spGuard);spNow=null;spItem=null;spPump()}else if(spNow&&spNow.voice===enVoice){try{synth.cancel()}catch(e){}spNow=null;spPump()}}else jm("Thank you. The world deserves to hear me.",'laugh')};
 $('#snd').onclick=()=>{st.audio=!st.audio;save();$('#snd').setAttribute('aria-pressed',st.audio)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();if(!say(b.dataset.say))voiceHelp()}});
 const ear=t=>`<button class="ear" data-say="${esc(t)}" aria-label="Listen">🔊</button>`;
