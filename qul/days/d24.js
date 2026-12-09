@@ -1,0 +1,80 @@
+/* Day 24 · Asking for help */
+QULDAY(24,{
+ budget:250,
+ roots:{r:{from:"Al-Maʾidah 5:2",ar:'وَ<mark>تَعَاوَنُوا</mark> عَلَى الْبِرِّ وَالتَّقْوَىٰ',root:['ع','و','ن'],
+  tiles:[{ar:'عَوْنٌ',en:'help',ok:1},{ar:'تَعَاوُنٌ',en:'cooperation',ok:1},{ar:'مُعَاوِنٌ',en:'an assistant',ok:1},{ar:'عُنْوَانٌ',en:'an address · ع ن و ن'},{ar:'عَيْنٌ',en:'an eye · ع ي ن'},{ar:'وَعْدٌ',en:'a promise · و ع د'}],
+  quips:{'عُنْوَانٌ':"An address. Four letters. Our root has three.",'عَيْنٌ':"An eye. Keep an eye on the letters. That's a ي, not a و.",'وَعْدٌ':"A promise. Day 19! You know this one. Different family."}}},
+ match:{
+  a:[['يُمْكِنُكَ','you can'],['تُسَاعِدَنِي','you help me'],['الْحَقِيبَةُ','the suitcase'],['ثَقِيلَةٌ','heavy'],['الطَّابِقِ','the floor']],
+  b:[['أُسَاعِدُكِ','I help you (woman)'],['النِّسَاءِ','women'],['تَعَالَيْ','come (woman)'],['مَعِي','with me'],['يَحْفَظُكِ','protects you']],
+  c:[['كَلِمَةِ السِّرِّ','the password'],['لِلزَّبَائِنِ','for customers'],['قَهْوَةً','a coffee'],['تَكْتُبَهَا','you write it'],['عَلَيَّ','on me']]},
+ frames:{
+  a:[{f:'هَلْ يُمْكِنُكَ أَنْ <u>___</u>؟',en:'Could you ___?',ex:['هَلْ يُمْكِنُكَ أَنْ تُسَاعِدَنِي؟','هَلْ يُمْكِنُكِ أَنْ تَكْتُبِيهَا؟']},
+     {f:'أَحْتَاجُ إِلَى <u>___</u>',en:'I need ___',ex:['أَحْتَاجُ إِلَى مُسَاعَدَةٍ','أَحْتَاجُ إِلَى كَلِمَةِ السِّرِّ']}],
+  b:[{f:'هَلْ أُسَاعِدُكَ؟ · هَلْ أُسَاعِدُكِ؟',en:'Shall I help you? (man · woman)',ex:['هَلْ أُسَاعِدُكَ؟','هَلْ أُسَاعِدُكِ؟']},
+     {f:'تَعَالَ مَعِي · تَعَالَيْ مَعِي',en:'Come with me (man · woman)',ex:['تَعَالَ مَعِي','تَعَالَيْ مَعِي']}]},
+ scenes:{
+  a:{name:'The heavy suitcase',npc:'Hassan, the porter',look:{skin:'#5f3b25',hat:'cap',outfit:'#7a2f4a',beard:'stub'},
+   intro:"Your suitcase weighs more than me. Ask for help. That's what porters are for.",
+   done:"Dates and books. The suitcase of a true student of knowledge. And a strong porter.",
+   start:'s1',nodes:{
+    s1:{npc:{ar:'أَهْلًا!',en:'Hello!'},
+     opts:[{ic:'🙋🏽',g:'Could you help me?',w:['هَلْ','يُمْكِنُكَ','أَنْ','تُسَاعِدَنِي'],x:[['يُمْكِنُكِ','يُمْكِنُكِ is to a woman. He is a man: يُمْكِنُكَ.']],next:'s2'}],
+     skip:{t:'You tried to lift it in front of him. Loudly. He came running.',fx:{cool:-1},next:'s2'}},
+    s2:{npc:{ar:'طَبْعًا! مَاذَا هُنَاكَ؟',en:"Of course! What's up?"},
+     opts:[{ic:'🧳',g:'This suitcase is very heavy',w:['هَٰذِهِ','الْحَقِيبَةُ','ثَقِيلَةٌ','جِدًّا'],x:[['ثَقِيلٌ','حَقِيبَة is feminine, so ثَقِيلَةٌ.']],next:'s3'}],
+     skip:{t:'You pointed at the suitcase and wiped your forehead.',fx:{cool:-1},next:'s3'}},
+    s3:{npc:{ar:'مَا فِيهَا؟! حِجَارَةٌ؟',en:"What's in it?! Rocks?"},
+     opts:[{ic:'📚',g:'Dates and books',w:['تَمْرٌ','وَكُتُبٌ'],next:'s4'},
+           {ic:'💧',g:'Zamzam water',w:['مَاءُ','زَمْزَمَ'],next:'s4',say:'Zamzam. The heaviest blessing in the world.'}],
+     skip:{t:'You shrugged. You honestly do not know anymore.',fx:{cool:-1},next:'s4'}},
+    s4:{npc:{ar:'لَا مُشْكِلَةَ. إِلَى أَيِّ غُرْفَةٍ؟',en:'No problem. To which room?'},
+     opts:[{ic:'🛗',g:'To my room, on the second floor',w:['إِلَى','غُرْفَتِي','فِي','الطَّابِقِ','الثَّانِي'],next:'end',fx:{cool:3}}],
+     skip:{t:'You pointed up. He sighed. No lift today.',fx:{cool:-1}}}
+   }},
+  b:{name:'Helping a Hajjah',npc:'Hajjah Maryam',look:{skin:'#94603e',hat:'hijab',hij:'#f4f1ea',outfit:'#f4f1ea',beard:'none',glasses:1},
+   intro:"An old lady looks lost. Offer help. Use the feminine forms. She will notice. They always do.",
+   done:"An old lady's du'a. Worth more than every star in this game.",
+   start:'o1',nodes:{
+    o1:{opts:[{ic:'🙋🏽',g:'Hajjah, shall I help you?',w:['يَا','حَاجَّةُ','هَلْ','أُسَاعِدُكِ'],x:[['أُسَاعِدُكَ','أُسَاعِدُكَ is to a man. She is a woman: أُسَاعِدُكِ.']],next:'o2'}],
+     skip:{t:'You walked beside her silently. She thought you were following her.',fx:{cool:-2},next:'o2'}},
+    o2:{npc:{ar:{m:'جَزَاكَ اللهُ خَيْرًا. أَبْحَثُ عَنْ بَابِ النِّسَاءِ.',f:'جَزَاكِ اللهُ خَيْرًا. أَبْحَثُ عَنْ بَابِ النِّسَاءِ.'},en:"God reward you. I'm looking for the women's gate."},
+     opts:[{ic:'➡️',g:'It is on the right. Come with me',w:['هُوَ','عَلَى','الْيَمِينِ','تَعَالَيْ','مَعِي'],x:[['تَعَالَ','تَعَالَ is to a man. She is a woman: تَعَالَيْ.']],next:'o3'}],
+     skip:{t:'You pointed. She did not see. Her glasses are in her bag.',fx:{cool:-1},next:'o3'}},
+    o3:{npc:{ar:{m:'أَنْتَ لَطِيفٌ جِدًّا. مَا اسْمُكَ؟',f:'أَنْتِ لَطِيفَةٌ جِدًّا. مَا اسْمُكِ؟'},en:'You are very kind. What is your name?'},
+     opts:[{ic:'😊',g:'Tell her your name',w:['اِسْمِي',['مُحَمَّدٌ','عَائِشَةُ','أَحْمَدُ','مَرْيَمُ']],x:[['اِسْمُكِ','اِسْمُكِ is YOUR name. Mine is اِسْمِي.']],next:'o4'}],
+     skip:{t:'You said "just a student". Humble. She liked that.',fx:{cool:1},next:'o4'}},
+    o4:{npc:{ar:{m:'اللهُ يَحْفَظُكَ وَيَحْفَظُ أُمَّكَ.',f:'اللهُ يَحْفَظُكِ وَيَحْفَظُ أُمَّكِ.'},en:'May God protect you, and protect your mother.'},
+     opts:[{ic:'🤲',g:'Ameen, and you too',w:['آمِينَ','وَإِيَّاكِ'],x:[['وَإِيَّاكَ','وَإِيَّاكَ is to a man. She is a woman: وَإِيَّاكِ.']],next:'end',fx:{cool:5}}],
+     skip:{t:'You kissed her forehead. She cried a little. So did I.',fx:{cool:3}}}
+   }},
+  c:{name:'The Wi-Fi password',npc:'Basil, at the café',look:{skin:'#d9a77c',hat:'none',outfit:'#3a3a3a',beard:'short'},
+   intro:"Café. You need Wi-Fi. They need you to buy something. A classic negotiation.",
+   done:"You paid for a password, and he gave you the coffee free. Charm in Arabic is powerful.",
+   start:'w1',nodes:{
+    w1:{npc:{ar:{m:'أَهْلًا! مَاذَا تَطْلُبُ؟',f:'أَهْلًا! مَاذَا تَطْلُبِينَ؟'},en:'Hello! What would you like?'},
+     opts:[{ic:'📶',g:'I need the Wi-Fi password',w:['أَحْتَاجُ','إِلَى','كَلِمَةِ','السِّرِّ'],next:'w2'}],
+     skip:{t:'You held up your phone and pointed at the Wi-Fi symbol.',fx:{cool:-1},next:'w2'}},
+    w2:{npc:{ar:'لِلزَّبَائِنِ فَقَطْ!',en:'For customers only!'},
+     opts:[{ic:'☕',g:'Then I want a coffee',w:['إِذَنْ','أُرِيدُ','قَهْوَةً'],x:[['قَهْوَةٌ','After أُرِيدُ it takes -an: قَهْوَةً.']],next:'w3',fx:{riyals:-12},say:'Twelve riyals for a password. Café business model.'}],
+     skip:{t:'You bought the cheapest thing. A single date. Eight riyals.',fx:{riyals:-8},next:'w3'}},
+    w3:{npc:{ar:'كَلِمَةُ السِّرِّ: مَدِينَة١٢٣.',en:'The password: madina123.'},
+     opts:[{ic:'✍🏽',g:'Could you write it for me?',w:['هَلْ','يُمْكِنُكَ','أَنْ','تَكْتُبَهَا','لِي'],x:[['تَكْتُبِيهَا','تَكْتُبِيهَا is to a woman. He is a man: تَكْتُبَهَا.']],next:'w4'}],
+     skip:{t:'You typed it wrong three times. He took your phone and did it.',fx:{cool:-1},next:'w4'}},
+    w4:{npc:{ar:{m:'تَفَضَّلْ. وَالْقَهْوَةُ عَلَيَّ هَذِهِ الْمَرَّةَ!',f:'تَفَضَّلِي. وَالْقَهْوَةُ عَلَيَّ هَذِهِ الْمَرَّةَ!'},en:'Here you go. And the coffee is on me this time!'},
+     opts:[{ic:'😍',g:'Really? God bless you',w:['حَقًّا','بَارَكَ','اللهُ','فِيكَ'],x:[['فِيكِ','فِيكِ is to a woman. He is a man: فِيكَ.']],next:'end',fx:{riyals:12,cool:4}}],
+     skip:{t:'You left a big tip. Balance restored.',fx:{cool:1}}}
+   }}
+ },
+ gloss:{'يُمْكِنُكَ':'you can','يُمْكِنُكِ':'you can (woman)','تُسَاعِدَنِي':'you help me','الْحَقِيبَةُ':'the suitcase','ثَقِيلَةٌ':'heavy (fem.)','ثَقِيلٌ':'heavy','تَمْرٌ':'dates','وَكُتُبٌ':'and books',
+  'مَاءُ':'water of','زَمْزَمَ':'Zamzam','غُرْفَتِي':'my room','الطَّابِقِ':'the floor','الثَّانِي':'the second','حَاجَّةُ':'Hajjah','أُسَاعِدُكِ':'I help you (woman)','أُسَاعِدُكَ':'I help you',
+  'الْيَمِينِ':'the right','تَعَالَيْ':'come (woman)','تَعَالَ':'come','مَعِي':'with me','وَإِيَّاكِ':'and you too (woman)','وَإِيَّاكَ':'and you too',
+  'إِلَى':'to','كَلِمَةِ':'word of','السِّرِّ':'the secret','قَهْوَةً':'a coffee','قَهْوَةٌ':'coffee','تَكْتُبَهَا':'you write it','تَكْتُبِيهَا':'you write it (woman)','لِي':'for me'},
+ lessons:[
+  {name:'The heavy suitcase',pic:'hotel',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
+  {name:'Helping a Hajjah',pic:'talk',steps:[['match','b'],['frames','b'],['scene','b']]},
+  {name:'The Wi-Fi password',pic:'street',steps:[['match','c'],['scene','c']]}],
+ framesTaught:['a','b'],
+ finale:"Day twenty-four. You asked for help, gave help, and got free coffee. That's the whole of Islam in one day. Almost.",
+ next:'Day 25: saying no politely. The hardest skill in any culture. Especially with uncles.'
+});
