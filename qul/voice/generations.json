@@ -1,0 +1,587 @@
+{
+ "flow_id": "cT1eNbIamBF8FGxE4mvs",
+ "voice_id": "ioGgbCG1TMRSJTqpyNSZ",
+ "model_id": "eleven_v4",
+ "lines": [
+  {
+   "file": "j001.mp3",
+   "text": "Ahlan! I'm Jamila. Yes, a camel. Jamila means beautiful, and I take it personally. I have carried scholars, queens, and one very confused tourist. Today, I carry you.",
+   "generation_id": "jYEJjtxOaxwijJ56i88C"
+  },
+  {
+   "file": "j002.mp3",
+   "text": "Welcome back, ukhti! Madinah missed you. I didn't. Okay, I did.",
+   "generation_id": "nktIJ1rWROP5CexXnOd8"
+  },
+  {
+   "file": "j003.mp3",
+   "text": "Welcome back, akhi! Madinah missed you. I didn't. Okay, I did.",
+   "generation_id": "P3TYamAwFnM6BY9dm9RO"
+  },
+  {
+   "file": "j004.mp3",
+   "text": "ukhti! You came back. I knew you would. Everybody does.",
+   "generation_id": "Ym9UkVz8XeZ7ED3ZaFuo"
+  },
+  {
+   "file": "j005.mp3",
+   "text": "akhi! You came back. I knew you would. Everybody does.",
+   "generation_id": "yb5aTqN4WRGgaVdYvLDF"
+  },
+  {
+   "file": "j006.mp3",
+   "text": "Ahlan wa sahlan, ukhti. Your Arabic won't speak itself. Oya, let's go.",
+   "generation_id": "k3E77RQ8pnEqFSOit4FX"
+  },
+  {
+   "file": "j007.mp3",
+   "text": "Ahlan wa sahlan, akhi. Your Arabic won't speak itself. Oya, let's go.",
+   "generation_id": "rleleIjyCjC6uJKx9MzV"
+  },
+  {
+   "file": "j008.mp3",
+   "text": "Look who's here. ukhti, the pride of my class. My only class, but still.",
+   "generation_id": "mMnDqvcFebX8DGh3U2t2"
+  },
+  {
+   "file": "j009.mp3",
+   "text": "Look who's here. akhi, the pride of my class. My only class, but still.",
+   "generation_id": "L64GNkxYBrOaE8h59Svw"
+  },
+  {
+   "file": "j010.mp3",
+   "text": "ukhti, as-salamu alaykum! I saved your seat. Nobody else wanted it, but still.",
+   "generation_id": "uIxso78iogcH0LGLQDe5"
+  },
+  {
+   "file": "j011.mp3",
+   "text": "akhi, as-salamu alaykum! I saved your seat. Nobody else wanted it, but still.",
+   "generation_id": "y12OsClnTBv1XUFO1cfg"
+  },
+  {
+   "file": "j012.mp3",
+   "text": "Warm-up. You know this word from your prayers. I would be embarrassed if you didn't.",
+   "generation_id": "y77sC0c6Qqq9U3pDHXIm"
+  },
+  {
+   "file": "j013.mp3",
+   "text": "Root hunt. Three are real family. The others are imposters, like my cousin who says he is a horse.",
+   "generation_id": "WN7DjgLqHkS6TGFP1VJG"
+  },
+  {
+   "file": "j014.mp3",
+   "text": "All three. Obviously. You learned from the best. Me.",
+   "generation_id": "hluM1ZdM9WhtxFVALYfW"
+  },
+  {
+   "file": "j015.mp3",
+   "text": "Hafiz energy. I'll allow it.",
+   "generation_id": "0Ppw3NtWbdRz6wGVMzEe"
+  },
+  {
+   "file": "j016.mp3",
+   "text": "See? Your Quran was training you this whole time. You're welcome.",
+   "generation_id": "PGITv3Cz3UgXcBqXOmG3"
+  },
+  {
+   "file": "j017.mp3",
+   "text": "Frames are like jollof. One base, endless versions. I invented that analogy.",
+   "generation_id": "Khy3VbzVctAr0HASzaPc"
+  },
+  {
+   "file": "j018.mp3",
+   "text": "Learn one frame, steal a hundred sentences. Halal stealing. I checked.",
+   "generation_id": "ArEebxVSONUY92Gxr5c5"
+  },
+  {
+   "file": "j019.mp3",
+   "text": "Passport control. Smile. Not too much. He hates that. Like me, honestly.",
+   "generation_id": "p8A3rjBLZ5QYaTw3T4jE"
+  },
+  {
+   "file": "j020.mp3",
+   "text": "Taxi time. Never accept the first price. I never do. Nobody overcharges a camel.",
+   "generation_id": "FfYcNYNIYlOCFGzbv9fU"
+  },
+  {
+   "file": "j021.mp3",
+   "text": "Hotel. If he offers an upgrade, check your wallet. I sleep outside. By choice. Very humble.",
+   "generation_id": "vyHIeOZXdBXnV3zvq1iz"
+  },
+  {
+   "file": "j022.mp3",
+   "text": "Your teacher. Impress him. Not as much as you impress me, but still.",
+   "generation_id": "TVM1UvdSlTgMidX2iVdH"
+  },
+  {
+   "file": "j023.mp3",
+   "text": "Tap the words in order. Arabic goes right to left. Like my moods. Like everything superior.",
+   "generation_id": "XXSXFa28w4oSKtvZm0ss"
+  },
+  {
+   "file": "j024.mp3",
+   "text": "Correct. As expected. I trained you.",
+   "generation_id": "HSyjNv5a2TCjW1jAsEHq"
+  },
+  {
+   "file": "j025.mp3",
+   "text": "Mashallah. Even I'm impressed, and I am very hard to impress.",
+   "generation_id": "qtH8VRhVH3Ne9XsSDOPw"
+  },
+  {
+   "file": "j026.mp3",
+   "text": "Clean. Almost as clean as my eyelashes.",
+   "generation_id": "aXEfbxwE3jApKpZouLE7"
+  },
+  {
+   "file": "j027.mp3",
+   "text": "Sibawayh just nodded in his grave. I felt it.",
+   "generation_id": "WMrFAL8rwIVrHLrm0aNC"
+  },
+  {
+   "file": "j028.mp3",
+   "text": "Perfect. I'd give you a date. The fruit. Relax.",
+   "generation_id": "mWrz5ueqjYQHnv8RIgyY"
+  },
+  {
+   "file": "j029.mp3",
+   "text": "See as you're doing like a native! A native who still needs me, but still.",
+   "generation_id": "5wcADBIWbiJgRfInd8N9"
+  },
+  {
+   "file": "j030.mp3",
+   "text": "Correct! I'll pretend I'm surprised.",
+   "generation_id": "u7VVSNzEjmDUJCSNL29P"
+  },
+  {
+   "file": "j031.mp3",
+   "text": "Three in a row. Who is this person, and what have you done with my student?",
+   "generation_id": "bYToZxzDScFxL6SDHFwb"
+  },
+  {
+   "file": "j032.mp3",
+   "text": "You're on fire. Careful, it is already forty degrees.",
+   "generation_id": "3l8ZAluRxIg4tEDIr51A"
+  },
+  {
+   "file": "j033.mp3",
+   "text": "Another one? Fine. I'll start calling you Professor.",
+   "generation_id": "LbyWa6VjalDDFYjRh4qh"
+  },
+  {
+   "file": "j034.mp3",
+   "text": "Bold choice. Wrong, but bold.",
+   "generation_id": "uE3iiTWQwTFpVO4SpFfL"
+  },
+  {
+   "file": "j035.mp3",
+   "text": "Ehn ehn. Not that one. But I like your energy.",
+   "generation_id": "MCW1aEJbhjHt3FdYf0Pl"
+  },
+  {
+   "file": "j036.mp3",
+   "text": "Almost. Wallahi, almost. Try again. I'll wait. I'm very patient, for a genius.",
+   "generation_id": "uo1gs1UEMyQEaEhlwZOh"
+  },
+  {
+   "file": "j037.mp3",
+   "text": "No. But I respect the confidence.",
+   "generation_id": "jes6RVpl8nPzCY21TuFA"
+  },
+  {
+   "file": "j038.mp3",
+   "text": "No wahala, I've got you. Read it once. I won't tell anyone.",
+   "generation_id": "O5E0eTr5SDo1cAwdyyxa"
+  },
+  {
+   "file": "j039.mp3",
+   "text": "Here is the answer. You owe me one date. The fruit.",
+   "generation_id": "maRFD7ZtccgxzgL9OkcY"
+  },
+  {
+   "file": "j040.mp3",
+   "text": "Psst. The glowing one. You're welcome.",
+   "generation_id": "NSp9tzdb6d4K4EZ3FmRE"
+  },
+  {
+   "file": "j041.mp3",
+   "text": "I'm not saying it's that one. But it is glowing. Draw your own conclusions.",
+   "generation_id": "LRVLYjwidlRZ2ogVIKBH"
+  },
+  {
+   "file": "j042.mp3",
+   "text": "Now say it out loud. Nobody's watching. Except me. I'm always watching.",
+   "generation_id": "qN6taCE3z6HFGUD9VHhB"
+  },
+  {
+   "file": "j043.mp3",
+   "text": "Out loud, please. Your mouth needs the gym too.",
+   "generation_id": "MsPKiCqAEzE3SIBvAk7u"
+  },
+  {
+   "file": "j044.mp3",
+   "text": "Say it like you're ordering suya and you're starving.",
+   "generation_id": "CSQNTCkpEFDOmRiD6IwX"
+  },
+  {
+   "file": "j045.mp3",
+   "text": "Welcome to the Forge. We make verbs here. Hot ones. Six endings, thousands of verbs. Easy. For me.",
+   "generation_id": "ghR7TIjS2yQpgoJPnNyY"
+  },
+  {
+   "file": "j046.mp3",
+   "text": "Forged. Blacksmith of verbs.",
+   "generation_id": "bzJ8W4ewlU7BSoob8FvR"
+  },
+  {
+   "file": "j047.mp3",
+   "text": "Hot off the anvil. Don't touch it.",
+   "generation_id": "feqvNDrFI2C23ZU2MI2l"
+  },
+  {
+   "file": "j048.mp3",
+   "text": "You just conjugated. Tell your friends. Mention me.",
+   "generation_id": "euOabj2rtxfsXl8P6J94"
+  },
+  {
+   "file": "j049.mp3",
+   "text": "You're in. The officer almost smiled. I saw it. Rare.",
+   "generation_id": "oZxwhTAOhnNM8VXiSaH4"
+  },
+  {
+   "file": "j050.mp3",
+   "text": "You survived Abu Salim. Many have not. I have, but I'm me.",
+   "generation_id": "077XB3StXW5MhDAqs7WB"
+  },
+  {
+   "file": "j051.mp3",
+   "text": "Key in hand. Bed is near. Fajr is also near. Sorry.",
+   "generation_id": "UEzKcLWj6WnjLBHD62cU"
+  },
+  {
+   "file": "j052.mp3",
+   "text": "That's a horse. I'm offended on behalf of all camels.",
+   "generation_id": "hSDoe4XboGgAgJXvChN1"
+  },
+  {
+   "file": "j053.mp3",
+   "text": "That's a bed. Tempting after the flight, but no.",
+   "generation_id": "Yh6uCSgWNE9oyqwI1Jae"
+  },
+  {
+   "file": "j054.mp3",
+   "text": "He drew. Same letters, shuffled. Sneaky, right?",
+   "generation_id": "baiZF1qrqUXO13OdU2Hy"
+  },
+  {
+   "file": "j055.mp3",
+   "text": "Your neighbour! Lovely person, wrong root.",
+   "generation_id": "ZBumo4CrvokQQ5ZKsFUJ"
+  },
+  {
+   "file": "j056.mp3",
+   "text": "Hope. Keep the hope, drop the tile.",
+   "generation_id": "bzyaYwI93adqXdJnjtZX"
+  },
+  {
+   "file": "j057.mp3",
+   "text": "He ran. Like you will when you hear the taxi price.",
+   "generation_id": "9BiC8kV6KA2BsbJiFy55"
+  },
+  {
+   "file": "j058.mp3",
+   "text": "Earthquake! Great surah, wrong root.",
+   "generation_id": "XdlToIAsAXjpiARa5MP9"
+  },
+  {
+   "file": "j059.mp3",
+   "text": "Necessary. What's necessary is the right root.",
+   "generation_id": "Gkf9LYXEIASJNfQjZrLs"
+  },
+  {
+   "file": "j060.mp3",
+   "text": "Ooh, close.",
+   "generation_id": "SiL6x93qZ9wjVo98MOYy"
+  },
+  {
+   "file": "j061.mp3",
+   "text": "You waved. He did not wave back.",
+   "generation_id": "5CwH2gJKYx1FrSpbvCug"
+  },
+  {
+   "file": "j062.mp3",
+   "text": "He nods. Respect.",
+   "generation_id": "gbvsNj4LTRZNfj0ea6IR"
+  },
+  {
+   "file": "j063.mp3",
+   "text": "You slid it across in total silence. Awkward.",
+   "generation_id": "jsIqka2cXXUYTkNsyrXV"
+  },
+  {
+   "file": "j064.mp3",
+   "text": "You pointed at your passport. Fair, honestly.",
+   "generation_id": "gWxYL5zZETiMSsqmyxun"
+  },
+  {
+   "file": "j065.mp3",
+   "text": "You opened the whole bag. In front of everyone.",
+   "generation_id": "6lDNYOtbMSMIYbmtxhM3"
+  },
+  {
+   "file": "j066.mp3",
+   "text": "He waves you on.",
+   "generation_id": "zS69hcYCi4iRDPX1Unuh"
+  },
+  {
+   "file": "j067.mp3",
+   "text": "You mimed drinking garri. He is still thinking about it.",
+   "generation_id": "xshc12cWzF2S5DUuBVSp"
+  },
+  {
+   "file": "j068.mp3",
+   "text": "He has never been more confused. He lets you go.",
+   "generation_id": "YOtgE5loS0Y1lcdchL1G"
+  },
+  {
+   "file": "j069.mp3",
+   "text": "You said \"Umrah\" in English. It worked, but he looked disappointed.",
+   "generation_id": "kJSEMsX134Q7KZFDTaAL"
+  },
+  {
+   "file": "j070.mp3",
+   "text": "You held up three fingers, then a zero. He understood. Eventually.",
+   "generation_id": "uuLAIr5JfNM8o0NXkuXe"
+  },
+  {
+   "file": "j071.mp3",
+   "text": "You said \"thank you\" in English. The stamp came down hard.",
+   "generation_id": "cVaGaE3Bs6ynG8EzWsYt"
+  },
+  {
+   "file": "j072.mp3",
+   "text": "He almost smiled. Almost.",
+   "generation_id": "lrGn2ezADEC0Nqt0IFwz"
+  },
+  {
+   "file": "j073.mp3",
+   "text": "You showed him a screenshot. He went to Masjid Quba first. Lovely visit. Meter running.",
+   "generation_id": "BocHmzzj0t7mtk1Ww6Z6"
+  },
+  {
+   "file": "j074.mp3",
+   "text": "You got in without asking the price. Bold.",
+   "generation_id": "g5WhmMSt2GaHO6J5Kiw5"
+  },
+  {
+   "file": "j075.mp3",
+   "text": "You rubbed your fingers together. Universal language.",
+   "generation_id": "KEmmvgOJww9a0QWoZrw0"
+  },
+  {
+   "file": "j076.mp3",
+   "text": "You held up five fingers. He took fifty. And a tip.",
+   "generation_id": "BKISuDd2rzq7Yfdikk9F"
+  },
+  {
+   "file": "j077.mp3",
+   "text": "Your wallet sighs.",
+   "generation_id": "P5AI2hxOnbMwwM9cf2RP"
+  },
+  {
+   "file": "j078.mp3",
+   "text": "You nodded. He laughed at his own joke anyway.",
+   "generation_id": "uNchLbmjcLSN1rYglaF5"
+  },
+  {
+   "file": "j079.mp3",
+   "text": "He laughs at his own ajr joke for one full minute.",
+   "generation_id": "Et2LGG21N3YcyjthIFVC"
+  },
+  {
+   "file": "j080.mp3",
+   "text": "You sighed loudly. Still fifty.",
+   "generation_id": "575x0AIxZIJ4LkB5FiB8"
+  },
+  {
+   "file": "j081.mp3",
+   "text": "Petrol is expensive. In Saudi Arabia. Okay.",
+   "generation_id": "TZbBFVFO5y4c57Y9PNhY"
+  },
+  {
+   "file": "j082.mp3",
+   "text": "You thumbs-upped and ran. He honked goodbye.",
+   "generation_id": "CpFjL7Y7b8Xx2cQdFhim"
+  },
+  {
+   "file": "j083.mp3",
+   "text": "You said \"booking\" very slowly and loudly. It worked. Sadly.",
+   "generation_id": "NqwoQY2Wphljz4TR1jr4"
+  },
+  {
+   "file": "j084.mp3",
+   "text": "You held up one finger. He held up the upgrade brochure.",
+   "generation_id": "jTOYifrIAGLcScIi4QdK"
+  },
+  {
+   "file": "j085.mp3",
+   "text": "You nodded politely. That was a yes. 200 riyals gone.",
+   "generation_id": "v8vqM8uYXMqupPor6ij6"
+  },
+  {
+   "file": "j086.mp3",
+   "text": "Your wallet thanks you.",
+   "generation_id": "QASY89JVmzrszPP3nEU8"
+  },
+  {
+   "file": "j087.mp3",
+   "text": "You can see the green dome from your bed. Worth it.",
+   "generation_id": "0A7buhdEJuvMZaLm5BtP"
+  },
+  {
+   "file": "j088.mp3",
+   "text": "You took the stairs. Wrong stairs. Kitchen.",
+   "generation_id": "QSCUJTiYP5Vc2MO8o7TG"
+  },
+  {
+   "file": "j089.mp3",
+   "text": "You did a thumbs up. He did one back. Bonding.",
+   "generation_id": "76LcnrHYy4rpTyeq5jBZ"
+  },
+  {
+   "file": "j090.mp3",
+   "text": "You went left. He watched.",
+   "generation_id": "Is6Zwk2E1zzRqVJ0Lesk"
+  },
+  {
+   "file": "j091.mp3",
+   "text": "You yawned at him. Message received.",
+   "generation_id": "r0N44qmpgg5k5Hcy2ocB"
+  },
+  {
+   "file": "j092.mp3",
+   "text": "You said \"fine\" in English. To your teacher. On day one.",
+   "generation_id": "YTPHNY56xtBoWaqA9hoz"
+  },
+  {
+   "file": "j093.mp3",
+   "text": "You pointed at the masjid. He understood completely.",
+   "generation_id": "lc5bGJ6xdY7IIcCyOLI7"
+  },
+  {
+   "file": "j094.mp3",
+   "text": "You said \"yes, hotel\".",
+   "generation_id": "XUoQbUGpWuRgNHxlkUUt"
+  },
+  {
+   "file": "j095.mp3",
+   "text": "He is impressed. You forged that verb yourself.",
+   "generation_id": "BS8s8uJv7sF1KYFSC4bo"
+  },
+  {
+   "file": "j096.mp3",
+   "text": "You said \"where\" in English. He pointed somewhere vague.",
+   "generation_id": "lEPhYQNE3Ttjh08HGj8M"
+  },
+  {
+   "file": "j097.mp3",
+   "text": "You said \"inshallah\" and nothing else. Classic.",
+   "generation_id": "uQmheYD0x51ixHWEBvWz"
+  },
+  {
+   "file": "j098.mp3",
+   "text": "You waved. He waved. Day one, done.",
+   "generation_id": "mQKqSav3Nlum7y8TlvRI"
+  },
+  {
+   "file": "j099.mp3",
+   "text": "Looking good! Ready when you are.",
+   "generation_id": "6Vau7ArGbmOIMghENdb6"
+  },
+  {
+   "file": "j100.mp3",
+   "text": "New words! Match each one to its meaning. You'll use them in a minute.",
+   "generation_id": "nCCC7pURPagWCR9BDUbn"
+  },
+  {
+   "file": "j101.mp3",
+   "text": "Fresh words for the next stop. Match them up.",
+   "generation_id": "HS5LkIpAcJUFjFKwW87Y"
+  },
+  {
+   "file": "j102.mp3",
+   "text": "All matched! These words are yours now.",
+   "generation_id": "mZ02CyED09HEM5lP85Dv"
+  },
+  {
+   "file": "j103.mp3",
+   "text": "Clean sweep. Your brain is a sponge. A Madinah sponge.",
+   "generation_id": "RMC302HqqPX409aOUMDj"
+  },
+  {
+   "file": "j104.mp3",
+   "text": "Not a pair. They're not even friends.",
+   "generation_id": "8wwQpkv39d7CvL49H9Ox"
+  },
+  {
+   "file": "j105.mp3",
+   "text": "Nope! Try another one.",
+   "generation_id": "ruZKnI0Eb4PmSlURyefK"
+  },
+  {
+   "file": "j106.mp3",
+   "text": "Close, but those two have never met.",
+   "generation_id": "MmkrL6Vl7S9LaQ0bi4LM"
+  },
+  {
+   "file": "j107.mp3",
+   "text": "Done! You own the endings now. Hamid will test you. Kindly. Probably.",
+   "generation_id": "Sz47h8A2FyozHS4EQc3m"
+  },
+  {
+   "file": "j108.mp3",
+   "text": "Ha! Wrong ending. Check the table.",
+   "generation_id": "Ww31bUhhSsovBGRopCVr"
+  },
+  {
+   "file": "j109.mp3",
+   "text": "Tap some words first. I believe in you, but not that much.",
+   "generation_id": "LVPu2mHFgqUZxHU6oOrA"
+  },
+  {
+   "file": "j110.mp3",
+   "text": "I took back the wrong bit. Meanings are showing now too.",
+   "generation_id": "GY1fYKmR7zKRanUnRsov"
+  },
+  {
+   "file": "j111.mp3",
+   "text": "It's all there. Press Check!",
+   "generation_id": "G10sDSm6hByrMmu8luSo"
+  },
+  {
+   "file": "j112.mp3",
+   "text": "There you go. Now say it, so it sticks.",
+   "generation_id": "Sqrep3j32bkLI2TMUFZz"
+  },
+  {
+   "file": "j113.mp3",
+   "text": "You pointed and smiled. It sort of worked.",
+   "generation_id": "KWZnNP34xO3iqfieMG8C"
+  },
+  {
+   "file": "j114.mp3",
+   "text": "Day 1 done! Go sleep. Fajr is in four hours. Just kidding. Three.",
+   "generation_id": "aIgVDdM1xO0rzOWhbL5X"
+  },
+  {
+   "file": "j115.mp3",
+   "text": "Psst. Tap the button. I don't talk to people who don't greet me first.",
+   "generation_id": "JEk36LEy9rx2dt1Gif16"
+  },
+  {
+   "file": "j116.mp3",
+   "text": "Thank you. The world deserves to hear me.",
+   "generation_id": "i34sEYh3XgzyI6OFCBLU"
+  }
+ ]
+}
