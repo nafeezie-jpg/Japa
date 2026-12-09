@@ -1,0 +1,82 @@
+/* Day 12 · What do you do? */
+QULDAY(12,{
+ budget:250,
+ roots:{r:{from:'At-Tawbah 9:105',ar:'وَقُلِ <mark>اعْمَلُوا</mark> فَسَيَرَى اللَّهُ عَمَلَكُمْ',root:['ع','م','ل'],
+  tiles:[{ar:'عَمَلٌ',en:'work',ok:1},{ar:'عَامِلٌ',en:'a worker',ok:1},{ar:'مَعْمَلٌ',en:'a lab',ok:1},{ar:'جَمَلٌ',en:'a camel · ج م ل'},{ar:'أَمَلٌ',en:'hope · أ م ل'},{ar:'عِلْمٌ',en:'knowledge · ع ل م'}],
+  quips:{'جَمَلٌ':"A camel! My cousin. Very handsome. Wrong root.",'أَمَلٌ':"Hope. I still have some for you.",'عِلْمٌ':"Knowledge. You met it on Day 5. Same letters, new order. Sneaky."}}},
+ match:{
+  a:[['طَبِيبٌ','a doctor'],['مُهَنْدِسٌ','an engineer'],['أَعْمَلُ','I work'],['مُسْتَشْفًى','a hospital'],['شَرِكَةٍ','a company']],
+  b:[['أُصْبِحَ','I become'],['مُتَرْجِمًا','a translator'],['نَبِيلٌ','noble'],['الدِّرَاسَةَ','studying'],['فَصَبْرٌ','so patience']],
+  c:[['مُتَطَوِّعِينَ','volunteers'],['جَيِّدًا','well'],['عَمِلْتُ','I worked'],['أَسْتَطِيعُ','I can'],['أَبْدَأَ','I start']]},
+ frames:{
+  a:[{f:'أَنَا <u>___</u>',en:'I am a ___ (job)',ex:['أَنَا طَبِيبٌ','أَنَا مُعَلِّمَةٌ']},
+     {f:'أَعْمَلُ فِي <u>___</u>',en:'I work in ___',ex:['أَعْمَلُ فِي مُسْتَشْفًى','أَعْمَلُ فِي شَرِكَةٍ']}],
+  b:[{f:'أُرِيدُ أَنْ أُصْبِحَ <u>___</u>',en:'I want to become ___',ex:['أُرِيدُ أَنْ أُصْبِحَ مُتَرْجِمًا','أُرِيدُ أَنْ أُصْبِحَ طَبِيبَةً']},
+     {f:'أَسْتَطِيعُ أَنْ <u>___</u>',en:'I can ___',ex:['أَسْتَطِيعُ أَنْ أَبْدَأَ غَدًا','أَسْتَطِيعُ أَنْ أُسَاعِدَ']}]},
+ scenes:{
+  a:{name:'Uncle Abdullah asks',npc:'Uncle Abdullah',look:{skin:'#c98d5e',hat:'ghutra',outfit:'#f2efe6',beard:'full',glasses:1},
+   intro:"Uncle Abdullah wants to know your job. Answer carefully. He will tell the whole masjid.",
+   done:"Forty years of bread. Uncle Abdullah is a legend. And now he knows your job. So does the masjid.",
+   start:'j1',nodes:{
+    j1:{npc:{ar:{m:'مَاذَا تَعْمَلُ يَا ابْنِي؟',f:'مَاذَا تَعْمَلِينَ يَا ابْنَتِي؟'},en:'What do you do, my child?'},
+     opts:[{ic:'💼',g:'Tell him your job',w:['أَنَا',{m:['طَبِيبٌ','مُهَنْدِسٌ','مُعَلِّمٌ','مُحَاسِبٌ'],f:['طَبِيبَةٌ','مُهَنْدِسَةٌ','مُعَلِّمَةٌ','مُحَاسِبَةٌ']}],next:'j2'},
+           {ic:'🎓',g:'I am a student now',w:['أَنَا',{m:'طَالِبٌ',f:'طَالِبَةٌ'},'الْآنَ'],next:'j2'}],
+     skip:{t:'You said "I do many things". Very Nigerian. Very vague.',fx:{cool:-2},next:'j2'}},
+    j2:{npc:{ar:{m:'مَا شَاءَ اللهُ! وَأَيْنَ تَعْمَلُ؟',f:'مَا شَاءَ اللهُ! وَأَيْنَ تَعْمَلِينَ؟'},en:'Masha Allah! And where do you work?'},
+     opts:[{ic:'🏢',g:'I work in...',w:['أَعْمَلُ','فِي',['مُسْتَشْفًى','شَرِكَةٍ','مَدْرَسَةٍ','بَنْكٍ']],x:[['يَعْمَلُ','يَعْمَلُ is HE works. I work is أَعْمَلُ.']],next:'j3'}],
+     skip:{t:'You pointed at your laptop. He nodded as if that explained it.',fx:{cool:-1},next:'j3'}},
+    j3:{npc:{ar:'وَأَنَا كُنْتُ خَبَّازًا أَرْبَعِينَ سَنَةً.',en:'And I was a baker for forty years.'},
+     opts:[{ic:'🥖',g:'Forty years? Masha Allah',w:['أَرْبَعِينَ','سَنَةً','مَا','شَاءَ','اللهُ'],next:'j4',fx:{cool:3},say:"Forty years of bread. That's why he smells like happiness."}],
+     skip:{t:'You did a bread-kneading mime. He laughed for five minutes.',fx:{cool:1},next:'j4'}},
+    j4:{npc:{ar:'الْعَمَلُ عِبَادَةٌ يَا ابْنِي.',en:'Work is worship, my child.'},
+     opts:[{ic:'🤲',g:'True, uncle',w:['صَحِيحٌ','يَا','عَمِّي'],next:'end',fx:{cool:3}}],
+     skip:{t:'You nodded deeply. Wisdom absorbed.',fx:{cool:0}}}
+   }},
+  b:{name:'The dream job',npc:'Khadija',look:{skin:'#5f3b25',hat:'hijab',hij:'#7a2f4a',outfit:'#7a2f4a',beard:'none'},
+   intro:"Dream jobs. Dream big. Not bigger than me. That's not possible.",
+   done:"You quoted Surah Yusuf in a normal conversation. Casually. Who even are you now?",
+   start:'d1',nodes:{
+    d1:{npc:{ar:{m:'مَاذَا تُرِيدُ أَنْ تُصْبِحَ بَعْدَ الْعَرَبِيَّةِ؟',f:'مَاذَا تُرِيدِينَ أَنْ تُصْبِحِي بَعْدَ الْعَرَبِيَّةِ؟'},en:'What do you want to become after Arabic?'},
+     opts:[{ic:'🗣️',g:'I want to become a translator',w:['أُرِيدُ','أَنْ','أُصْبِحَ',{m:'مُتَرْجِمًا',f:'مُتَرْجِمَةً'}],x:[['أُصْبِحُ','After أَنْ the verb ends in -a: أُصْبِحَ.']],next:'d2'},
+           {ic:'📖',g:'I want to understand the Quran',w:['أُرِيدُ','أَنْ','أَفْهَمَ','الْقُرْآنَ'],x:[['يُرِيدُ','يُرِيدُ is HE wants. I want is أُرِيدُ.']],next:'d2'}],
+     skip:{t:'You said "rich". She laughed. Then nodded. Fair.',fx:{cool:-1},next:'d2'}},
+    d2:{npc:{ar:'وَأَنَا أُرِيدُ أَنْ أُصْبِحَ طَبِيبَةً لِلْأَطْفَالِ.',en:"And I want to become a children's doctor."},
+     opts:[{ic:'👩🏿‍⚕️',g:'That is a noble job',w:['هَٰذَا','عَمَلٌ','نَبِيلٌ'],x:[['نَبِيلَةٌ','عَمَل is masculine, so نَبِيلٌ.']],next:'d3'}],
+     skip:{t:'You gave her a standing ovation. Alone. In the library.',fx:{cool:-1},next:'d3'}},
+    d3:{npc:{ar:'وَلَكِنَّ الدِّرَاسَةَ طَوِيلَةٌ جِدًّا!',en:'But the studying is very long!'},
+     opts:[{ic:'🌿',g:'So, beautiful patience (Surah Yusuf)',w:['فَصَبْرٌ','جَمِيلٌ'],next:'end',fx:{cool:5}}],
+     skip:{t:'You patted her shoulder. Supportive. Silent.',fx:{cool:0}}}
+   }},
+  c:{name:'The volunteer desk',npc:'Mr Fahd, volunteer office',look:{skin:'#d9a77c',hat:'ghutra',outfit:'#f2efe6',beard:'short',glasses:1},
+   intro:"The masjid needs volunteers who speak English. You speak English. And now Arabic. You're overqualified.",
+   done:"You got a volunteer job in Arabic. An interview! In Arabic! I need to lie down in the shade.",
+   start:'i1',nodes:{
+    i1:{npc:{ar:'نَبْحَثُ عَنْ مُتَطَوِّعِينَ يَتَكَلَّمُونَ الْإِنْجِلِيزِيَّةَ.',en:'We are looking for volunteers who speak English.'},
+     opts:[{ic:'🇬🇧',g:'I speak English well',w:['أَتَكَلَّمُ','الْإِنْجِلِيزِيَّةَ','جَيِّدًا'],x:[['يَتَكَلَّمُ','يَتَكَلَّمُ is HE speaks. I speak is أَتَكَلَّمُ.']],next:'i2'}],
+     skip:{t:'You said "yes, I speak English" in English. Technically proof.',fx:{cool:0},next:'i2'}},
+    i2:{npc:{ar:{m:'مُمْتَازٌ. هَلْ عَمِلْتَ مُتَطَوِّعًا قَبْلُ؟',f:'مُمْتَازٌ. هَلْ عَمِلْتِ مُتَطَوِّعَةً قَبْلُ؟'},en:'Excellent. Have you volunteered before?'},
+     opts:[{ic:'✅',g:'Yes, I worked in my country',w:['نَعَمْ','عَمِلْتُ','فِي','بَلَدِي'],x:[['عَمِلَ','عَمِلَ is HE worked. I worked is عَمِلْتُ.']],next:'i3'},
+           {ic:'🆕',g:'No, this is the first time',w:['لَا','هَٰذِهِ','أَوَّلُ','مَرَّةٍ'],next:'i3'}],
+     skip:{t:'You showed him a certificate from primary school.',fx:{cool:-2},next:'i3'}},
+    i3:{npc:{ar:{m:'مَتَى تَسْتَطِيعُ أَنْ تَبْدَأَ؟',f:'مَتَى تَسْتَطِيعِينَ أَنْ تَبْدَئِي؟'},en:'When can you start?'},
+     opts:[{ic:'📅',g:'I can start tomorrow',w:['أَسْتَطِيعُ','أَنْ','أَبْدَأَ','غَدًا'],x:[['يَسْتَطِيعُ','يَسْتَطِيعُ is HE can. I can is أَسْتَطِيعُ.']],next:'i4'},
+           {ic:'🏫',g:'After class, God willing',w:['بَعْدَ','الدَّرْسِ','إِنْ','شَاءَ','اللهُ'],next:'i4'}],
+     skip:{t:'You said "now". He looked at the clock. It was nearly Maghrib.',fx:{cool:-1},next:'i4'}},
+    i4:{npc:{ar:{m:'مَرْحَبًا بِكَ فِي الْفَرِيقِ!',f:'مَرْحَبًا بِكِ فِي الْفَرِيقِ!'},en:'Welcome to the team!'},
+     opts:[{ic:'🎖️',g:'Thank you, this is an honour for me',w:['شُكْرًا','هَٰذَا','شَرَفٌ','لِي'],next:'end',fx:{cool:5}}],
+     skip:{t:'You put on the volunteer vest immediately. Backwards.',fx:{cool:1}}}
+   }}
+ },
+ gloss:{'طَبِيبٌ':'a doctor','مُهَنْدِسٌ':'an engineer','مُحَاسِبٌ':'an accountant','طَبِيبَةٌ':'a doctor (woman)','مُهَنْدِسَةٌ':'an engineer (woman)','مُعَلِّمَةٌ':'a teacher (woman)','مُحَاسِبَةٌ':'an accountant (woman)',
+  'طَالِبٌ':'a student','طَالِبَةٌ':'a student (woman)','الْآنَ':'now','أَعْمَلُ':'I work','يَعْمَلُ':'he works','مُسْتَشْفًى':'a hospital','شَرِكَةٍ':'a company','مَدْرَسَةٍ':'a school','بَنْكٍ':'a bank',
+  'أَرْبَعِينَ':'forty','أُصْبِحَ':'I become','أُصْبِحُ':'I become','مُتَرْجِمًا':'a translator','مُتَرْجِمَةً':'a translator (woman)','أَفْهَمَ':'I understand','الْقُرْآنَ':'the Quran',
+  'عَمَلٌ':'a job','نَبِيلٌ':'noble','نَبِيلَةٌ':'noble (fem.)','فَصَبْرٌ':'so patience','جَمِيلٌ':'beautiful','جَيِّدًا':'well','عَمِلْتُ':'I worked','عَمِلَ':'he worked','بَلَدِي':'my country',
+  'أَسْتَطِيعُ':'I can','يَسْتَطِيعُ':'he can','أَبْدَأَ':'I start','الدَّرْسِ':'the class','شَرَفٌ':'an honour','لِي':'for me'},
+ lessons:[
+  {name:'Uncle Abdullah asks',pic:'talk',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
+  {name:'The dream job',pic:'class',steps:[['match','b'],['frames','b'],['scene','b']]},
+  {name:'The volunteer desk',pic:'talk',steps:[['match','c'],['scene','c']]}],
+ framesTaught:['a','b'],
+ finale:"Day twelve. You explained your job, dreamed out loud, and got hired. In Arabic. Your CV just got a new line.",
+ next:'Day 13: describing people. Tall, short, kind, strict. And one very beautiful camel.'
+});

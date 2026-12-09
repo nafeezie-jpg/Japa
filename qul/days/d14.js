@@ -1,0 +1,82 @@
+/* Day 14 · Likes and dislikes */
+QULDAY(14,{
+ budget:250,
+ roots:{r:{from:'Al-Baqarah 2:195',ar:'إِنَّ اللَّهَ <mark>يُحِبُّ</mark> الْمُحْسِنِينَ',root:['ح','ب','ب'],
+  tiles:[{ar:'حُبٌّ',en:'love',ok:1},{ar:'حَبِيبٌ',en:'beloved',ok:1},{ar:'مَحْبُوبٌ',en:'loved',ok:1},{ar:'حَبْلٌ',en:'a rope · ح ب ل'},{ar:'حِسَابٌ',en:'a bill · ح س ب'},{ar:'بَابٌ',en:'a door · ب و ب'}],
+  quips:{'حَبْلٌ':"A rope. Hold on to the rope of Allah. Not this one.",'حِسَابٌ':"The bill! Day 8 called. It wants its root back.",'بَابٌ':"A door. Close it on that answer."}}},
+ match:{
+  a:[['أُحِبُّ','I like, I love'],['أُفَضِّلُ','I prefer'],['الْحَرَّ','the heat'],['الِانْتِظَارَ','waiting'],['الشِّتَاءِ','winter']],
+  b:[['وَقْتِ الْفَرَاغِ','free time'],['أَقْرَأَ','I read'],['أَلْعَبُ','I play'],['كُرَةَ الْقَدَمِ','football'],['أَحْيَانًا','sometimes']],
+  c:[['أُشَجِّعُ','I support (a team)'],['فَرِيقٍ','a team'],['تَمْزَحُ','you are joking'],['رُبَّمَا','maybe'],['الْمُبَارَاةُ','the match']]},
+ frames:{
+  a:[{f:'أُحِبُّ <u>___</u>',en:'I like ___',ex:['أُحِبُّ الْقَهْوَةَ','أُحِبُّ كُرَةَ الْقَدَمِ']},
+     {f:'لَا أُحِبُّ <u>___</u>',en:"I don't like ___",ex:['لَا أُحِبُّ الْحَرَّ','لَا أُحِبُّ الِانْتِظَارَ']}],
+  b:[{f:'أُحِبُّ أَنْ <u>___</u>',en:'I like to ___',ex:['أُحِبُّ أَنْ أَقْرَأَ','أُحِبُّ أَنْ أَطْبُخَ']},
+     {f:'أُفَضِّلُ <u>___</u>',en:'I prefer ___',ex:['أُفَضِّلُ الشَّايَ','أُفَضِّلُ الْقِرَاءَةَ']}]},
+ scenes:{
+  a:{name:'Food talk',npc:'Yusuf',look:{skin:'#e0b48a',hat:'kufi',outfit:'#2b4c7e',beard:'none'},
+   intro:"Likes and dislikes. Be honest. Unless it's about me. Then like everything.",
+   done:"You like jollof, you hate heat, and you're coming back in winter. A complete personality, in Arabic.",
+   start:'k1',nodes:{
+    k1:{npc:{ar:{m:'هَلْ تُحِبُّ الْكَبْسَةَ؟',f:'هَلْ تُحِبِّينَ الْكَبْسَةَ؟'},en:'Do you like kabsa?'},
+     opts:[{ic:'😋',g:'Yes, I love kabsa',w:['نَعَمْ','أُحِبُّ','الْكَبْسَةَ'],x:[['يُحِبُّ','يُحِبُّ is HE likes. I like is أُحِبُّ.']],next:'k2'},
+           {ic:'🍛',g:'No, I prefer jollof',w:['لَا','أُفَضِّلُ','الْجُلُوفَ'],x:[['يُفَضِّلُ','يُفَضِّلُ is HE prefers. I prefer is أُفَضِّلُ.']],next:'k2',say:'Of course you prefer jollof. Loyalty. I respect it.'}],
+     skip:{t:'You did a so-so hand. Very diplomatic.',fx:{cool:-1},next:'k2'}},
+    k2:{npc:{ar:{m:'وَمَاذَا لَا تُحِبُّ؟',f:'وَمَاذَا لَا تُحِبِّينَ؟'},en:"And what don't you like?"},
+     opts:[{ic:'🥵',g:"I don't like the heat",w:['لَا','أُحِبُّ','الْحَرَّ'],x:[['الْبَرْدَ','الْبَرْدَ is the cold. The heat is الْحَرَّ.']],next:'k3'},
+           {ic:'⏳',g:"I don't like waiting",w:['لَا','أُحِبُّ','الِانْتِظَارَ'],next:'k3'}],
+     skip:{t:'You fanned yourself dramatically. Message received.',fx:{cool:-1},next:'k3'}},
+    k3:{npc:{ar:'الْحَرُّ هُنَا خَمْسُونَ دَرَجَةً فِي الصَّيْفِ!',en:'The heat here is fifty degrees in summer!'},
+     opts:[{ic:'❄️',g:'Fifty? I will come in winter',w:['خَمْسُونَ','سَآتِي','فِي','الشِّتَاءِ'],x:[['الصَّيْفِ','الصَّيْفِ is summer. Winter is الشِّتَاءِ.']],next:'end',fx:{cool:3},say:'Smart. Winter in Madinah is lovely. Summer is a test of faith.'}],
+     skip:{t:'You fainted a little. Theatrically.',fx:{cool:-1}}}
+   }},
+  b:{name:'Free time',npc:'Khadija',look:{skin:'#5f3b25',hat:'hijab',hij:'#7a2f4a',outfit:'#7a2f4a',beard:'none'},
+   intro:"Free time. Do you have hobbies? Scrolling is not a hobby. I checked.",
+   done:"Reading, cooking, football, or sleeping. All valid. Sleeping is the most popular. Globally.",
+   start:'t1',nodes:{
+    t1:{npc:{ar:{m:'مَاذَا تَفْعَلُ فِي وَقْتِ الْفَرَاغِ؟',f:'مَاذَا تَفْعَلِينَ فِي وَقْتِ الْفَرَاغِ؟'},en:'What do you do in your free time?'},
+     opts:[{ic:'📚',g:'I like to read',w:['أُحِبُّ','أَنْ','أَقْرَأَ'],x:[['أَقْرَأُ','After أَنْ the verb ends in -a: أَقْرَأَ.']],next:'t2'},
+           {ic:'🍳',g:'I like to cook',w:['أُحِبُّ','أَنْ','أَطْبُخَ'],x:[['أَطْبُخُ','After أَنْ the verb ends in -a: أَطْبُخَ.']],next:'t2'},
+           {ic:'😴',g:'I like to sleep',w:['أُحِبُّ','أَنْ','أَنَامَ'],next:'t2',say:'Sleep. The national sport of students everywhere.'}],
+     skip:{t:'You showed her your screen time. She gasped.',fx:{cool:-2},next:'t2'}},
+    t2:{npc:{ar:'وَأَنَا أُحِبُّ الرَّسْمَ. وَالرِّيَاضَةُ؟',en:'And I love drawing. And sport?'},
+     opts:[{ic:'⚽',g:'I play football on Saturday',w:['أَلْعَبُ','كُرَةَ','الْقَدَمِ','يَوْمَ','السَّبْتِ'],x:[['يَلْعَبُ','يَلْعَبُ is HE plays. I play is أَلْعَبُ.']],next:'t3'},
+           {ic:'🚶🏾',g:'I walk every day',w:['أَمْشِي','كُلَّ','يَوْمٍ'],x:[['يَمْشِي','يَمْشِي is HE walks. I walk is أَمْشِي.']],next:'t3'}],
+     skip:{t:'You flexed. There was nothing to flex.',fx:{cool:-2},next:'t3'}},
+    t3:{npc:{ar:{m:'رَائِعٌ! أَنْتَ نَشِيطٌ.',f:'رَائِعٌ! أَنْتِ نَشِيطَةٌ.'},en:"Wonderful! You're active."},
+     opts:[{ic:'🤏🏽',g:'Only sometimes',w:['أَحْيَانًا','فَقَطْ'],next:'end',fx:{cool:3},say:'Sometimes. Mostly in your dreams. I saw your step count.'}],
+     skip:{t:'You nodded. Then sat down. Tired from nodding.',fx:{cool:0}}}
+   }},
+  c:{name:'The football argument',npc:'Yusuf',look:{skin:'#e0b48a',hat:'kufi',outfit:'#2b4c7e',beard:'none'},
+   intro:"Football. The only topic more dangerous than jollof. Choose your team carefully.",
+   done:"You argued about football in Arabic. That's not learning anymore. That's living.",
+   start:'f1',nodes:{
+    f1:{npc:{ar:{m:'أَيَّ فَرِيقٍ تُشَجِّعُ؟',f:'أَيَّ فَرِيقٍ تُشَجِّعِينَ؟'},en:'Which team do you support?'},
+     opts:[{ic:'⚽',g:'I support...',w:['أُشَجِّعُ',['أَرْسِنَالَ','تْشِيلْسِي','بَرْشَلُونَةَ','لِيفَرْبُولَ']],x:[['يُشَجِّعُ','يُشَجِّعُ is HE supports. I support is أُشَجِّعُ.']],next:'f2'},
+           {ic:'🙅🏽',g:"I don't like football",w:['لَا','أُحِبُّ','كُرَةَ','الْقَدَمِ'],next:'f2b'}],
+     skip:{t:'You shrugged. He gasped. Like you insulted his mother.',fx:{cool:-2},next:'f2b'}},
+    f2:{npc:{ar:'مَاذَا؟! الْهِلَالُ أَحْسَنُ فَرِيقٍ فِي آسِيَا!',en:'What?! Al-Hilal is the best team in Asia!'},
+     opts:[{ic:'😂',g:'You are joking',w:['أَنْتَ','تَمْزَحُ'],x:[['أَمْزَحُ','أَمْزَحُ is I am joking. You are joking is تَمْزَحُ.']],next:'f3'},
+           {ic:'🤷🏽',g:'Maybe, Yusuf',w:['رُبَّمَا','يَا','يُوسُفُ'],next:'f3'}],
+     skip:{t:'You laughed loudly. He took it personally.',fx:{cool:-1},next:'f3'}},
+    f2b:{npc:{ar:{m:'لَا تُحِبُّ كُرَةَ الْقَدَمِ؟! مُسْتَحِيلٌ!',f:'لَا تُحِبِّينَ كُرَةَ الْقَدَمِ؟! مُسْتَحِيلٌ!'},en:"You don't like football?! Impossible!"},
+     opts:[{ic:'📖',g:'I prefer reading',w:['أُفَضِّلُ','الْقِرَاءَةَ'],next:'f3'}],
+     skip:{t:'You opened a book in front of him. Statement made.',fx:{cool:1},next:'f3'}},
+    f3:{npc:{ar:'الْمُبَارَاةُ اللَّيْلَةَ. نُشَاهِدُهَا مَعًا؟',en:'The match is tonight. Shall we watch it together?'},
+     opts:[{ic:'📺',g:"Of course, but I won't cheer",w:['طَبْعًا','وَلَكِنْ','لَنْ','أُشَجِّعَ'],x:[['أُشَجِّعُ','After لَنْ the verb ends in -a: أُشَجِّعَ.']],next:'end',fx:{cool:4}}],
+     skip:{t:'You said "maybe". You will be there. Everyone knows.',fx:{cool:0}}}
+   }}
+ },
+ gloss:{'أُحِبُّ':'I like','يُحِبُّ':'he likes','الْكَبْسَةَ':'kabsa','أُفَضِّلُ':'I prefer','يُفَضِّلُ':'he prefers','الْجُلُوفَ':'jollof','الْحَرَّ':'the heat','الْبَرْدَ':'the cold','الِانْتِظَارَ':'waiting',
+  'خَمْسُونَ':'fifty','الشِّتَاءِ':'winter','الصَّيْفِ':'summer','أَقْرَأَ':'I read','أَقْرَأُ':'I read','أَطْبُخَ':'I cook','أَطْبُخُ':'I cook','أَنَامَ':'I sleep',
+  'أَلْعَبُ':'I play','يَلْعَبُ':'he plays','كُرَةَ':'ball of','الْقَدَمِ':'the foot','أَمْشِي':'I walk','يَمْشِي':'he walks','كُلَّ':'every','يَوْمٍ':'day','أَحْيَانًا':'sometimes',
+  'أُشَجِّعُ':'I support','يُشَجِّعُ':'he supports','أَرْسِنَالَ':'Arsenal','تْشِيلْسِي':'Chelsea','بَرْشَلُونَةَ':'Barcelona','لِيفَرْبُولَ':'Liverpool','تَمْزَحُ':'you are joking','أَمْزَحُ':'I am joking',
+  'رُبَّمَا':'maybe','الْقِرَاءَةَ':'reading','وَلَكِنْ':'but','أُشَجِّعَ':'I cheer'},
+ lessons:[
+  {name:'Food talk',pic:'market',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
+  {name:'Free time',pic:'class',steps:[['match','b'],['frames','b'],['scene','b']]},
+  {name:'The football argument',pic:'home',steps:[['match','c'],['scene','c']]}],
+ framesTaught:['a','b'],
+ finale:"Day fourteen. You told Madinah what you love and what you hate. In Arabic. Your opinions are now bilingual. Dangerous.",
+ next:'Day 15: a dinner invitation. Arrive hungry. Leave rolling.'
+});

@@ -1,0 +1,82 @@
+/* Day 13 · Describing people */
+QULDAY(13,{
+ budget:250,
+ roots:{r:{from:'Al-Baqarah 2:83',ar:'وَقُولُوا لِلنَّاسِ <mark>حُسْنًا</mark>',root:['ح','س','ن'],
+  tiles:[{ar:'حَسَنٌ',en:'good',ok:1},{ar:'أَحْسَنُ',en:'better, best',ok:1},{ar:'إِحْسَانٌ',en:'excellence',ok:1},{ar:'حِصَانٌ',en:'a horse · ح ص ن'},{ar:'حُزْنٌ',en:'sadness · ح ز ن'},{ar:'سِنٌّ',en:'a tooth · س ن ن'}],
+  quips:{'حِصَانٌ':"A horse. Again with the horses. I'm a camel. Respect me.",'حُزْنٌ':"Sadness. Which is how I feel right now.",'سِنٌّ':"A tooth. Keep it. Wrong root."}}},
+ match:{
+  a:[['صَدِيقِي','my friend'],['قَصِيرٌ','short'],['شَابٌّ','young'],['يَلْبَسُ','he wears'],['قَمِيصًا','a shirt']],
+  b:[['لَطِيفَةٌ','kind'],['مَرِحَةٌ','funny'],['صَارِمَةٌ','strict'],['قَوِيَّةٌ','strong'],['أَطْوَلُ','taller']],
+  c:[['النَّاقَةُ','the she-camel'],['لَوْنُهَا','her colour'],['ذَهَبِيٌّ','golden'],['ذَكِيَّةٌ','clever'],['مُتَوَاضِعَةٌ','humble']]},
+ frames:{
+  a:[{f:'هُوَ <u>___</u> · هِيَ <u>___</u>',en:'He is ___ · She is ___',ex:['هُوَ طَوِيلٌ','هِيَ لَطِيفَةٌ']},
+     {f:'يَلْبَسُ <u>___</u> · تَلْبَسُ <u>___</u>',en:'He wears ___ · She wears ___',ex:['يَلْبَسُ ثَوْبًا أَبْيَضَ','تَلْبَسُ عَبَايَةً سَوْدَاءَ']}],
+  b:[{f:'<u>___</u> وَلَكِنَّهَا <u>___</u>',en:'___ but she is ___',ex:['صَارِمَةٌ وَلَكِنَّهَا لَطِيفَةٌ','قَصِيرَةٌ وَلَكِنَّهَا قَوِيَّةٌ']},
+     {f:'أَطْوَلُ · أَصْغَرُ مِنِّي',en:'Taller · younger than me',ex:['هِيَ أَطْوَلُ مِنِّي','هُوَ أَصْغَرُ مِنِّي']}]},
+ scenes:{
+  a:{name:'Where is Yusuf?',npc:'Security officer',look:{skin:'#94603e',hat:'cap',outfit:'#2f5a4d',beard:'mous'},
+   intro:"Yusuf is missing. Don't panic. Describe him. In Arabic. Then panic.",
+   done:"Lost for an hour. Found eating ice cream. Yusuf has priorities.",
+   start:'g1',nodes:{
+    g1:{npc:{ar:{m:'هَلْ تَبْحَثُ عَنْ شَخْصٍ؟',f:'هَلْ تَبْحَثِينَ عَنْ شَخْصٍ؟'},en:'Are you looking for someone?'},
+     opts:[{ic:'🔍',g:'Yes, I am looking for my friend',w:['نَعَمْ','أَبْحَثُ','عَنْ','صَدِيقِي'],x:[['صَدِيقُكَ','صَدِيقُكَ is YOUR friend. Mine is صَدِيقِي.']],next:'g2'}],
+     skip:{t:'You showed him a photo of Yusuf. With sunglasses. Useless.',fx:{cool:-2},next:'g2'}},
+    g2:{npc:{ar:'كَيْفَ شَكْلُهُ؟',en:'What does he look like?'},
+     opts:[{ic:'🧍🏽',g:'He is short and young',w:['هُوَ','قَصِيرٌ','وَشَابٌّ'],x:[['قَصِيرَةٌ','Yusuf is a man, so قَصِيرٌ.']],next:'g3'}],
+     skip:{t:'You held your hand at shoulder height. Then a bit lower.',fx:{cool:-1},next:'g3'}},
+    g3:{npc:{ar:'مَاذَا يَلْبَسُ؟',en:'What is he wearing?'},
+     opts:[{ic:'👕',g:'He is wearing a blue shirt',w:['يَلْبَسُ','قَمِيصًا','أَزْرَقَ'],x:[['تَلْبَسُ','تَلْبَسُ is for she. For he: يَلْبَسُ.']],next:'g4'},
+           {ic:'🧢',g:'He is wearing a white kufi',w:['يَلْبَسُ','طَاقِيَّةً','بَيْضَاءَ'],x:[['أَبْيَضَ','طَاقِيَّة is feminine, so بَيْضَاءَ.']],next:'g4'}],
+     skip:{t:'You pointed at every man in a white thobe. That is everyone.',fx:{cool:-3},next:'g4'}},
+    g4:{npc:{ar:'هَلْ هُوَ ذَلِكَ الشَّابُّ الَّذِي يَأْكُلُ الْآيِسْ كْرِيمْ؟',en:'Is it that young man eating ice cream?'},
+     opts:[{ic:'🍦',g:"Yes! That's him!",w:['نَعَمْ','هَٰذَا','هُوَ'],next:'end',fx:{cool:3}}],
+     skip:{t:'You ran to Yusuf and took his ice cream. Justice.',fx:{cool:2}}}
+   }},
+  b:{name:'Describe your mother',npc:'Khadija',look:{skin:'#5f3b25',hat:'hijab',hij:'#7a2f4a',outfit:'#7a2f4a',beard:'none'},
+   intro:"Describe your mother. Choose your words wisely. She will hear about this. Somehow.",
+   done:"Strict but kind, short but strong. That's every mother. A tiny general with a big heart.",
+   start:'m1',nodes:{
+    m1:{npc:{ar:{m:'كَيْفَ أُمُّكَ؟ صِفْهَا لِي!',f:'كَيْفَ أُمُّكِ؟ صِفِيهَا لِي!'},en:'What is your mother like? Describe her!'},
+     opts:[{ic:'😊',g:'She is kind and funny',w:['هِيَ','لَطِيفَةٌ','وَمَرِحَةٌ'],x:[['لَطِيفٌ','She is a woman, so لَطِيفَةٌ.']],next:'m2'},
+           {ic:'🩴',g:'She is strict, but kind',w:['هِيَ','صَارِمَةٌ','وَلَكِنَّهَا','لَطِيفَةٌ'],x:[['وَلَكِنَّهُ','For her: وَلَكِنَّهَا.']],next:'m2',say:"Strict but kind. Slipper in one hand, jollof in the other."}],
+     skip:{t:'You showed a voice note of her shouting your name. Clear enough.',fx:{cool:-1},next:'m2'}},
+    m2:{npc:{ar:{m:'هَلْ هِيَ طَوِيلَةٌ مِثْلَكَ؟',f:'هَلْ هِيَ طَوِيلَةٌ مِثْلَكِ؟'},en:'Is she tall like you?'},
+     opts:[{ic:'💪🏾',g:'No, she is short, but strong',w:['لَا','قَصِيرَةٌ','وَلَكِنَّهَا','قَوِيَّةٌ'],x:[['قَوِيٌّ','She is a woman, so قَوِيَّةٌ.']],next:'m3'},
+           {ic:'📏',g:'Yes, taller than me',w:['نَعَمْ','أَطْوَلُ','مِنِّي'],next:'m3'}],
+     skip:{t:'You stood on your toes. Accurate measurement.',fx:{cool:-1},next:'m3'}},
+    m3:{npc:{ar:'أُحِبُّ أَنْ أَعْرِفَهَا!',en:"I'd love to meet her!"},
+     opts:[{ic:'🤲',g:'God willing, in Nigeria',w:['إِنْ','شَاءَ','اللهُ','فِي','نَيْجِيرِيَا'],next:'end',fx:{cool:3}}],
+     skip:{t:'You said "she will feed you". True in every language.',fx:{cool:1}}}
+   }},
+  c:{name:'Describe an animal',npc:'Ustadh Hamid',look:{skin:'#b07a50',hat:'kufi',outfit:'#f4f1ea',beard:'full',glasses:1},
+   intro:"Exercise: describe an animal you love. Think carefully. Very carefully. I'm listening.",
+   done:"You described me in Arabic. Golden. Clever. I'm framing this lesson.",
+   start:'c1',nodes:{
+    c1:{npc:{ar:{m:'تَمْرِينٌ: صِفْ حَيَوَانًا تُحِبُّهُ.',f:'تَمْرِينٌ: صِفِي حَيَوَانًا تُحِبِّينَهُ.'},en:'Exercise: describe an animal you love.'},
+     opts:[{ic:'🐪',g:'The camel is beautiful',w:['النَّاقَةُ','جَمِيلَةٌ'],x:[['جَمِيلٌ','نَاقَة is feminine, so جَمِيلَةٌ.']],next:'c2',fx:{cool:3},say:"Correct. I'm blushing. Under all this fur."},
+           {ic:'🐈',g:'The cat is small and cute',w:['الْقِطَّةُ','صَغِيرَةٌ','وَلَطِيفَةٌ'],next:'c2',say:'A cat? A CAT? After everything I have done for you?'}],
+     skip:{t:'You drew a camel. It looked like a sofa.',fx:{cool:-2},next:'c2'}},
+    c2:{npc:{ar:'وَمَا لَوْنُهَا؟',en:'And what colour is she?'},
+     opts:[{ic:'✨',g:'Her colour is golden',w:['لَوْنُهَا','ذَهَبِيٌّ'],x:[['لَوْنُهُ','For her: لَوْنُهَا.']],next:'c3'}],
+     skip:{t:'You pointed at the sand outside. Close enough.',fx:{cool:-1},next:'c3'}},
+    c3:{npc:{ar:'وَمَا شَخْصِيَّتُهَا؟',en:'And her personality?'},
+     opts:[{ic:'😏',g:'She is clever, but arrogant',w:['هِيَ','ذَكِيَّةٌ','وَلَكِنَّهَا','مَغْرُورَةٌ'],next:'c4',say:"Arrogant?! I prefer 'accurately confident'."},
+           {ic:'😇',g:'She is clever and humble',w:['هِيَ','ذَكِيَّةٌ','وَمُتَوَاضِعَةٌ'],next:'c4',say:'Humble. Yes. The humblest. Everybody says so. Mostly me.'}],
+     skip:{t:'You said "she talks a lot". I heard that.',fx:{cool:-2},next:'c4'}},
+    c4:{npc:{ar:{m:'وَصْفٌ رَائِعٌ! أَحْسَنْتَ.',f:'وَصْفٌ رَائِعٌ! أَحْسَنْتِ.'},en:'A wonderful description! Well done.'},
+     opts:[{ic:'🙏',g:'Thank you, Ustadh',w:['شُكْرًا','يَا','أُسْتَاذُ'],next:'end',fx:{cool:3}}],
+     skip:{t:'You bowed. To the camel. Correct target.',fx:{cool:1}}}
+   }}
+ },
+ gloss:{'صَدِيقِي':'my friend','صَدِيقُكَ':'your friend','قَصِيرٌ':'short','وَشَابٌّ':'and young','قَصِيرَةٌ':'short (fem.)','يَلْبَسُ':'he wears','تَلْبَسُ':'she wears','قَمِيصًا':'a shirt','أَزْرَقَ':'blue',
+  'طَاقِيَّةً':'a kufi cap','بَيْضَاءَ':'white (fem.)','أَبْيَضَ':'white','لَطِيفَةٌ':'kind (fem.)','لَطِيفٌ':'kind','وَمَرِحَةٌ':'and funny','صَارِمَةٌ':'strict','وَلَكِنَّهَا':'but she','وَلَكِنَّهُ':'but he',
+  'قَوِيَّةٌ':'strong (fem.)','قَوِيٌّ':'strong','أَطْوَلُ':'taller','النَّاقَةُ':'the she-camel','جَمِيلَةٌ':'beautiful (fem.)','الْقِطَّةُ':'the cat','وَلَطِيفَةٌ':'and cute','لَوْنُهَا':'her colour','لَوْنُهُ':'his colour','ذَهَبِيٌّ':'golden',
+  'ذَكِيَّةٌ':'clever (fem.)','مَغْرُورَةٌ':'arrogant (fem.)','وَمُتَوَاضِعَةٌ':'and humble'},
+ lessons:[
+  {name:'Where is Yusuf?',pic:'talk',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
+  {name:'Describe your mother',pic:'class',steps:[['match','b'],['frames','b'],['scene','b']]},
+  {name:'Describe an animal',pic:'class',steps:[['match','c'],['scene','c']]}],
+ framesTaught:['a','b'],
+ finale:"Day thirteen. You found a friend, praised your mother, and described the most beautiful camel in Madinah. Accurately.",
+ next:'Day 14: likes and dislikes. Prepare to defend your opinions. And your football team.'
+});

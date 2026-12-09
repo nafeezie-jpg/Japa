@@ -15,7 +15,7 @@ for (let n = 2; n <= 30; n++) {
 for (const d of days) Object.assign(GLOSS, d.gloss || {});
 let issues = 0;
 const bad = (d, m) => { issues++; console.log('Day ' + d.n + ': ' + m); };
-const words = s => s && typeof s === 'object' && !Array.isArray(s) ? [s.m, s.f] : Array.isArray(s) ? s.flatMap(words) : [s];
+const words = s => s && typeof s === 'object' && !Array.isArray(s) ? [...words(s.m), ...words(s.f)] : Array.isArray(s) ? s.flatMap(words) : [s];
 for (const d of days) {
   for (const L of d.lessons || []) for (const [t, k] of L.steps) {
     const map = { rush: d.roots, match: d.match, frames: d.frames, scene: d.scenes, forge: d.forge }[t];
