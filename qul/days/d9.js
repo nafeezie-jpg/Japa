@@ -1,0 +1,82 @@
+/* Day 9 · Telling the time */
+QULDAY(9,{
+ budget:250,
+ roots:{r:{from:"An-Nisaʾ 4:103",ar:'إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا <mark>مَّوْقُوتًا</mark>',root:['و','ق','ت'],
+  tiles:[{ar:'وَقْتٌ',en:'time',ok:1},{ar:'مِيقَاتٌ',en:'appointed time',ok:1},{ar:'أَوْقَاتٌ',en:'times',ok:1},{ar:'قُوتٌ',en:'daily food · ق و ت'},{ar:'قَوِيٌّ',en:'strong · ق و ي'},{ar:'تَقْوَى',en:'piety · و ق ي'}],
+  quips:{'قُوتٌ':"Daily food. Close letters, different family. Eat it later.",'قَوِيٌّ':"Strong. Your confidence, not your answer.",'تَقْوَى':"Piety. So close! It shares two letters. The third one betrayed you."}}},
+ match:{
+  a:[['السَّاعَةُ','the hour, the time'],['وَالنِّصْفُ','and a half'],['صَلَاةُ','the prayer of'],['دَقَائِقَ','minutes'],['هَيَّا','come on']],
+  b:[['مُبَكِّرٌ','early'],['مُنَبِّهًا','an alarm'],['إِلَّا','minus'],['رُبْعًا','a quarter'],['الرَّابِعَةَ','four o\'clock']],
+  c:[['تَأَخَّرْتُ','I was late'],['بِسَبَبِ','because of'],['نِمْتُ','I slept'],['سَآتِي','I will come'],['لَنْ','will not']]},
+ frames:{
+  a:[{f:'السَّاعَةُ <u>___</u>',en:"It is ___ o'clock",ex:['السَّاعَةُ الثَّالِثَةُ','السَّاعَةُ الْخَامِسَةُ وَالنِّصْفُ']},
+     {f:'مَتَى <u>___</u>؟',en:'When is ___?',ex:['مَتَى الدَّرْسُ؟','مَتَى صَلَاةُ الْعَصْرِ؟']}],
+  b:[{f:'تَأَخَّرْتُ بِسَبَبِ <u>___</u>',en:'I was late because of ___',ex:['تَأَخَّرْتُ بِسَبَبِ الْبَاصِ','تَأَخَّرْتُ بِسَبَبِ الزَّحْمَةِ']},
+     {f:'بَعْدَ <u>___</u> دَقَائِقَ',en:'In ___ minutes',ex:['بَعْدَ خَمْسِ دَقَائِقَ','بَعْدَ عَشْرِ دَقَائِقَ']}]},
+ scenes:{
+  a:{name:'What time is it?',npc:'Uncle Abdullah',look:{skin:'#c98d5e',hat:'ghutra',outfit:'#f2efe6',beard:'full',glasses:1},
+   intro:"Uncle Abdullah again. He doesn't own a phone. He IS the clock.",
+   done:"First row for Asr with Uncle Abdullah. Your reward is huge. Your knees will complain.",
+   start:'q1',nodes:{
+    q1:{npc:{ar:{m:'السَّلَامُ عَلَيْكُمْ يَا ابْنِي!',f:'السَّلَامُ عَلَيْكُمْ يَا ابْنَتِي!'},en:'Peace be upon you, my child!'},
+     opts:[{ic:'⌚',g:'Uncle, what time is it?',w:['يَا','عَمِّي','كَمِ','السَّاعَةُ'],x:[['مَتَى','For the time of day, Arabic asks كَمِ السَّاعَةُ.']],next:'q2'}],
+     skip:{t:'You tapped your wrist. You are not wearing a watch.',fx:{cool:-2},next:'q2'}},
+    q2:{npc:{ar:'السَّاعَةُ الثَّالِثَةُ وَالنِّصْفُ.',en:"It's half past three."},
+     opts:[{ic:'🕌',g:'When is the Asr prayer?',w:['مَتَى','صَلَاةُ','الْعَصْرِ'],x:[['أَيْنَ','أَيْنَ is where. When is مَتَى.']],next:'q3'}],
+     skip:{t:'You looked at the sun and guessed. Badly.',fx:{cool:-2},next:'q3'}},
+    q3:{npc:{ar:'بَعْدَ عَشْرِ دَقَائِقَ.',en:'In ten minutes.'},
+     opts:[{ic:'🏃🏽',g:"Then let's go!",w:['هَيَّا','بِنَا'],next:'q4',fx:{cool:2}}],
+     skip:{t:'You started walking. The wrong way. He walked the right way.',fx:{cool:-2},next:'q4'}},
+    q4:{npc:{ar:'هَيَّا! الصَّفُّ الْأَوَّلُ يَنْتَظِرُنَا.',en:"Let's go! The first row is waiting for us."},
+     opts:[{ic:'🤲',g:'God willing',w:['إِنْ','شَاءَ','اللهُ'],next:'end',fx:{cool:3}}],
+     skip:{t:'You followed him. He walks faster than you. He is eighty.',fx:{cool:-1}}}
+   }},
+  b:{name:'Fajr tomorrow',npc:'Ali, at reception',look:{skin:'#d9a77c',hat:'none',outfit:'#1f2a44',beard:'stub',tie:1},
+   intro:"Ask about Fajr. Then go to sleep early. You won't. But ask anyway.",
+   done:"Alarm set. Fajr at quarter to five. Your bed is crying already.",
+   start:'p1',nodes:{
+    p1:{npc:{ar:'مَسَاءَ الْخَيْرِ!',en:'Good evening!'},
+     opts:[{ic:'🌙',g:'Good evening. When is Fajr tomorrow?',w:['مَسَاءَ','النُّورِ','مَتَى','الْفَجْرُ','غَدًا'],x:[['صَبَاحَ','It is evening: مَسَاءَ.']],next:'p2'}],
+     skip:{t:'You pointed at the clock and made a praying gesture. He understood.',fx:{cool:-1},next:'p2'}},
+    p2:{npc:{ar:'الْفَجْرُ السَّاعَةَ الْخَامِسَةَ إِلَّا رُبْعًا.',en:'Fajr is at quarter to five.'},
+     opts:[{ic:'😩',g:'Very early!',w:['مُبَكِّرٌ','جِدًّا'],x:[['مُتَأَخِّرٌ','مُتَأَخِّرٌ is late. Early is مُبَكِّرٌ.']],next:'p3',say:'Fajr waits for no one. Not even you. Especially not you.'}],
+     skip:{t:'You groaned. In every language at once.',fx:{cool:-1},next:'p3'}},
+    p3:{npc:{ar:{m:'هَلْ تُرِيدُ مُنَبِّهًا؟',f:'هَلْ تُرِيدِينَ مُنَبِّهًا؟'},en:'Do you want a wake-up call?'},
+     opts:[{ic:'⏰',g:'Yes, at half past four',w:['نَعَمْ','السَّاعَةَ','الرَّابِعَةَ','وَالنِّصْفَ'],next:'p4'},
+           {ic:'📱',g:'No, I have an alarm',w:['لَا','عِنْدِي','مُنَبِّهٌ'],next:'p4',say:'You have an alarm. You also have a snooze button. I know you.'}],
+     skip:{t:'You said "yes, four" and walked off. He will call at four. Not four thirty.',fx:{cool:-2},next:'p4'}},
+    p4:{npc:{ar:{m:'تُصْبِحُ عَلَى خَيْرٍ.',f:'تُصْبِحِينَ عَلَى خَيْرٍ.'},en:'Good night.'},
+     opts:[{ic:'😴',g:'And you too (lit. you are among its people)',w:['وَأَنْتَ','مِنْ','أَهْلِهِ'],x:[['وَأَنْتِ','وَأَنْتِ is to a woman. He is a man: وَأَنْتَ.']],next:'end',fx:{cool:4}}],
+     skip:{t:'You yawned goodbye.',fx:{cool:-1}}}
+   }},
+  c:{name:'Late for class',npc:'Ustadh Hamid',look:{skin:'#b07a50',hat:'kufi',outfit:'#f4f1ea',beard:'full',glasses:1},
+   intro:"You're late. Walk in quietly. Don't drop anything. Don't look at Khadija. She will laugh.",
+   done:"Twenty minutes late, but your excuse was grammatically perfect. Hamid is torn.",
+   start:'l1',nodes:{
+    l1:{npc:{ar:{m:'تَأَخَّرْتَ عِشْرِينَ دَقِيقَةً!',f:'تَأَخَّرْتِ عِشْرِينَ دَقِيقَةً!'},en:'You are twenty minutes late!'},
+     opts:[{ic:'🚌',g:'Sorry, I was late because of the bus',w:[{m:'آسِفٌ',f:'آسِفَةٌ'},'تَأَخَّرْتُ','بِسَبَبِ','الْبَاصِ'],x:[['تَأَخَّرَ','تَأَخَّرَ is HE was late. I was late is تَأَخَّرْتُ.']],next:'l2'},
+           {ic:'😴',g:'Sorry, I slept after Fajr',w:[{m:'آسِفٌ',f:'آسِفَةٌ'},'نِمْتُ','بَعْدَ','الْفَجْرِ'],x:[['نَامَ','نَامَ is HE slept. I slept is نِمْتُ.']],next:'l2b'}],
+     skip:{t:'You tiptoed to your seat. Everyone watched you tiptoe.',fx:{cool:-4},next:'l3'}},
+    l2:{npc:{ar:'الْبَاصُ؟ أَمِ النَّوْمُ؟',en:'The bus? Or sleep?'},
+     opts:[{ic:'🤞🏽',g:'The bus! Wallahi!',w:['الْبَاصُ','وَاللهِ'],next:'l3',say:"He doesn't believe you. I don't either. The pillow mark is still on your face."}],
+     skip:{t:'You looked at the floor. Guilty.',fx:{cool:-2},next:'l3'}},
+    l2b:{npc:{ar:{m:'صَرَاحَتُكَ جَمِيلَةٌ. وَلَكِنْ غَدًا؟',f:'صَرَاحَتُكِ جَمِيلَةٌ. وَلَكِنْ غَدًا؟'},en:'Your honesty is nice. But tomorrow?'},
+     opts:[{ic:'🌅',g:'Tomorrow I will come early',w:['غَدًا','سَآتِي',{m:'مُبَكِّرًا',f:'مُبَكِّرَةً'}],x:[['سَيَأْتِي','سَيَأْتِي is HE will come. I will come is سَآتِي.']],next:'l3'}],
+     skip:{t:'You nodded. He wrote something in his book.',fx:{cool:-2},next:'l3'}},
+    l3:{npc:{ar:'الدَّرْسُ بَدَأَ السَّاعَةَ الثَّامِنَةَ. الْآنَ الثَّامِنَةُ وَالثُّلُثُ.',en:'Class started at eight. It is now twenty past eight.'},
+     opts:[{ic:'🙏',g:'I will not be late again',w:['لَنْ','أَتَأَخَّرَ','مَرَّةً','أُخْرَى'],x:[['أَتَأَخَّرُ','After لَنْ the verb ends in -a: أَتَأَخَّرَ.']],next:'end',fx:{cool:3}}],
+     skip:{t:'You sat down and opened the wrong book.',fx:{cool:-2}}}
+   }}
+ },
+ gloss:{'عَمِّي':'my uncle','كَمِ':'how much','السَّاعَةُ':'the time','صَلَاةُ':'the prayer of','الْعَصْرِ':'Asr','هَيَّا':'come on','بِنَا':'with us','مَسَاءَ':'evening of','النُّورِ':'light','الْفَجْرُ':'Fajr',
+  'مُبَكِّرٌ':'early','مُتَأَخِّرٌ':'late','السَّاعَةَ':'at the hour','الرَّابِعَةَ':'four','وَالنِّصْفَ':'and a half','مُنَبِّهٌ':'an alarm','مِنْ':'from','أَهْلِهِ':'its people','وَأَنْتِ':'and you (woman)',
+  'آسِفٌ':'sorry','آسِفَةٌ':'sorry (woman)','تَأَخَّرْتُ':'I was late','تَأَخَّرَ':'he was late','بِسَبَبِ':'because of','الْبَاصِ':'the bus','نِمْتُ':'I slept','نَامَ':'he slept',
+  'وَاللهِ':'by God','سَآتِي':'I will come','سَيَأْتِي':'he will come','مُبَكِّرًا':'early','مُبَكِّرَةً':'early (woman)','لَنْ':'will not','أَتَأَخَّرَ':'be late','أَتَأَخَّرُ':'I am late','مَرَّةً':'a time','أُخْرَى':'another'},
+ lessons:[
+  {name:'What time is it?',pic:'talk',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
+  {name:'Fajr tomorrow',pic:'hotel',steps:[['match','b'],['scene','b']]},
+  {name:'Late for class',pic:'class',steps:[['match','c'],['frames','b'],['scene','c']]}],
+ framesTaught:['a','b'],
+ finale:"Day nine. You can tell the time, ask the time, and blame the bus. Fluency is mostly excuses.",
+ next:'Day 10: a day trip to Quba. Abu Salim is waiting. With his meter.'
+});
