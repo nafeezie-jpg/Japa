@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qul: Speak Arabic</title>
-<meta name="description" content="Qul is a free speaking game for Muslims who read Arabic but want to speak it. Survive your first night in Madinah by building your own sentences in Fusha and saying them out loud.">
+<meta name="description" content="Qul is a free speaking game for Muslims who read Arabic but want to speak it. Live 30 days in Madinah by building your own sentences in Fusha and saying them out loud.">
 <meta property="og:title" content="Qul: Speak Arabic">
-<meta property="og:description" content="You read the Quran. Now say it out loud. Survive your first night in Madinah in Fusha.">
+<meta property="og:description" content="You read the Quran. Now say it out loud. Thirty days in Madinah, all in Fusha.">
 <meta property="og:url" content="https://nowyouhavelanded.com/qul/">
 <meta name="theme-color" content="#0a3d30">
 <link rel="icon" href="/hub-icon-192.png">
@@ -543,6 +543,7 @@ const J={
  helped:["There you go. Now say it, so it sticks.","Done. Say it out loud so your mouth remembers."],
  lookGood:["Looking good! Ready when you are.","Very nice. Madinah won't know what hit it."],
  map:["This is your month in Madinah. Thirty days, one step at a time.","Pick up where you left off. I'll be right here. Obviously.","Every day unlocks a little more Arabic. And a little more of me."],
+ locked:["Finish the day before first. I have rules.","One day at a time. Even camels walk before they run.","Not so fast. Yesterday is still waiting for you."],
  soon:["That day is still being written. Patience is a virtue. Mine, mostly.","Coming soon! Even camels need time to prepare."],
  done:{airport:"You're in. The officer almost smiled. I saw it. Rare.",taxi:"You survived Abu Salim. Many have not. I have, but I'm me.",hotel:"Key in hand. Bed is near. Fajr is also near. Sorry."}
 };
@@ -714,9 +715,10 @@ function burst(sub){
 }
 function setPicture(i){
   const L=typeof i==='string'?null:curLesson();
-  const pic=typeof i==='string'?i:(i>=0&&L)?L.pic:i>3?'talk':PICS[Math.max(0,Math.min(3,i))];
+  const fin=st.phase==='end';
+  const pic=typeof i==='string'?i:fin?(st.day===30?'airport':'talk'):(i>=0&&L)?L.pic:i<0?'airport':PICS[Math.max(0,Math.min(3,i))]||'talk';
   document.querySelectorAll('g.scn').forEach(g=>g.classList.toggle('show',g.id==='g-'+pic));
-  $('#place').textContent=i<0?'Madinah · your month begins':i>3?'Day '+st.day+' · done':'Day '+st.day+' · '+(L?L.name:PLACES[i]);
+  $('#place').textContent=i<0?'Madinah · your month begins':fin?'Day '+st.day+' · done':'Day '+st.day+' · '+(L?L.name:PLACES[i]||'');
 }
 
 /* ================= sound ================= */
@@ -891,7 +893,7 @@ function pathMap(){
   document.querySelectorAll('.dy').forEach(b=>b.onclick=()=>{
     const n=+b.dataset.n;
     if(!DAYS[n]){jm(pick('soon'),'think');return}
-    if(n>1&&!st.done[n-1]&&!st.done[n]){jm('Finish Day '+(n-1)+' first. I have rules.','wink');return}
+    if(n>1&&!st.done[n-1]&&!st.done[n]){jm(n===2?'Finish Day 1 first. I have rules.':pick('locked'),'wink');return}
     startDay(n);
   });
 }

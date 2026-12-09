@@ -73,7 +73,7 @@ QULDAY(18,{
  gloss:{'كُنْتُ':'I was, I used to','أَسْكُنُ':'I live','كَانَ':'he was','أَلْعَبُ':'I play','الشَّارِعِ':'the street','أَقْرَأُ':'I read','الْعِيدُ':'Eid','رَمَضَانُ':'Ramadan','بَيْتِ':'house of','جَدِّي':'my grandfather','جَدِّكَ':'your grandfather',
   'آمِينَ':'ameen','وَعَائِلَتَكَ':'and your family','وَعَائِلَتِي':'and my family','بَلَدِي':'my country','بَلَدِكَ':'your country','النَّاسُ':'people','كُرَمَاءُ':'generous','نَأْكُلُ':'we eat',
   'الْإِيَانَ':'pounded yam','وَالْإِيغُوسِي':'and egusi','مَدِينَتِي':'my city','مَسَاجِدُ':'masjids','كَثِيرَةٌ':'many','بِكَ':'with you','بِكِ':'with you (woman)','أَيِّ':'any','وَقْتٍ':'time',
-  'يَقُولُونَ':'they say','الصَّبْرُ':'patience','مِفْتَاحُ':'the key of','الْفَرَجِ':'relief','مَنْ':'whoever','جَدَّ':'strove','وَجَدَ':'found','نَحْنُ':'we','عَائِلَةٌ':'a family',
+  'يَقُولُونَ':'they say','الصَّبْرُ':'patience','مِفْتَاحُ':'the key of','الْفَرَجِ':'relief','مَنْ':'who, whoever','جَدَّ':'strove','وَجَدَ':'found','نَحْنُ':'we','عَائِلَةٌ':'a family',
   'قُلْتُ':'I said','قَالَتْ':'she said','مَثَلٍ':'proverb'},
  lessons:[
   {name:'Childhood',pic:'class',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
