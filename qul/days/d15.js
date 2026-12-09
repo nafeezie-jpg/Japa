@@ -66,7 +66,7 @@ QULDAY(15,{
  },
  gloss:{'يُسْعِدُنِي':'I would be happy','آتِيَ':'I come','آتِي':'I come','أُحْضِرُ':'I bring','يُحْضِرُ':'he brings','شَيْئًا':'something','سَأُحْضِرُ':'I will bring','سَيُحْضِرُ':'he will bring','حَلْوَى':'dessert',
   'الْمَغْرِبِ':'Maghrib','لَكُمْ':'for you (all)','لَنَا':'for us','بَيْتُكُمْ':'your home','بَيْتِي':'my home','أَغْسِلَ':'I wash','يَدَيَّ':'my hands','يَدَيْكَ':'your hands',
-  'سَلِمَتْ':'may they be safe','يَدَاهَا':'her hands','يَدَاكَ':'your hands','شَبِعْتُ':'I am full','جُعْتُ':'I got hungry','لَا':'not','الْبَيْتُ':'the home','مُنَوَّرٌ':'lit up','بِأَهْلِهِ':'by its people'},
+  'سَلِمَتْ':'may they be safe','يَدَاهَا':'her hands','يَدَاكَ':'your hands','شَبِعْتُ':'I am full','جُعْتُ':'I got hungry','لَا':'no, not','الْبَيْتُ':'the home','مُنَوَّرٌ':'lit up','بِأَهْلِهِ':'by its people'},
  lessons:[
   {name:'The invitation',pic:'talk',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
   {name:'At the door',pic:'home',steps:[['match','b'],['frames','b'],['scene','b']]},

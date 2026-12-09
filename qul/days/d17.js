@@ -1,0 +1,81 @@
+/* Day 17 · Weekend plans */
+QULDAY(17,{
+ budget:250,
+ roots:{r:{from:"An-Nisaʾ 4:100",ar:'وَمَن <mark>يَخْرُجْ</mark> مِن بَيْتِهِ مُهَاجِرًا إِلَى اللَّهِ وَرَسُولِهِ',root:['خ','ر','ج'],
+  tiles:[{ar:'خُرُوجٌ',en:'going out',ok:1},{ar:'مَخْرَجٌ',en:'an exit',ok:1},{ar:'خَارِجٌ',en:'outside',ok:1},{ar:'خَرِيطَةٌ',en:'a map · خ ر ط'},{ar:'جَرَحَ',en:'he wounded · ج ر ح'},{ar:'خَيْرٌ',en:'good · خ ي ر'}],
+  quips:{'خَرِيطَةٌ':"A map. You need one. Wrong root though.",'جَرَحَ':"He wounded. You wounded my feelings.",'خَيْرٌ':"Good. Nice word. Not this family."}}},
+ match:{
+  a:[['نِهَايَةَ الْأُسْبُوعِ','the weekend'],['سَأَزُورُ','I will visit'],['جَبَلَ','mountain of'],['سَنَذْهَبُ','we will go'],['نَخْرُجُ','we go out']],
+  b:[['تُرِيدِينَ','you want (woman)'],['مَعَنَا','with us'],['إِذَا','if'],['الْجَوُّ','the weather'],['سَنَأْخُذُ','we will take']],
+  c:[['سَيَكُونُ','it will be'],['دَرَجَةً','degrees'],['سَنَخْرُجُ','we will go out'],['سَيَّارَةً','a car'],['سَيَأْخُذُنَا','he will take us']]},
+ frames:{
+  a:[{f:'سَـ<u>___</u>',en:'I will ___ (sa- + verb)',ex:['سَأَزُورُ جَبَلَ أُحُدٍ','سَأَنَامُ كَثِيرًا']},
+     {f:'نِهَايَةَ الْأُسْبُوعِ <u>___</u>',en:'At the weekend ___',ex:['نِهَايَةَ الْأُسْبُوعِ سَأَزُورُ قُبَاءَ','نِهَايَةَ الْأُسْبُوعِ سَأَرْتَاحُ']}],
+  b:[{f:'هَلْ تُرِيدُ أَنْ <u>___</u> مَعَنَا؟',en:'Do you want to ___ with us?',ex:['هَلْ تُرِيدُ أَنْ تَأْتِيَ مَعَنَا؟','هَلْ تُرِيدِينَ أَنْ تَأْتِي مَعَنَا؟']},
+     {f:'إِذَا <u>___</u>',en:'If ___',ex:['إِذَا كَانَ الْجَوُّ جَمِيلًا','إِذَا نَزَلَ الْمَطَرُ']}]},
+ scenes:{
+  a:{name:'Plans with Yusuf',npc:'Yusuf',look:{skin:'#e0b48a',hat:'kufi',outfit:'#2b4c7e',beard:'none'},
+   intro:"The future tense. Just add sa- to the front. Easiest grammar in the world. You're welcome.",
+   done:"Uhud on Saturday, after Fajr, with dates and water. A plan in the future tense. Very organised.",
+   start:'p1',nodes:{
+    p1:{npc:{ar:{m:'مَاذَا سَتَفْعَلُ نِهَايَةَ الْأُسْبُوعِ؟',f:'مَاذَا سَتَفْعَلِينَ نِهَايَةَ الْأُسْبُوعِ؟'},en:'What will you do at the weekend?'},
+     opts:[{ic:'⛰️',g:'I will visit Mount Uhud',w:['سَأَزُورُ','جَبَلَ','أُحُدٍ'],x:[['زُرْتُ','زُرْتُ is I visited (past). I will visit is سَأَزُورُ.']],next:'p2'},
+           {ic:'😴',g:'I will sleep a lot',w:['سَأَنَامُ','كَثِيرًا'],x:[['نِمْتُ','نِمْتُ is I slept (past). I will sleep is سَأَنَامُ.']],next:'p2',say:'A weekend of pure sleep. Ambitious. I support it.'}],
+     skip:{t:'You shrugged. Your weekend is also shrugging.',fx:{cool:-1},next:'p2'}},
+    p2:{npc:{ar:{m:'فِكْرَةٌ رَائِعَةٌ! هَلْ أَذْهَبُ مَعَكَ؟',f:'فِكْرَةٌ رَائِعَةٌ! هَلْ أَذْهَبُ مَعَكِ؟'},en:'Great idea! Shall I come with you?'},
+     opts:[{ic:'👯',g:'Of course! We will go together',w:['طَبْعًا','سَنَذْهَبُ','مَعًا'],x:[['سَأَذْهَبُ','سَأَذْهَبُ is I will go. We will go is سَنَذْهَبُ.']],next:'p3'}],
+     skip:{t:'You gave a thumbs up. He started planning snacks immediately.',fx:{cool:0},next:'p3'}},
+    p3:{npc:{ar:'مَتَى نَخْرُجُ؟',en:'When do we leave?'},
+     opts:[{ic:'🌄',g:'We leave after Fajr',w:['نَخْرُجُ','بَعْدَ','الْفَجْرِ'],x:[['أَخْرُجُ','أَخْرُجُ is I leave. We leave is نَخْرُجُ.']],next:'p4'},
+           {ic:'🍳',g:'After breakfast',w:['بَعْدَ','الْفُطُورِ'],next:'p4'}],
+     skip:{t:'You said "early". He asked how early. You said "medium early".',fx:{cool:-1},next:'p4'}},
+    p4:{npc:{ar:'اتَّفَقْنَا! سَأُحْضِرُ الْمَاءَ.',en:"Deal! I'll bring the water."},
+     opts:[{ic:'🌴',g:'And I will bring the dates',w:['وَأَنَا','سَأُحْضِرُ','التَّمْرَ'],next:'end',fx:{cool:3}}],
+     skip:{t:'You said "I bring... happiness". He laughed.',fx:{cool:0}}}
+   }},
+  b:{name:'Inviting Khadija',npc:'Khadija',look:{skin:'#5f3b25',hat:'hijab',hij:'#7a2f4a',outfit:'#7a2f4a',beard:'none'},
+   intro:"Invite Khadija. Use the right verb endings. She notices. She notices everything.",
+   done:"Group trip confirmed. Plan A: Uhud. Plan B: the mall. You plan like a Nigerian aunty.",
+   start:'i1',nodes:{
+    i1:{opts:[{ic:'🙋🏽',g:'Do you want to come with us?',w:['هَلْ','تُرِيدِينَ','أَنْ','تَأْتِي','مَعَنَا'],x:[['تُرِيدُ','تُرِيدُ is to a man. She is a woman: تُرِيدِينَ.']],next:'i2'}],
+     skip:{t:'You waved her over and pointed at the mountain on your phone.',fx:{cool:-1},next:'i2'}},
+    i2:{npc:{ar:'أُحُدٌ؟ أُحِبُّ ذَلِكَ! وَلَكِنْ مَعَ أُخْتِي.',en:"Uhud? I'd love that! But with my sister."},
+     opts:[{ic:'🤗',g:'Of course, she is welcome',w:['طَبْعًا','أَهْلًا','بِهَا'],x:[['بِهِ','For her: بِهَا.']],next:'i3'}],
+     skip:{t:'You did a big welcoming gesture. Like a hotel manager.',fx:{cool:0},next:'i3'}},
+    i3:{npc:{ar:'وَإِذَا كَانَ الْجَوُّ حَارًّا جِدًّا؟',en:'And if the weather is very hot?'},
+     opts:[{ic:'🏬',g:'Then we will go to the mall',w:['إِذَنْ','سَنَذْهَبُ','إِلَى','الْمُولِ'],next:'i4',say:'Plan B: the mall. Air conditioning is also a blessing.'},
+           {ic:'💧',g:'We will take a lot of water',w:['سَنَأْخُذُ','مَاءً','كَثِيرًا'],x:[['سَآخُذُ','سَآخُذُ is I will take. We will take is سَنَأْخُذُ.']],next:'i4'}],
+     skip:{t:'You fanned yourself with your hand. Not a plan.',fx:{cool:-1},next:'i4'}},
+    i4:{npc:{ar:'مُمْتَازٌ. أَرَاكُمْ يَوْمَ السَّبْتِ!',en:'Excellent. See you on Saturday!'},
+     opts:[{ic:'🤲',g:'God willing',w:['إِنْ','شَاءَ','اللهُ'],next:'end',fx:{cool:3}}],
+     skip:{t:'You said "bye bye". Very international.',fx:{cool:0}}}
+   }},
+  c:{name:'The weather',npc:'Ali, at reception',look:{skin:'#d9a77c',hat:'none',outfit:'#1f2a44',beard:'stub',tie:1},
+   intro:"Check the weather. In Madinah it's 'hot', 'very hot', or 'why did I come in August'.",
+   done:"Forty degrees, leaving after Fajr, Abu Salim driving. You planned like a local.",
+   start:'w1',nodes:{
+    w1:{npc:{ar:{m:'أَهْلًا! كَيْفَ أُسَاعِدُكَ؟',f:'أَهْلًا! كَيْفَ أُسَاعِدُكِ؟'},en:'Hello! How can I help you?'},
+     opts:[{ic:'🌤️',g:'What will the weather be like tomorrow?',w:['كَيْفَ','سَيَكُونُ','الْجَوُّ','غَدًا'],x:[['كَانَ','كَانَ is was. Will be is سَيَكُونُ.']],next:'w2'}],
+     skip:{t:'You pointed at the sky. He pointed at the air conditioner.',fx:{cool:-1},next:'w2'}},
+    w2:{npc:{ar:'سَيَكُونُ حَارًّا. أَرْبَعُونَ دَرَجَةً.',en:'It will be hot. Forty degrees.'},
+     opts:[{ic:'🌅',g:'We will go out after Fajr',w:['سَنَخْرُجُ','بَعْدَ','الْفَجْرِ'],x:[['خَرَجْنَا','خَرَجْنَا is we went out (past). We will go out is سَنَخْرُجُ.']],next:'w3'}],
+     skip:{t:'You melted a little on the spot.',fx:{cool:-1},next:'w3'}},
+    w3:{npc:{ar:{m:'فِكْرَةٌ ذَكِيَّةٌ. هَلْ تُرِيدُ سَيَّارَةً؟',f:'فِكْرَةٌ ذَكِيَّةٌ. هَلْ تُرِيدِينَ سَيَّارَةً؟'},en:'Smart idea. Do you want a car?'},
+     opts:[{ic:'🚕',g:'No, Abu Salim will take us',w:['لَا','أَبُو','سَالِمٍ','سَيَأْخُذُنَا'],next:'w4',say:'Abu Salim. Of course. He is basically your family driver now.'}],
+     skip:{t:'You showed him Abu Salim\'s number. He knows Abu Salim. Everyone does.',fx:{cool:0},next:'w4'}},
+    w4:{npc:{ar:'رِحْلَةً سَعِيدَةً!',en:'Have a happy trip!'},
+     opts:[{ic:'🙏',g:'Thank you, God reward you',w:['شُكْرًا','جَزَاكَ','اللهُ','خَيْرًا'],x:[['جَزَاكِ','جَزَاكِ is to a woman. He is a man: جَزَاكَ.']],next:'end',fx:{cool:3}}],
+     skip:{t:'You saluted. He saluted. This keeps happening.',fx:{cool:0}}}
+   }}
+ },
+ gloss:{'سَأَزُورُ':'I will visit','زُرْتُ':'I visited','جَبَلَ':'mountain of','أُحُدٍ':'Uhud','سَأَنَامُ':'I will sleep','سَنَذْهَبُ':'we will go','سَأَذْهَبُ':'I will go','نَخْرُجُ':'we go out','أَخْرُجُ':'I go out',
+  'الْفُطُورِ':'breakfast','التَّمْرَ':'the dates','تَأْتِي':'you come (woman)','تُرِيدِينَ':'you want (woman)','تُرِيدُ':'you want','مَعَنَا':'with us','أَهْلًا':'welcome','بِهَا':'to her','بِهِ':'to him','الْمُولِ':'the mall','سَنَأْخُذُ':'we will take','سَآخُذُ':'I will take',
+  'سَيَكُونُ':'it will be','كَانَ':'it was','الْجَوُّ':'the weather','سَنَخْرُجُ':'we will go out','خَرَجْنَا':'we went out','أَبُو':'Abu','سَالِمٍ':'Salim','سَيَأْخُذُنَا':'he will take us'},
+ lessons:[
+  {name:'Plans with Yusuf',pic:'class',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
+  {name:'Inviting Khadija',pic:'class',steps:[['match','b'],['frames','b'],['scene','b']]},
+  {name:'The weather',pic:'hotel',steps:[['match','c'],['scene','c']]}],
+ framesTaught:['a','b'],
+ finale:"Day seventeen. You can talk about the future now. Your future is bright. Hot, but bright.",
+ next:'Day 18: stories from home. Tell them about your childhood. The good parts.'
+});
