@@ -241,3 +241,9 @@ Continuity shipped early, on 3 Nov. The Return Ticket should now be a later-mont
 ### Landed: passport stamps replace the collection (26 Nov)
 - She found the 10 verdicts and 7 badges stale and mostly out of reach. The Collection is now 'Your passport': 7 stamps for days played (1, 3, 7, 14, 30, 60, 100; STAMPS, daysPlayed() counts distinct days with a Today's Landing). Home tile and result button say Passport. Verdicts still name each game; badges are no longer shown.
 - Removed (26 Nov): '30 days in pictures' from the result page, and the four progress charts from My games (the journal keeps its tiles, tip, and game list).
+
+## Qul: Jamila's recorded voice (handoff, 8 Dec 2026)
+- Jamila should speak in Nafeezie's own ElevenLabs voice: voice "Nafeezie", voice_id ioGgbCG1TMRSJTqpyNSZ (cloned). The account is on the Starter plan (40k credits/month); cloned voices work. Use model eleven_v4, one take per line (generations_count 1).
+- Generate through the ElevenLabs connector (creative_generate_speech, all on one flow; the sample flow is KyOL7LX0Kdyo4EcawjZw). Then read each finished generation with creative_get_generations and download its preview_url (host elevenlabsusercontent.com, which must be allowed in Settings > Capabilities; the setting only reaches new sessions).
+- The lines are in qul/voice/script.json (116 rows: file j001.mp3..j116.mp3, text). Save each mp3 under qul/voice/ with its file name, then write qul/voice/index.json mapping each row's exact text to its file name. The game already loads index.json and plays the mp3s, falling back to the device voice for any line without a file. Never commit an API key.
+- If Jamila's lines change, rerun the extraction that built script.json (spoken text = sentences before any Arabic, no brackets or emoji).
