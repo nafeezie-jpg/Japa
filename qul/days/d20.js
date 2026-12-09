@@ -1,0 +1,80 @@
+/* Day 20 · The phone call */
+QULDAY(20,{
+ budget:250,
+ roots:{r:{from:'Al-Baqarah 2:285',ar:'وَقَالُوا <mark>سَمِعْنَا</mark> وَأَطَعْنَا',root:['س','م','ع'],
+  tiles:[{ar:'سَمْعٌ',en:'hearing',ok:1},{ar:'سَمَّاعَةٌ',en:'earphones',ok:1},{ar:'مُسْتَمِعٌ',en:'a listener',ok:1},{ar:'سَعِيدٌ',en:'happy · س ع د'},{ar:'شَمْعٌ',en:'wax · ش م ع'},{ar:'مَسَحَ',en:'he wiped · م س ح'}],
+  quips:{'سَعِيدٌ':"Happy. I'm not, right now. Wrong root.",'شَمْعٌ':"Wax. Sh, not s. One little stroke changes everything.",'مَسَحَ':"He wiped. Wipe that answer away."}}},
+ match:{
+  a:[['أَلُو','hello (phone)'],['الْمُكَيِّفُ','the air conditioner'],['غُرْفَتِي','my room'],['الْفَنِّيُّ','the technician'],['سَأَنْتَظِرُ','I will wait']],
+  b:[['مَعَكَ','with you (this is...)'],['مَقْطُوعٌ','cut off'],['أَسْمَعُكَ','I hear you'],['تَأْتِي','you come'],['سَأَتَّصِلُ','I will call']],
+  c:[['مَرِيضٌ','sick'],['سَلَامَتُكَ','get well soon'],['صُدَاعٌ','a headache'],['دَوَاءً','medicine'],['شَفَاكَ','may He cure you']]},
+ frames:{
+  a:[{f:'مَعَكَ <u>___</u>',en:'This is ___ speaking',ex:['مَعَكَ مُحَمَّدٌ','مَعَكِ عَائِشَةُ']},
+     {f:'<u>___</u> لَا يَعْمَلُ',en:"___ isn't working",ex:['الْمُكَيِّفُ لَا يَعْمَلُ','الْهَاتِفُ لَا يَعْمَلُ']}],
+  b:[{f:'لَا أَسْمَعُكَ <u>___</u>',en:"I can't hear you ___",ex:['لَا أَسْمَعُكَ جَيِّدًا','لَا أَسْمَعُكِ']},
+     {f:'سَأَتَّصِلُ <u>___</u>',en:"I'll call ___",ex:['سَأَتَّصِلُ بِكَ لَاحِقًا','سَأَتَّصِلُ غَدًا']}]},
+ scenes:{
+  a:{name:'Calling reception',npc:'Reception (on the phone)',look:{skin:'#d9a77c',hat:'none',outfit:'#1f2a44',beard:'stub',tie:1},
+   intro:"A phone call. No hands, no pointing, no puppy eyes. Just your voice. Breathe.",
+   done:"You complained on the phone in Arabic. The technician is coming. In ten Madinah minutes.",
+   start:'r1',nodes:{
+    r1:{npc:{ar:{m:'أَلُو، فُنْدُقُ النُّورِ، تَفَضَّلْ.',f:'أَلُو، فُنْدُقُ النُّورِ، تَفَضَّلِي.'},en:'Hello, Al-Nur Hotel, go ahead.'},
+     opts:[{ic:'🥵',g:"Hello, the air conditioner isn't working",w:['أَلُو','الْمُكَيِّفُ','لَا','يَعْمَلُ'],x:[['تَعْمَلُ','مُكَيِّف is masculine, so يَعْمَلُ.']],next:'r2'}],
+     skip:{t:'You breathed heavily into the phone. He hung up.',fx:{cool:-4},next:'r2'}},
+    r2:{npc:{ar:{m:'آسِفٌ جِدًّا! مَا رَقْمُ غُرْفَتِكَ؟',f:'آسِفٌ جِدًّا! مَا رَقْمُ غُرْفَتِكِ؟'},en:"So sorry! What's your room number?"},
+     opts:[{ic:'🚪',g:'My room is number...',w:['غُرْفَتِي','رَقْمُ',['عِشْرِينَ','ثَلَاثِينَ','أَرْبَعِينَ']],x:[['غُرْفَتُكَ','غُرْفَتُكَ is YOUR room. Mine is غُرْفَتِي.']],next:'r3'}],
+     skip:{t:'You read the number in English. He understood. Barely.',fx:{cool:-1},next:'r3'}},
+    r3:{npc:{ar:'سَيَأْتِي الْفَنِّيُّ بَعْدَ عَشْرِ دَقَائِقَ.',en:'The technician will come in ten minutes.'},
+     opts:[{ic:'🤨',g:'Ten minutes, really?',w:['عَشْرُ','دَقَائِقَ','حَقًّا'],next:'r4',say:"Ten Madinah minutes. That's about forty normal ones."},
+           {ic:'🙏',g:"Thank you, I'll wait",w:['شُكْرًا','سَأَنْتَظِرُ'],x:[['سَيَنْتَظِرُ','سَيَنْتَظِرُ is HE will wait. I will wait is سَأَنْتَظِرُ.']],next:'r4'}],
+     skip:{t:'You said "okay" and lay on the cold floor.',fx:{cool:-1},next:'r4'}},
+    r4:{npc:{ar:'حَقًّا. وَعْدٌ.',en:'Really. A promise.'},
+     opts:[{ic:'👋🏽',g:'Thank you, goodbye',w:['شُكْرًا','مَعَ','السَّلَامَةِ'],next:'end',fx:{cool:3}}],
+     skip:{t:'You hung up without saying bye. Rude, but hot.',fx:{cool:-1}}}
+   }},
+  b:{name:'Calling Abu Salim',npc:'Abu Salim (on the phone)',look:{skin:'#a9744d',hat:'ghutra',outfit:'#f2efe6',beard:'full'},
+   intro:"Call Abu Salim. The line is bad. His Arabic is fast. Your courage is high. Go.",
+   done:"Taxi booked by phone, with a bad line, in Arabic. Next level unlocked.",
+   start:'a1',nodes:{
+    a1:{npc:{ar:'أَلُو؟ مَنْ مَعِي؟',en:'Hello? Who is this?'},
+     opts:[{ic:'📞',g:'This is ___ speaking',w:['مَعَكَ',['مُحَمَّدٌ','عَائِشَةُ','أَحْمَدُ','مَرْيَمُ']],x:[['مَعَكِ','مَعَكِ is to a woman. He is a man: مَعَكَ.']],next:'a2'}],
+     skip:{t:'You said "it\'s me". He knows forty people called "me".',fx:{cool:-2},next:'a2'}},
+    a2:{npc:{ar:'مَنْ؟ الْخَطُّ مَقْطُوعٌ!',en:'Who? The line is breaking up!'},
+     opts:[{ic:'📶',g:"I can't hear you well",w:['لَا','أَسْمَعُكَ','جَيِّدًا'],x:[['تَسْمَعُنِي','تَسْمَعُنِي is you hear me. I hear you is أَسْمَعُكَ.']],next:'a3'}],
+     skip:{t:'You shouted your name. The whole hotel lobby knows it now.',fx:{cool:-2},next:'a3'}},
+    a3:{npc:{ar:{m:'آهْ! الطَّالِبُ مِنْ نَيْجِيرِيَا! أَيْنَ أَنْتَ؟',f:'آهْ! الطَّالِبَةُ مِنْ نَيْجِيرِيَا! أَيْنَ أَنْتِ؟'},en:'Ah! The student from Nigeria! Where are you?'},
+     opts:[{ic:'🕓',g:'Can you come at four?',w:['هَلْ','تَأْتِي','السَّاعَةَ','الرَّابِعَةَ'],x:[['تَأْتِينَ','تَأْتِينَ is to a woman. He is a man: تَأْتِي.']],next:'a4'}],
+     skip:{t:'You sent him a pin. He called back to ask what a pin is.',fx:{cool:-1},next:'a4'}},
+    a4:{npc:{ar:'إِنْ شَاءَ اللهُ! أَنَا قَرِيبٌ.',en:"God willing! I'm nearby."},
+     opts:[{ic:'⏳',g:"I'll call you if I'm late",w:['سَأَتَّصِلُ','بِكَ','إِذَا','تَأَخَّرْتُ'],x:[['سَيَتَّصِلُ','سَيَتَّصِلُ is HE will call. I will call is سَأَتَّصِلُ.']],next:'end',fx:{cool:3},say:"'If I'm late.' Honest. Self-aware. Growth."}],
+     skip:{t:'You said "yalla bye". He laughed and hung up.',fx:{cool:0}}}
+   }},
+  c:{name:'Yusuf is sick',npc:'Yusuf (on the phone)',look:{skin:'#e0b48a',hat:'kufi',outfit:'#2b4c7e',beard:'none'},
+   intro:"Yusuf is sick. Call him. Be kind. Don't tell him he looks terrible. You can't see him anyway.",
+   done:"You checked on a sick friend in Arabic. That's not grammar anymore. That's good character.",
+   start:'s1',nodes:{
+    s1:{npc:{ar:'أَلُو... أَنَا مَرِيضٌ الْيَوْمَ.',en:"Hello... I'm sick today."},
+     opts:[{ic:'🤒',g:"Get well soon! What's wrong?",w:['سَلَامَتُكَ','مَاذَا','بِكَ'],x:[['سَلَامَتُكِ','سَلَامَتُكِ is to a woman. He is a man: سَلَامَتُكَ.']],next:'s2'}],
+     skip:{t:'You said "eyaa, sorry" in Nigerian English. He felt the love.',fx:{cool:0},next:'s2'}},
+    s2:{npc:{ar:'عِنْدِي صُدَاعٌ وَحُمَّى.',en:'I have a headache and a fever.'},
+     opts:[{ic:'💊',g:'Shall I bring you medicine?',w:['هَلْ','أُحْضِرُ','لَكَ','دَوَاءً'],x:[['دَوَاءٌ','After أُحْضِرُ it takes -an: دَوَاءً.']],next:'s3'},
+           {ic:'👨🏽‍🏫',g:'I will tell Ustadh Hamid',w:['سَأُخْبِرُ','الْأُسْتَاذَ','حَامِدًا'],next:'s3'}],
+     skip:{t:'You sent him a voice note of you making soup noises.',fx:{cool:-1},next:'s3'}},
+    s3:{npc:{ar:{m:'جَزَاكَ اللهُ خَيْرًا. أَنْتَ صَدِيقٌ حَقِيقِيٌّ.',f:'جَزَاكِ اللهُ خَيْرًا. أَنْتِ صَدِيقَةٌ حَقِيقِيَّةٌ.'},en:'God reward you. You are a true friend.'},
+     opts:[{ic:'🤲',g:'And you. May God cure you',w:['وَإِيَّاكَ','شَفَاكَ','اللهُ'],x:[['شَفَاكِ','شَفَاكِ is to a woman. He is a man: شَفَاكَ.']],next:'end',fx:{cool:5}}],
+     skip:{t:'You said "take care" in English. Still kind.',fx:{cool:1}}}
+   }}
+ },
+ gloss:{'أَلُو':'hello (phone)','الْمُكَيِّفُ':'the air conditioner','يَعْمَلُ':'it works','تَعْمَلُ':'she works','غُرْفَتِي':'my room','غُرْفَتُكَ':'your room','رَقْمُ':'number','عِشْرِينَ':'twenty',
+  'عَشْرُ':'ten','دَقَائِقَ':'minutes','سَأَنْتَظِرُ':'I will wait','سَيَنْتَظِرُ':'he will wait','السَّلَامَةِ':'safety','مَعَكَ':'with you (this is...)','مَعَكِ':'with you (woman)',
+  'أَسْمَعُكَ':'I hear you','تَسْمَعُنِي':'you hear me','جَيِّدًا':'well','تَأْتِي':'you come','تَأْتِينَ':'you come (woman)','سَأَتَّصِلُ':'I will call','سَيَتَّصِلُ':'he will call','إِذَا':'if','تَأَخَّرْتُ':'I was late',
+  'سَلَامَتُكَ':'get well soon','سَلَامَتُكِ':'get well soon (woman)','بِكَ':'with you','لَكَ':'for you','دَوَاءً':'medicine','دَوَاءٌ':'medicine','سَأُخْبِرُ':'I will tell','الْأُسْتَاذَ':'the teacher','حَامِدًا':'Hamid',
+  'وَإِيَّاكَ':'and you too','شَفَاكَ':'may He cure you','شَفَاكِ':'may He cure you (woman)'},
+ lessons:[
+  {name:'Calling reception',pic:'hotel',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
+  {name:'Calling Abu Salim',pic:'hotel',steps:[['match','b'],['frames','b'],['scene','b']]},
+  {name:'Yusuf is sick',pic:'home',steps:[['match','c'],['scene','c']]}],
+ framesTaught:['a','b'],
+ finale:"Week four, done! Past, future, appointments, and phone calls. Twenty days. Two thirds of the way. Look at you. No, really, look.",
+ next:'Week 5: problems. Starting at the pharmacy. Hopefully only for practice.'
+});

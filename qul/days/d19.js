@@ -1,0 +1,83 @@
+/* Day 19 · Making appointments */
+QULDAY(19,{
+ budget:300,
+ roots:{r:{from:'Luqman 31:33',ar:'إِنَّ <mark>وَعْدَ</mark> اللَّهِ حَقٌّ',root:['و','ع','د'],
+  tiles:[{ar:'وَعْدٌ',en:'a promise',ok:1},{ar:'مَوْعِدٌ',en:'an appointment',ok:1},{ar:'مِيعَادٌ',en:'appointed time',ok:1},{ar:'عِيدٌ',en:'Eid · ع و د'},{ar:'دُعَاءٌ',en:"duʿa · د ع و"},{ar:'وَدَاعٌ',en:'farewell · و د ع'}],
+  quips:{'عِيدٌ':"Eid! Lovely. Not yet. Wrong root.",'دُعَاءٌ':"Duʿa. Make one for the right answer.",'وَدَاعٌ':"Farewell. Not yet. We still have eleven days."}}},
+ match:{
+  a:[['مَوْعِدًا','an appointment'],['الْمُدِيرِ','the director'],['بِخُصُوصِ','about'],['مَشْغُولٌ','busy'],['مُنَاسِبٌ','convenient']],
+  b:[['اجْتِمَاعٌ','a meeting'],['نُؤَجِّلَ','we postpone'],['الْخَمِيسَ','Thursday'],['الْجُمُعَةُ','Friday'],['نَرَاكَ','we see you']],
+  c:[['جَاهِزٌ','ready'],['أَيَّامٍ','days'],['دَعْوَةٌ','an invitation'],['سَاعَةٍ','hour'],['دَيْنٌ','a debt']]},
+ frames:{
+  a:[{f:'أُرِيدُ مَوْعِدًا <u>___</u>',en:'I want an appointment ___',ex:['أُرِيدُ مَوْعِدًا مَعَ الْمُدِيرِ','أُرِيدُ مَوْعِدًا يَوْمَ الْأَحَدِ']},
+     {f:'<u>___</u> مُنَاسِبٌ',en:'___ is convenient',ex:['يَوْمُ الْأَحَدِ مُنَاسِبٌ','الصَّبَاحُ مُنَاسِبٌ']}],
+  b:[{f:'هَلْ يُمْكِنُ أَنْ نُؤَجِّلَ <u>___</u>؟',en:'Can we postpone ___?',ex:['هَلْ يُمْكِنُ أَنْ نُؤَجِّلَ الْمَوْعِدَ؟','هَلْ يُمْكِنُ أَنْ نُؤَجِّلَ الدَّرْسَ؟']},
+     {f:'يَوْمَ <u>___</u>',en:'On ___ (day)',ex:['يَوْمَ الْأَحَدِ','يَوْمَ الْخَمِيسِ']}]},
+ scenes:{
+  a:{name:'The institute office',npc:'Ms Huda, the secretary',look:{skin:'#d9a77c',hat:'hijab',hij:'#1f2a44',outfit:'#1f2a44',beard:'none',glasses:1},
+   intro:"The office. Secretaries run the world. Be polite. Be very polite.",
+   done:"Appointment booked. She said 'don't be late'. She has heard about Day 9.",
+   start:'o1',nodes:{
+    o1:{npc:{ar:{m:'أَهْلًا، كَيْفَ أُسَاعِدُكَ؟',f:'أَهْلًا، كَيْفَ أُسَاعِدُكِ؟'},en:'Hello, how can I help you?'},
+     opts:[{ic:'📅',g:'I want an appointment with the director',w:['أُرِيدُ','مَوْعِدًا','مَعَ','الْمُدِيرِ'],x:[['مَوْعِدٌ','After أُرِيدُ it takes -an: مَوْعِدًا.']],next:'o2'}],
+     skip:{t:'You said "director" and pointed at his door. Bold.',fx:{cool:-2},next:'o2'}},
+    o2:{npc:{ar:{m:'بِخُصُوصِ مَاذَا؟',f:'بِخُصُوصِ مَاذَا؟'},en:'About what?'},
+     opts:[{ic:'📜',g:'About my certificate',w:['بِخُصُوصِ','شَهَادَتِي'],x:[['شَهَادَتِكِ','شَهَادَتِكِ is YOUR certificate. Mine is شَهَادَتِي.']],next:'o3'},
+           {ic:'🛂',g:'About my visa',w:['بِخُصُوصِ','تَأْشِيرَتِي'],next:'o3'}],
+     skip:{t:'You waved a folder of papers. Very official. Very vague.',fx:{cool:-1},next:'o3'}},
+    o3:{npc:{ar:'الْمُدِيرُ مَشْغُولٌ. يَوْمَ الْأَحَدِ، السَّاعَةَ الْعَاشِرَةَ؟',en:'The director is busy. Sunday, at ten?'},
+     opts:[{ic:'✅',g:'Sunday is convenient',w:['يَوْمُ','الْأَحَدِ','مُنَاسِبٌ'],x:[['مُنَاسِبَةٌ','يَوْم is masculine, so مُنَاسِبٌ.']],next:'o4'},
+           {ic:'🔁',g:'I have class. Is Monday possible?',w:['عِنْدِي','دَرْسٌ','هَلِ','الِاثْنَيْنِ','مُمْكِنٌ'],next:'o4'}],
+     skip:{t:'You said "okay okay" without checking your schedule.',fx:{cool:-1},next:'o4'}},
+    o4:{npc:{ar:{m:'تَمَّ. لَا تَتَأَخَّرْ!',f:'تَمَّ. لَا تَتَأَخَّرِي!'},en:"Done. Don't be late!"},
+     opts:[{ic:'⏰',g:'I will not be late, God willing',w:['لَنْ','أَتَأَخَّرَ','إِنْ','شَاءَ','اللهُ'],x:[['أَتَأَخَّرُ','After لَنْ the verb ends in -a: أَتَأَخَّرَ.']],next:'end',fx:{cool:3}}],
+     skip:{t:'You set five alarms right there at her desk.',fx:{cool:0}}}
+   }},
+  b:{name:'Moving the class',npc:'Ustadh Hamid',look:{skin:'#b07a50',hat:'kufi',outfit:'#f4f1ea',beard:'full',glasses:1},
+   intro:"Hamid needs to move the class. Negotiate. You're good at this now. Day 3, the dates, remember?",
+   done:"You rescheduled your teacher. In Arabic. The student has become the secretary.",
+   start:'p1',nodes:{
+    p1:{npc:{ar:'غَدًا عِنْدِي اجْتِمَاعٌ. هَلْ يُمْكِنُ أَنْ نُؤَجِّلَ الدَّرْسَ؟',en:'Tomorrow I have a meeting. Can we postpone the class?'},
+     opts:[{ic:'🗓️',g:'Of course. When?',w:['طَبْعًا','مَتَى'],next:'p2'}],
+     skip:{t:'You did a little celebration dance. He saw.',fx:{cool:-3},next:'p2'}},
+    p2:{npc:{ar:'يَوْمَ الْخَمِيسِ، بَعْدَ الْعَصْرِ؟',en:'Thursday, after Asr?'},
+     opts:[{ic:'❌',g:'Thursday is not convenient for me',w:['الْخَمِيسُ','لَيْسَ','مُنَاسِبًا','لِي'],x:[['مُنَاسِبٌ','After لَيْسَ the word takes -an: مُنَاسِبًا.']],next:'p3'},
+           {ic:'👍',g:'Okay, Thursday after Asr',w:['حَسَنًا','الْخَمِيسَ','بَعْدَ','الْعَصْرِ'],next:'p4'}],
+     skip:{t:'You made a face. He read it perfectly.',fx:{cool:-1},next:'p3'}},
+    p3:{npc:{ar:'وَالْجُمُعَةُ، بَعْدَ الصَّلَاةِ؟',en:'And Friday, after the prayer?'},
+     opts:[{ic:'🌟',g:'Friday is excellent',w:['الْجُمُعَةُ','مُمْتَازَةٌ'],x:[['مُمْتَازٌ','الْجُمُعَة is feminine, so مُمْتَازَةٌ.']],next:'p4'}],
+     skip:{t:'You nodded. Friday it is.',fx:{cool:0},next:'p4'}},
+    p4:{npc:{ar:'اتَّفَقْنَا. أَرَاكُمْ إِنْ شَاءَ اللهُ.',en:'Agreed. See you, God willing.'},
+     opts:[{ic:'👋🏽',g:'See you, God willing',w:['نَرَاكَ','إِنْ','شَاءَ','اللهُ'],x:[['نَرَاكِ','نَرَاكِ is to a woman. He is a man: نَرَاكَ.']],next:'end',fx:{cool:3}}],
+     skip:{t:'You waved. He waved. The class rejoiced quietly.',fx:{cool:0}}}
+   }},
+  c:{name:'The tailor',npc:'Abu Yasir, tailor',look:{skin:'#94603e',hat:'kufi',outfit:'#3a3a3a',beard:'short',glasses:1},
+   intro:"The tailor. He says three days. Tailors everywhere say three days. It means seven.",
+   done:"'A promise is a debt.' You quoted an Arab proverb to a tailor. It will be ready on time. Guaranteed.",
+   start:'t1',nodes:{
+    t1:{npc:{ar:{m:'أَهْلًا! الثَّوْبُ جَاهِزٌ بَعْدَ ثَلَاثَةِ أَيَّامٍ.',f:'أَهْلًا! الْعَبَايَةُ جَاهِزَةٌ بَعْدَ ثَلَاثَةِ أَيَّامٍ.'},en:'Hello! It will be ready in three days.'},
+     opts:[{ic:'📆',g:'I need it on Friday',w:[{m:'أَحْتَاجُهُ',f:'أَحْتَاجُهَا'},'يَوْمَ','الْجُمُعَةِ'],next:'t2'}],
+     skip:{t:'You held up one finger. One day. He laughed loudly.',fx:{cool:-2},next:'t2'}},
+    t2:{npc:{ar:'الْجُمُعَةُ؟ صَعْبٌ قَلِيلًا...',en:'Friday? A little difficult...'},
+     opts:[{ic:'🙏',g:'Please, I have an invitation',w:['مِنْ','فَضْلِكَ','عِنْدِي','دَعْوَةٌ'],x:[['فَضْلِكِ','فَضْلِكِ is to a woman. He is a man: فَضْلِكَ.']],next:'t3'}],
+     skip:{t:'You looked at him with very sad eyes. It worked.',fx:{cool:-1},next:'t3'}},
+    t3:{npc:{ar:{m:'حَسَنًا. تَعَالَ يَوْمَ الْخَمِيسِ مَسَاءً.',f:'حَسَنًا. تَعَالَيْ يَوْمَ الْخَمِيسِ مَسَاءً.'},en:'Okay. Come on Thursday evening.'},
+     opts:[{ic:'🕖',g:'At what time?',w:['فِي','أَيِّ','سَاعَةٍ'],next:'t4'}],
+     skip:{t:'You said "evening" and hoped for the best.',fx:{cool:-1},next:'t4'}},
+    t4:{npc:{ar:'السَّاعَةَ السَّابِعَةَ. وَعْدٌ!',en:'At seven. A promise!'},
+     opts:[{ic:'🤝',g:'A promise is a debt',w:['الْوَعْدُ','دَيْنٌ'],next:'end',fx:{cool:5}}],
+     skip:{t:'You shook hands on it. Firmly.',fx:{cool:1}}}
+   }}
+ },
+ gloss:{'مَوْعِدًا':'an appointment','مَوْعِدٌ':'an appointment','الْمُدِيرِ':'the director','بِخُصُوصِ':'about','شَهَادَتِي':'my certificate','شَهَادَتِكِ':'your certificate','تَأْشِيرَتِي':'my visa',
+  'يَوْمُ':'day','الْأَحَدِ':'Sunday','مُنَاسِبٌ':'convenient','مُنَاسِبَةٌ':'convenient (fem.)','دَرْسٌ':'a class','هَلِ':'(question)','الِاثْنَيْنِ':'Monday','مُمْكِنٌ':'possible',
+  'مَتَى':'when','الْخَمِيسُ':'Thursday','الْخَمِيسَ':'Thursday','لَيْسَ':'is not','مُنَاسِبًا':'convenient','الْجُمُعَةُ':'Friday','مُمْتَازَةٌ':'excellent (fem.)','نَرَاكَ':'we see you','نَرَاكِ':'we see you (woman)',
+  'أَحْتَاجُهُ':'I need it','أَحْتَاجُهَا':'I need it (fem.)','الْجُمُعَةِ':'Friday','دَعْوَةٌ':'an invitation','أَيِّ':'which','سَاعَةٍ':'hour','الْوَعْدُ':'the promise','دَيْنٌ':'a debt'},
+ lessons:[
+  {name:'The institute office',pic:'class',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
+  {name:'Moving the class',pic:'class',steps:[['match','b'],['frames','b'],['scene','b']]},
+  {name:'The tailor',pic:'shop',steps:[['match','c'],['scene','c']]}],
+ framesTaught:['a','b'],
+ finale:"Day nineteen. Three appointments, zero lateness. Day 9 you would not recognise you.",
+ next:'Day 20: the phone call. No faces, no pointing. Just Arabic. Brave.'
+});
