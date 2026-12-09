@@ -1,0 +1,81 @@
+/* Day 29 · Your presentation */
+QULDAY(29,{
+ budget:250,
+ roots:{r:{from:'Al-Ikhlas 112:1',ar:'<mark>قُلْ</mark> هُوَ اللَّهُ أَحَدٌ',root:['ق','و','ل'],
+  tiles:[{ar:'قَوْلٌ',en:'a saying',ok:1},{ar:'مَقَالٌ',en:'an article',ok:1},{ar:'قَالَ',en:'he said',ok:1},{ar:'قَلَمٌ',en:'a pen · ق ل م'},{ar:'قَلِيلٌ',en:'a little · ق ل ل'},{ar:'لِقَاءٌ',en:'a meeting · ل ق ي'}],
+  quips:{'قَلَمٌ':"A pen. Close. But Qul has a و hiding in it.",'قَلِيلٌ':"A little. You're a little wrong. Try again.",'لِقَاءٌ':"A meeting. We'll have one after this mistake."}}},
+ match:{
+  a:[['سَأَتَكَلَّمُ','I will talk'],['الْعَرْضِ','the presentation'],['سَأَبْدَأُ','I will start'],['خَائِفٌ','afraid'],['جَاهِزٌ','ready']],
+  b:[['أَوَّلًا','first'],['ثَانِيًا','second'],['تَعَلَّمْتُ','I learned'],['أَنَّنِي','that I'],['الِاسْتِمَاعِ','listening']],
+  c:[['سُؤَالٌ','a question'],['سَتَرْجِعُ','you will come back'],['الْبِدَايَةِ','the beginning'],['صَعْبَةٌ','hard'],['جَمِيعًا','all of you']]},
+ frames:{
+  a:[{f:'سَأَتَكَلَّمُ عَنْ <u>___</u>',en:'I will talk about ___',ex:['سَأَتَكَلَّمُ عَنْ بَلَدِي','سَأَتَكَلَّمُ عَنْ عَائِلَتِي']},
+     {f:'أَوَّلًا <u>___</u>، ثَانِيًا <u>___</u>',en:'First ___, second ___',ex:['أَوَّلًا الْأَكْلُ، ثَانِيًا النَّاسُ','أَوَّلًا الْمَدِينَةُ، ثَانِيًا الْقُرَى']}],
+  b:[{f:'شُكْرًا عَلَى <u>___</u>',en:'Thank you for ___',ex:['شُكْرًا عَلَى الِاسْتِمَاعِ','شُكْرًا عَلَى السُّؤَالِ']},
+     {f:'سُؤَالٌ جَيِّدٌ! <u>___</u>',en:'Good question! ___',ex:['سُؤَالٌ جَيِّدٌ! الْجَوَابُ بَسِيطٌ','سُؤَالٌ جَيِّدٌ! لَا أَعْرِفُ']}]},
+ scenes:{
+  a:{name:'Getting ready',npc:'Ustadh Hamid',look:{skin:'#b07a50',hat:'kufi',outfit:'#f4f1ea',beard:'full',glasses:1},
+   intro:"Qul. Say. It's the name of this game. And tomorrow you'll stand up and say. Today, we prepare.",
+   done:"Topic chosen, bismillah ready, slow and smiling. Hamid is nervous for you. You're fine.",
+   start:'p1',nodes:{
+    p1:{npc:{ar:{m:'عَنْ مَاذَا سَتَتَكَلَّمُ فِي الْعَرْضِ؟',f:'عَنْ مَاذَا سَتَتَكَلَّمِينَ فِي الْعَرْضِ؟'},en:'What will you talk about in the presentation?'},
+     opts:[{ic:'🇳🇬',g:'I will talk about my country',w:['سَأَتَكَلَّمُ','عَنْ','بَلَدِي'],x:[['تَكَلَّمْتُ','تَكَلَّمْتُ is past. I will talk is سَأَتَكَلَّمُ.']],next:'p2'},
+           {ic:'🕌',g:'About my month in Madinah',w:['سَأَتَكَلَّمُ','عَنْ','شَهْرِي','فِي','الْمَدِينَةِ'],next:'p2'}],
+     skip:{t:'You said "maybe jollof". He wrote it down. Seriously.',fx:{cool:-1},next:'p2'}},
+    p2:{npc:{ar:{m:'جَيِّدٌ. وَكَيْفَ سَتَبْدَأُ؟',f:'جَيِّدٌ. وَكَيْفَ سَتَبْدَئِينَ؟'},en:'Good. And how will you start?'},
+     opts:[{ic:'🤲',g:'I will start with bismillah',w:['سَأَبْدَأُ','بِالْبَسْمَلَةِ'],x:[['بَدَأْتُ','بَدَأْتُ is I started (past). I will start is سَأَبْدَأُ.']],next:'p3'}],
+     skip:{t:'You said "bismillah" right there. Practising. Good.',fx:{cool:1},next:'p3'}},
+    p3:{npc:{ar:{m:'هَلْ أَنْتَ خَائِفٌ؟',f:'هَلْ أَنْتِ خَائِفَةٌ؟'},en:'Are you afraid?'},
+     opts:[{ic:'😬',g:'A little, but I am ready',w:['قَلِيلًا','وَلَكِنِّي',{m:'جَاهِزٌ',f:'جَاهِزَةٌ'}],x:[['وَلَكِنَّهُ','وَلَكِنَّهُ is but HE. But I is وَلَكِنِّي.']],next:'p4'}],
+     skip:{t:'Your hands were shaking a little. He smiled kindly.',fx:{cool:0},next:'p4'}},
+    p4:{npc:{ar:{m:'تَكَلَّمْ بِبُطْءٍ، وَابْتَسِمْ.',f:'تَكَلَّمِي بِبُطْءٍ، وَابْتَسِمِي.'},en:'Speak slowly, and smile.'},
+     opts:[{ic:'😊',g:'Slowly, and with a smile',w:['بِبُطْءٍ','وَبِابْتِسَامَةٍ'],next:'end',fx:{cool:3}}],
+     skip:{t:'You smiled. Slowly. Practising both at once.',fx:{cool:1}}}
+   }},
+  b:{name:'The presentation',npc:'Ustadh Hamid',look:{skin:'#b07a50',hat:'kufi',outfit:'#f4f1ea',beard:'full',glasses:1},
+   intro:"This is it. Stand up. Breathe. The whole class is listening. You've been ready for 28 days.",
+   done:"'I learned that I can speak.' That's it. That's the whole game. I'm not crying. It's sand.",
+   start:'r1',nodes:{
+    r1:{npc:{ar:{m:'تَفَضَّلْ، الْمَنَصَّةُ لَكَ.',f:'تَفَضَّلِي، الْمَنَصَّةُ لَكِ.'},en:'Go ahead, the floor is yours.'},
+     opts:[{ic:'🎤',g:'Today I will talk about my country',w:['الْيَوْمَ','سَأَتَكَلَّمُ','عَنْ','بَلَدِي'],x:[['بَلَدِكَ','بَلَدِكَ is YOUR country. Mine is بَلَدِي.']],next:'r2'}],
+     skip:{t:'You froze for five seconds. Then started. Everybody freezes.',fx:{cool:-2},next:'r2'}},
+    r2:{npc:{ar:{m:'مُمْتَازٌ، أَكْمِلْ.',f:'مُمْتَازٌ، أَكْمِلِي.'},en:'Excellent, carry on.'},
+     opts:[{ic:'📋',g:'First the food, second the people',w:['أَوَّلًا','الْأَكْلُ','ثَانِيًا','النَّاسُ'],next:'r3'}],
+     skip:{t:'You showed a slide of jollof. The class applauded the rice.',fx:{cool:1},next:'r3'}},
+    r3:{npc:{ar:{m:'وَمَا أَهَمُّ شَيْءٍ تَعَلَّمْتَهُ هُنَا؟',f:'وَمَا أَهَمُّ شَيْءٍ تَعَلَّمْتِهِ هُنَا؟'},en:'And what is the most important thing you learned here?'},
+     opts:[{ic:'🗣️',g:'I learned that I can speak',w:['تَعَلَّمْتُ','أَنَّنِي','أَسْتَطِيعُ','أَنْ','أَتَكَلَّمَ'],x:[['أَتَكَلَّمُ','After أَنْ the verb ends in -a: أَتَكَلَّمَ.']],next:'r4',fx:{cool:5}}],
+     skip:{t:'You pointed at your mouth and smiled. Everyone understood.',fx:{cool:1},next:'r4'}},
+    r4:{npc:{ar:'وَالْخِتَامُ؟',en:'And to close?'},
+     opts:[{ic:'🙏',g:'Thank you for listening',w:['شُكْرًا','عَلَى','الِاسْتِمَاعِ'],next:'end',fx:{cool:3}}],
+     skip:{t:'You bowed. The class clapped anyway.',fx:{cool:1}}}
+   }},
+  c:{name:'Questions',npc:'Khadija',look:{skin:'#5f3b25',hat:'hijab',hij:'#7a2f4a',outfit:'#7a2f4a',beard:'none'},
+   intro:"Question time. Khadija has her hand up. Of course she does. She always has her hand up.",
+   done:"Three questions, three answers, a standing ovation. Hard at first, then beautiful. Like Arabic. Like you.",
+   start:'q1',nodes:{
+    q1:{npc:{ar:{m:'سُؤَالٌ: مَا أَحْسَنُ أَكْلٍ فِي بَلَدِكَ؟',f:'سُؤَالٌ: مَا أَحْسَنُ أَكْلٍ فِي بَلَدِكِ؟'},en:'Question: what is the best food in your country?'},
+     opts:[{ic:'🍛',g:'Good question! Jollof, of course',w:['سُؤَالٌ','جَيِّدٌ','الْجُلُوفُ','طَبْعًا'],next:'q2',say:'Jollof. Of course. Khadija knew the answer. She just wanted to argue.'}],
+     skip:{t:'You laughed. She laughed. Jollof war, final round.',fx:{cool:0},next:'q2'}},
+    q2:{npc:{ar:{m:'وَهَلْ سَتَرْجِعُ إِلَى الْمَدِينَةِ؟',f:'وَهَلْ سَتَرْجِعِينَ إِلَى الْمَدِينَةِ؟'},en:'And will you come back to Madinah?'},
+     opts:[{ic:'🔁',g:'God willing, every year',w:['إِنْ','شَاءَ','اللهُ','كُلَّ','سَنَةٍ'],next:'q3'}],
+     skip:{t:'You put your hand on your heart. Yes.',fx:{cool:1},next:'q3'}},
+    q3:{npc:{ar:'آخِرُ سُؤَالٍ: هَلِ الْعَرَبِيَّةُ صَعْبَةٌ؟',en:'Last question: is Arabic hard?'},
+     opts:[{ic:'🌱',g:'Hard at first, then beautiful',w:['صَعْبَةٌ','فِي','الْبِدَايَةِ','ثُمَّ','جَمِيلَةٌ'],x:[['صَعْبٌ','الْعَرَبِيَّة is feminine, so صَعْبَةٌ.']],next:'q4',fx:{cool:3}}],
+     skip:{t:'You said "yes, but worth it". In English. Then in Arabic.',fx:{cool:0},next:'q4'}},
+    q4:{npc:{ar:{m:'أَحْسَنْتَ! الْفَصْلُ كُلُّهُ يُصَفِّقُ لَكَ!',f:'أَحْسَنْتِ! الْفَصْلُ كُلُّهُ يُصَفِّقُ لَكِ!'},en:'Well done! The whole class is clapping for you!'},
+     opts:[{ic:'👏🏾',g:'Thank you, all of you',w:['شُكْرًا','لَكُمْ','جَمِيعًا'],next:'end',fx:{cool:5}}],
+     skip:{t:'You waved at everyone like a celebrity.',fx:{cool:2}}}
+   }}
+ },
+ gloss:{'سَأَتَكَلَّمُ':'I will talk','تَكَلَّمْتُ':'I talked','عَنْ':'about','بَلَدِي':'my country','بَلَدِكَ':'your country','شَهْرِي':'my month','سَأَبْدَأُ':'I will start','بَدَأْتُ':'I started','بِالْبَسْمَلَةِ':'with bismillah',
+  'وَلَكِنِّي':'but I','وَلَكِنَّهُ':'but he','جَاهِزٌ':'ready','جَاهِزَةٌ':'ready (woman)','بِبُطْءٍ':'slowly','وَبِابْتِسَامَةٍ':'and with a smile','الْيَوْمَ':'today','أَوَّلًا':'first','الْأَكْلُ':'the food','ثَانِيًا':'second',
+  'تَعَلَّمْتُ':'I learned','أَنَّنِي':'that I','الِاسْتِمَاعِ':'listening','سُؤَالٌ':'a question','الْجُلُوفُ':'jollof','سَنَةٍ':'year','الْبِدَايَةِ':'the beginning','صَعْبَةٌ':'hard (fem.)','صَعْبٌ':'hard',
+  'لَكُمْ':'to you (all)','جَمِيعًا':'all'},
+ lessons:[
+  {name:'Getting ready',pic:'class',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
+  {name:'The presentation',pic:'class',steps:[['match','b'],['scene','b']]},
+  {name:'Questions',pic:'class',steps:[['match','c'],['frames','b'],['scene','c']]}],
+ framesTaught:['a','b'],
+ finale:"Day twenty-nine. You stood in front of a class and spoke Arabic for five minutes. Five! On Day 1 you said 'fine' in English. Qul. You said it.",
+ next:'Day 30: saying goodbye. The hardest lesson. Bring tissues. For me.'
+});
