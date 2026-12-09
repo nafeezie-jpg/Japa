@@ -1,0 +1,83 @@
+/* Day 28 · Umrah stories */
+QULDAY(28,{
+ budget:250,
+ roots:{r:{from:'Al-Baqarah 2:196',ar:'وَأَتِمُّوا الْحَجَّ وَ<mark>الْعُمْرَةَ</mark> لِلَّهِ',root:['ع','م','ر'],
+  tiles:[{ar:'عُمْرَةٌ',en:'Umrah',ok:1},{ar:'مُعْتَمِرٌ',en:'a pilgrim doing Umrah',ok:1},{ar:'عُمْرٌ',en:'a lifetime, age',ok:1},{ar:'أَمْرٌ',en:'a matter · أ م ر'},{ar:'قَمَرٌ',en:'the moon · ق م ر'},{ar:'رَمْلٌ',en:'sand · ر م ل'}],
+  quips:{'أَمْرٌ':"A matter. It starts with أ, not ع. That matters.",'قَمَرٌ':"The moon. Beautiful. Like me. Not the answer.",'رَمْلٌ':"Sand. My home. Wrong root."}}},
+ match:{
+  a:[['كَانَتْ','it was (fem.)'],['رَأَيْتُ','I saw'],['الْكَعْبَةَ','the Kaaba'],['بَكَيْتُ','I cried'],['شَعَرْتُ','I felt']],
+  b:[['حَجَّةٍ','a Hajj'],['سَافَرْتَ','you travelled'],['جَمَلٍ','a camel'],['رَحِمَهُ','may He have mercy on him'],['التَّيْسِيرِ','ease']],
+  c:[['نَصِيحَتِي','my advice'],['اشْرَبْ','drink!'],['تَنْسَ','forget'],['الرَّفِّ','the shelf'],['جَدِيدٌ','new']]},
+ frames:{
+  a:[{f:'عِنْدَمَا <u>___</u>، <u>___</u>',en:'When ___, ___',ex:['عِنْدَمَا رَأَيْتُ الْكَعْبَةَ، بَكَيْتُ','عِنْدَمَا وَصَلْتُ، نِمْتُ']},
+     {f:'شَعَرْتُ بِـ<u>___</u>',en:'I felt ___',ex:['شَعَرْتُ بِالسَّلَامِ','شَعَرْتُ بِالتَّعَبِ']}],
+  b:[{f:'نَصِيحَتِي: <u>___</u>',en:'My advice: ___',ex:['نَصِيحَتِي: اشْرَبْ مَاءً كَثِيرًا','نَصِيحَتِي: تَعَلَّمِ الْعَرَبِيَّةَ']},
+     {f:'لَا تَنْسَ · لَا تَنْسَيْ <u>___</u>',en:"Don't forget ___ (to a man · a woman)",ex:['لَا تَنْسَ الدُّعَاءَ','لَا تَنْسَيْ حِذَاءَكِ']}]},
+ scenes:{
+  a:{name:'Your Umrah',npc:'Uncle Abdullah',look:{skin:'#c98d5e',hat:'ghutra',outfit:'#f2efe6',beard:'full',glasses:1},
+   intro:"You went to Makkah for Umrah. Tell Uncle Abdullah. He has been waiting all week.",
+   done:"Your Umrah story, told in Arabic. The Kaaba, the tears, the shoes. A complete story.",
+   start:'u1',nodes:{
+    u1:{npc:{ar:{m:'كَيْفَ كَانَتْ عُمْرَتُكَ؟',f:'كَيْفَ كَانَتْ عُمْرَتُكِ؟'},en:'How was your Umrah?'},
+     opts:[{ic:'🕋',g:'It was beautiful, praise God',w:['كَانَتْ','جَمِيلَةً','الْحَمْدُ','لِلّٰهِ'],x:[['جَمِيلَةٌ','After كَانَتْ the description takes -an: جَمِيلَةً.']],next:'u2'}],
+     skip:{t:'You could not speak. Your face said it all.',fx:{cool:1},next:'u2'}},
+    u2:{npc:{ar:{m:'وَمَاذَا شَعَرْتَ عِنْدَمَا رَأَيْتَ الْكَعْبَةَ؟',f:'وَمَاذَا شَعَرْتِ عِنْدَمَا رَأَيْتِ الْكَعْبَةَ؟'},en:'And what did you feel when you saw the Kaaba?'},
+     opts:[{ic:'🥹',g:'When I saw the Kaaba, I cried',w:['عِنْدَمَا','رَأَيْتُ','الْكَعْبَةَ','بَكَيْتُ'],x:[['رَأَيْتَ','رَأَيْتَ is YOU saw. I saw is رَأَيْتُ.']],next:'u3'},
+           {ic:'🕊️',g:'I felt peace',w:['شَعَرْتُ','بِالسَّلَامِ'],next:'u3'}],
+     skip:{t:'Your eyes filled up. He patted your shoulder.',fx:{cool:1},next:'u3'}},
+    u3:{npc:{ar:'وَمَا أَصْعَبُ شَيْءٍ؟',en:'And what was the hardest part?'},
+     opts:[{ic:'🥵',g:"The sa'i in the heat",w:['السَّعْيُ','فِي','الْحَرِّ'],next:'u4'},
+           {ic:'👟',g:'Finding my shoes',w:['أَنْ','أَجِدَ','حِذَائِي'],next:'u4',say:'Your shoes. Again. Day 2 sends its regards.'}],
+     skip:{t:'You rubbed your feet. Seven times between Safa and Marwa.',fx:{cool:0},next:'u4'}},
+    u4:{npc:{ar:{m:'تَقَبَّلَ اللهُ عُمْرَتَكَ.',f:'تَقَبَّلَ اللهُ عُمْرَتَكِ.'},en:'May God accept your Umrah.'},
+     opts:[{ic:'🤲',g:'Ameen, God reward you',w:['آمِينَ','جَزَاكَ','اللهُ','خَيْرًا'],x:[['جَزَاكِ','جَزَاكِ is to a woman. He is a man: جَزَاكَ.']],next:'end',fx:{cool:4}}],
+     skip:{t:'You hugged him. He was not ready. He hugged back.',fx:{cool:2}}}
+   }},
+  b:{name:"Uncle Abdullah's story",npc:'Uncle Abdullah',look:{skin:'#c98d5e',hat:'ghutra',outfit:'#f2efe6',beard:'full',glasses:1},
+   intro:"Now listen. Uncle Abdullah's first Hajj. Old stories are the best Arabic lessons.",
+   done:"A grandfather on a camel for a month. Respect to that camel. Probably my ancestor.",
+   start:'h1',nodes:{
+    h1:{npc:{ar:'أَوَّلُ حَجَّةٍ لِي كَانَتْ سَنَةَ أَلْفٍ وَتِسْعِمِئَةٍ وَثَمَانِينَ.',en:'My first Hajj was in 1980.'},
+     opts:[{ic:'🚗',g:'How did you travel?',w:['كَيْفَ','سَافَرْتَ'],x:[['سَافَرْتُ','سَافَرْتُ is I travelled. You (to a man) travelled is سَافَرْتَ.']],next:'h2'}],
+     skip:{t:'You said "wow". He continued anyway.',fx:{cool:0},next:'h2'}},
+    h2:{npc:{ar:'سَافَرْنَا بِالسَّيَّارَةِ ثَلَاثَةَ أَيَّامٍ!',en:'We travelled by car for three days!'},
+     opts:[{ic:'🐪',g:'Not by camel?',w:['لَيْسَ','عَلَى','جَمَلٍ'],next:'h3',say:"Not by camel. Disappointing. We're very reliable."}],
+     skip:{t:'Your mouth fell open. Three days in a car. In the heat.',fx:{cool:0},next:'h3'}},
+    h3:{npc:{ar:'هَاهَا! جَدِّي سَافَرَ عَلَى جَمَلٍ، شَهْرًا كَامِلًا.',en:'Haha! My grandfather travelled by camel, a whole month.'},
+     opts:[{ic:'🤲',g:'A whole month! May God have mercy on him',w:['شَهْرًا','كَامِلًا','رَحِمَهُ','اللهُ'],x:[['رَحِمَهَا','رَحِمَهَا is for a woman. His grandfather: رَحِمَهُ.']],next:'h4',fx:{cool:3}}],
+     skip:{t:'You looked at me. I nodded. A month is nothing.',fx:{cool:0},next:'h4'}},
+    h4:{npc:{ar:'الْيَوْمَ سَاعَتَانِ بِالطَّائِرَةِ! الْحَمْدُ لِلّٰهِ.',en:'Today it is two hours by plane! Praise God.'},
+     opts:[{ic:'✈️',g:'Praise God for the ease',w:['الْحَمْدُ','لِلّٰهِ','عَلَى','التَّيْسِيرِ'],next:'end',fx:{cool:4}}],
+     skip:{t:'You said "alhamdulillah" and meant it.',fx:{cool:1}}}
+   }},
+  c:{name:'The new student',npc:'Ibrahim, new from Ghana',look:{skin:'#5f3b25',hat:'kufi',outfit:'#0d5a46',beard:'none'},
+   intro:"A new student just landed. Day 1 face. Lost eyes. Give him advice. You're the senior now.",
+   done:"Twenty-eight days ago you were Ibrahim. Now you're giving the advice. Full circle.",
+   start:'a1',nodes:{
+    a1:{npc:{ar:{m:'السَّلَامُ عَلَيْكُمْ! أَنَا جَدِيدٌ هُنَا. هَلْ عِنْدَكَ نَصِيحَةٌ؟',f:'السَّلَامُ عَلَيْكُمْ! أَنَا جَدِيدٌ هُنَا. هَلْ عِنْدَكِ نَصِيحَةٌ؟'},en:"Peace be upon you! I'm new here. Do you have any advice?"},
+     opts:[{ic:'💧',g:'My advice: drink a lot of water',w:['نَصِيحَتِي','اشْرَبْ','مَاءً','كَثِيرًا'],x:[['اشْرَبِي','اشْرَبِي is to a woman. He is a man: اشْرَبْ.']],next:'a2'},
+           {ic:'💰',g:'My advice: never accept the first price',w:['نَصِيحَتِي','لَا','تَقْبَلِ','السِّعْرَ','الْأَوَّلَ'],next:'a2',say:'Never accept the first price. You learned from Abu Salim. And from me.'}],
+     skip:{t:'You gave him a thumbs up and a date. Good start.',fx:{cool:0},next:'a2'}},
+    a2:{npc:{ar:'شُكْرًا! وَمَاذَا أَيْضًا؟',en:'Thanks! What else?'},
+     opts:[{ic:'👟',g:"Don't forget your shoe shelf number",w:['لَا','تَنْسَ','رَقْمَ','الرَّفِّ'],x:[['تَنْسَى','After لَا (don\'t), the verb is short: تَنْسَ.']],next:'a3',say:'Shelf number. Hard-won wisdom from Day 2.'}],
+     skip:{t:'You pointed at the shoe shelves meaningfully.',fx:{cool:0},next:'a3'}},
+    a3:{npc:{ar:'وَأَيْنَ أَتَعَلَّمُ الْعَرَبِيَّةَ؟',en:'And where do I learn Arabic?'},
+     opts:[{ic:'🐪',g:'With Ustadh Hamid, and with the camel',w:['مَعَ','الْأُسْتَاذِ','حَامِدٍ','وَالنَّاقَةِ'],next:'a4',fx:{cool:5},say:'And the camel. Finally, proper credit. Write it down, Ibrahim.'}],
+     skip:{t:'You gave him Hamid\'s number. And mine.',fx:{cool:1},next:'a4'}},
+    a4:{npc:{ar:{m:'جَزَاكَ اللهُ خَيْرًا. أَنْتَ مِثْلُ أَخٍ كَبِيرٍ.',f:'جَزَاكِ اللهُ خَيْرًا. أَنْتِ مِثْلُ أُخْتٍ كَبِيرَةٍ.'},en:'God reward you. You are like an older brother / sister.'},
+     opts:[{ic:'🤗',g:'Welcome to Madinah',w:['أَهْلًا','بِكَ','فِي','الْمَدِينَةِ'],x:[['بِكِ','بِكِ is to a woman. He is a man: بِكَ.']],next:'end',fx:{cool:5}}],
+     skip:{t:'You walked him to the masjid door. Like Abu Bakr did for you.',fx:{cool:2}}}
+   }}
+ },
+ gloss:{'كَانَتْ':'it was (fem.)','جَمِيلَةً':'beautiful','رَأَيْتُ':'I saw','رَأَيْتَ':'you saw','الْكَعْبَةَ':'the Kaaba','بَكَيْتُ':'I cried','شَعَرْتُ':'I felt','بِالسَّلَامِ':'peace',
+  'السَّعْيُ':"the sa'i",'الْحَرِّ':'the heat','أَجِدَ':'I find','حِذَائِي':'my shoes','سَافَرْتَ':'you travelled','سَافَرْتُ':'I travelled','عَلَى':'on','جَمَلٍ':'a camel','شَهْرًا':'a month','كَامِلًا':'whole',
+  'رَحِمَهُ':'may He have mercy on him','رَحِمَهَا':'may He have mercy on her','التَّيْسِيرِ':'the ease','نَصِيحَتِي':'my advice','اشْرَبْ':'drink!','اشْرَبِي':'drink! (woman)','تَقْبَلِ':'accept','السِّعْرَ':'the price','الْأَوَّلَ':'the first',
+  'تَنْسَ':'forget','تَنْسَى':'you forget','رَقْمَ':'number of','الرَّفِّ':'the shelf','وَالنَّاقَةِ':'and the she-camel','الْمَدِينَةِ':'Madinah'},
+ lessons:[
+  {name:'Your Umrah',pic:'talk',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
+  {name:"Uncle Abdullah's story",pic:'talk',steps:[['match','b'],['scene','b']]},
+  {name:'The new student',pic:'talk',steps:[['match','c'],['frames','b'],['scene','c']]}],
+ framesTaught:['a','b'],
+ finale:"Day twenty-eight. You told your Umrah, heard a Hajj from 1980, and guided a newcomer. You're not a visitor anymore. You're part of the place.",
+ next:'Day 29: your presentation. The whole class is watching. So am I. No pressure.'
+});

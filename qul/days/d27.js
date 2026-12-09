@@ -1,0 +1,81 @@
+/* Day 27 · Ramadan nights */
+QULDAY(27,{
+ budget:250,
+ roots:{r:{from:'Al-Baqarah 2:183',ar:'كُتِبَ عَلَيْكُمُ <mark>الصِّيَامُ</mark> كَمَا كُتِبَ عَلَى الَّذِينَ مِن قَبْلِكُمْ',root:['ص','و','م'],
+  tiles:[{ar:'صِيَامٌ',en:'fasting',ok:1},{ar:'صَوْمٌ',en:'a fast',ok:1},{ar:'صَائِمٌ',en:'fasting (person)',ok:1},{ar:'صَمْتٌ',en:'silence · ص م ت'},{ar:'صُورَةٌ',en:'a picture · ص و ر'},{ar:'مَسَاءٌ',en:'evening · م س و'}],
+  quips:{'صَمْتٌ':"Silence. Ironic. You've been anything but silent this month.",'صُورَةٌ':"A picture. Close! It shares two letters. The third one is ر.",'مَسَاءٌ':"Evening. Iftar is in the evening. But no."}}},
+ match:{
+  a:[['كَرِيمٌ','generous'],['أَكْرَمُ','more generous'],['نُفْطِرُ','we break the fast'],['الْأَذَانُ','the adhan'],['الظَّمَأُ','thirst']],
+  b:[['التَّرَاوِيحَ','taraweeh'],['لَيْلَةٍ','night'],['أَبْكِي','I cry'],['جُزْءًا','a juz'],['بِفَهْمٍ','with understanding']],
+  c:[['السُّحُورُ','suhoor'],['خَفِيفًا','light'],['لَبَنًا','yogurt drink'],['أَكْوَابٍ','cups'],['بِسُرْعَةٍ','quickly']]},
+ frames:{
+  a:[{f:'أَنَا صَائِمٌ · صَائِمَةٌ',en:"I'm fasting (man · woman)",ex:['أَنَا صَائِمٌ','أَنَا صَائِمَةٌ']},
+     {f:'نُفْطِرُ عَلَى <u>___</u>',en:'We break the fast with ___',ex:['نُفْطِرُ عَلَى التَّمْرِ','نُفْطِرُ عَلَى الْمَاءِ']}],
+  b:[{f:'كُلَّ لَيْلَةٍ <u>___</u>',en:'Every night ___',ex:['كُلَّ لَيْلَةٍ أُصَلِّي التَّرَاوِيحَ','كُلَّ لَيْلَةٍ أَقْرَأُ جُزْءًا']},
+     {f:'رَمَضَانُ كَرِيمٌ · اللهُ أَكْرَمُ',en:'Ramadan Kareem · God is more generous (the reply)',ex:['رَمَضَانُ كَرِيمٌ','اللهُ أَكْرَمُ']}]},
+ scenes:{
+  a:{name:'Iftar at the masjid',npc:'Mehmet, a pilgrim from Turkey',look:{skin:'#e0b48a',hat:'kufi',outfit:'#f4f1ea',beard:'full'},
+   intro:"Iftar at the masjid. You're volunteering. Thousands of people, one long sufra. Smile. Pour water. Speak.",
+   done:"The iftar du'a, in its original Arabic, from your own mouth. Beautiful. Now eat. Quickly.",
+   start:'i1',nodes:{
+    i1:{npc:{ar:'السَّلَامُ عَلَيْكُمْ. هَلْ هُنَا مَكَانٌ؟',en:'Peace be upon you. Is there a place here?'},
+     opts:[{ic:'🌙',g:'Ramadan Kareem! Please, here you go',w:['رَمَضَانُ','كَرِيمٌ','تَفَضَّلْ'],x:[['تَفَضَّلِي','تَفَضَّلِي is to a woman. He is a man: تَفَضَّلْ.']],next:'i2'}],
+     skip:{t:'You pointed at a spot and smiled. He sat. Teamwork.',fx:{cool:0},next:'i2'}},
+    i2:{npc:{ar:'اللهُ أَكْرَمُ! كَمْ بَقِيَ عَلَى الْمَغْرِبِ؟',en:'God is more generous! How long until Maghrib?'},
+     opts:[{ic:'⏱️',g:'Only five minutes',w:['خَمْسُ','دَقَائِقَ','فَقَطْ'],next:'i3'}],
+     skip:{t:'You held up five fingers. He held up five dates. Ready.',fx:{cool:0},next:'i3'}},
+    i3:{npc:{ar:'عَلَى مَاذَا نُفْطِرُ؟',en:'What do we break the fast with?'},
+     opts:[{ic:'🌴',g:'We break the fast with dates and water',w:['نُفْطِرُ','عَلَى','التَّمْرِ','وَالْمَاءِ'],x:[['أُفْطِرُ','أُفْطِرُ is I break the fast. We is نُفْطِرُ.']],next:'i4'}],
+     skip:{t:'You handed him a date and a cup. Sunnah delivered.',fx:{cool:1},next:'i4'}},
+    i4:{npc:{ar:'اللهُ أَكْبَرُ! الْأَذَانُ!',en:'Allahu akbar! The adhan!'},
+     opts:[{ic:'🤲',g:"Say the iftar du'a: thirst is gone, veins are moistened",w:['ذَهَبَ','الظَّمَأُ','وَابْتَلَّتِ','الْعُرُوقُ'],next:'end',fx:{cool:5}}],
+     skip:{t:'You said "bismillah" and ate a date. Also sunnah.',fx:{cool:2}}}
+   }},
+  b:{name:'Taraweeh',npc:'Khadija',look:{skin:'#5f3b25',hat:'hijab',hij:'#7a2f4a',outfit:'#7a2f4a',beard:'none'},
+   intro:"Taraweeh in Madinah. The imam's voice will melt you. Bring tissues. And comfortable socks.",
+   done:"One juz with understanding. Worth more than ten in a hurry. That's what Arabic gives you.",
+   start:'t1',nodes:{
+    t1:{npc:{ar:{m:'هَلْ سَتُصَلِّي التَّرَاوِيحَ اللَّيْلَةَ؟',f:'هَلْ سَتُصَلِّينَ التَّرَاوِيحَ اللَّيْلَةَ؟'},en:'Will you pray taraweeh tonight?'},
+     opts:[{ic:'🕌',g:'Yes, every night I pray taraweeh',w:['كُلَّ','لَيْلَةٍ','أُصَلِّي','التَّرَاوِيحَ'],x:[['يُصَلِّي','يُصَلِّي is HE prays. I pray is أُصَلِّي.']],next:'t2'}],
+     skip:{t:'You nodded and showed her your prayer mat. Ready.',fx:{cool:0},next:'t2'}},
+    t2:{npc:{ar:'صَوْتُ الْإِمَامِ جَمِيلٌ جِدًّا.',en:"The imam's voice is very beautiful."},
+     opts:[{ic:'🥹',g:'Yes, I cry when he recites',w:['أَبْكِي','عِنْدَمَا','يَقْرَأُ'],x:[['يَبْكِي','يَبْكِي is HE cries. I cry is أَبْكِي.']],next:'t3'}],
+     skip:{t:'You put your hand on your heart. Same.',fx:{cool:1},next:'t3'}},
+    t3:{npc:{ar:{m:'كَمْ جُزْءًا قَرَأْتَ هَذَا الشَّهْرَ؟',f:'كَمْ جُزْءًا قَرَأْتِ هَذَا الشَّهْرَ؟'},en:'How many juz have you read this month?'},
+     opts:[{ic:'🔟',g:'I read ten juz',w:['قَرَأْتُ','عَشَرَةَ','أَجْزَاءٍ'],next:'t4'},
+           {ic:'💡',g:'Only one, but with understanding!',w:['وَاحِدًا','فَقَطْ','وَلَكِنْ','بِفَهْمٍ'],next:'t4',fx:{cool:3}}],
+     skip:{t:'You counted on your fingers. Then stopped counting. Quality, not quantity.',fx:{cool:0},next:'t4'}},
+    t4:{npc:{ar:'تَقَبَّلَ اللهُ مِنَّا وَمِنْكُمْ.',en:'May God accept from us and from you.'},
+     opts:[{ic:'🤲',g:'From us and from you',w:['مِنَّا','وَمِنْكُمْ'],x:[['مِنْهُمْ','مِنْهُمْ is from THEM. You want مِنْكُمْ.']],next:'end',fx:{cool:4}}],
+     skip:{t:'You said "ameen". Day 2 is proud of you anyway.',fx:{cool:0}}}
+   }},
+  c:{name:'Suhoor',npc:'Ali, the waiter',look:{skin:'#d9a77c',hat:'none',outfit:'#1f2a44',beard:'stub',tie:1},
+   intro:"Suhoor. 3 a.m. Eat smart. Drink water. Do not eat seven boiled eggs. I'm still watching.",
+   done:"Suhoor done, water drunk, one more date. Always one more date. I know you.",
+   start:'s1',nodes:{
+    s1:{npc:{ar:{m:'السُّحُورُ جَاهِزٌ! مَاذَا تَأْكُلُ؟',f:'السُّحُورُ جَاهِزٌ! مَاذَا تَأْكُلِينَ؟'},en:'Suhoor is ready! What will you eat?'},
+     opts:[{ic:'🥛',g:'Something light: yogurt drink and dates',w:['شَيْئًا','خَفِيفًا','لَبَنًا','وَتَمْرًا'],next:'s2'}],
+     skip:{t:'You pointed at everything, half asleep.',fx:{cool:-1},next:'s2'}},
+    s2:{npc:{ar:{m:'وَاشْرَبْ مَاءً كَثِيرًا! الْيَوْمُ طَوِيلٌ.',f:'وَاشْرَبِي مَاءً كَثِيرًا! الْيَوْمُ طَوِيلٌ.'},en:'And drink a lot of water! The day is long.'},
+     opts:[{ic:'💧',g:'I will drink three cups',w:['سَأَشْرَبُ','ثَلَاثَةَ','أَكْوَابٍ'],x:[['شَرِبْتُ','شَرِبْتُ is past. I will drink is سَأَشْرَبُ.']],next:'s3'}],
+     skip:{t:'You drank a whole jug in silence. Impressive.',fx:{cool:1},next:'s3'}},
+    s3:{npc:{ar:'بَقِيَتْ عَشْرُ دَقَائِقَ عَلَى الْفَجْرِ.',en:'Ten minutes left until Fajr.'},
+     opts:[{ic:'⚡',g:'Quickly! One more date',w:['بِسُرْعَةٍ','تَمْرَةٌ','أُخْرَى'],x:[['آخَرُ','تَمْرَة is feminine, so أُخْرَى.']],next:'s4'}],
+     skip:{t:'You put three dates in your mouth at once.',fx:{cool:-1},next:'s4'}},
+    s4:{npc:{ar:'صَوْمًا مَقْبُولًا!',en:'May your fast be accepted!'},
+     opts:[{ic:'🤲',g:'And yours, God willing',w:['وَمِنْكَ','إِنْ','شَاءَ','اللهُ'],x:[['وَمِنْكِ','وَمِنْكِ is to a woman. He is a man: وَمِنْكَ.']],next:'end',fx:{cool:4}}],
+     skip:{t:'You waved and ran to the masjid for Fajr.',fx:{cool:1}}}
+   }}
+ },
+ gloss:{'رَمَضَانُ':'Ramadan','كَرِيمٌ':'generous','خَمْسُ':'five','نُفْطِرُ':'we break the fast','أُفْطِرُ':'I break the fast','التَّمْرِ':'the dates','وَالْمَاءِ':'and the water',
+  'ذَهَبَ':'went away','الظَّمَأُ':'the thirst','وَابْتَلَّتِ':'and are moistened','الْعُرُوقُ':'the veins','لَيْلَةٍ':'night','أُصَلِّي':'I pray','يُصَلِّي':'he prays','التَّرَاوِيحَ':'taraweeh',
+  'أَبْكِي':'I cry','يَبْكِي':'he cries','عِنْدَمَا':'when','يَقْرَأُ':'he recites','عَشَرَةَ':'ten','أَجْزَاءٍ':'juz (parts)','وَاحِدًا':'one','بِفَهْمٍ':'with understanding',
+  'خَفِيفًا':'light','لَبَنًا':'yogurt drink','وَتَمْرًا':'and dates','سَأَشْرَبُ':'I will drink','ثَلَاثَةَ':'three','أَكْوَابٍ':'cups','بِسُرْعَةٍ':'quickly','تَمْرَةٌ':'a date','وَمِنْكَ':'and from you','وَمِنْكِ':'and from you (woman)'},
+ lessons:[
+  {name:'Iftar at the masjid',pic:'talk',steps:[['rush','r'],['match','a'],['frames','a'],['scene','a']]},
+  {name:'Taraweeh',pic:'talk',steps:[['match','b'],['frames','b'],['scene','b']]},
+  {name:'Suhoor',pic:'hotel',steps:[['match','c'],['scene','c']]}],
+ framesTaught:['a','b'],
+ finale:"Day twenty-seven. Iftar, taraweeh and suhoor, all in Arabic. Ramadan in Madinah, lived in its own language. Subhanallah.",
+ next:'Day 28: Umrah stories. Tell yours. Hear theirs.'
+});
