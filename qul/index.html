@@ -555,11 +555,11 @@ const react=(c,e,ms)=>{if(!c)return;c.set(e);if(ms)setTimeout(()=>c&&c.set('neut
 /* ================= Jamila ================= */
 let camC=null,typeT=null;
 const JM=(t,e)=>`<div class="jamal" id="jm"><div class="cam" id="cam"></div><p id="jmt"></p></div>`;
-function mountJamal(t,e){const el=$('#cam');if(!el)return;camC=Char(el,'camel');jm(t,e)}
-function jm(t,e){
+function mountJamal(t,e,sp){const el=$('#cam');if(!el)return;camC=Char(el,'camel');jm(t,e,sp)}
+function jm(t,e,sp){
   const p=$('#jmt');if(!p||!camC)return;
   clearInterval(typeT);p.textContent='';let i=0;
-  const n=jamalSay(t);
+  const n=jamalSay(sp||t);
   camC.talk(n?Math.min(7000,n*64):Math.min(2600,t.length*28),e||'happy');
   const paint=()=>{p.innerHTML=esc(t.slice(0,i))+'<span class="ghost">'+esc(t.slice(i))+'</span>'};paint();
   typeT=setInterval(()=>{i+=2;paint();if(i>=t.length)clearInterval(typeT)},22);
@@ -598,11 +598,13 @@ let arVoice=null;
 /* speech queue: Jamila always finishes; auto lines wait their turn; taps interrupt */
 let spQ=[],spNow=null,spGuard=null,spItem=null,spStart=0,spUnlocked=false,spLastJ=null;
 /* if the browser silently dropped a line (no events), move on */
-setInterval(()=>{if(spNow&&synth&&!synth.speaking&&!synth.pending&&Date.now()-spStart>1500&&spNow.__done)spNow.__done()},500);
+setInterval(()=>{if(spNow&&!(spItem&&spItem.src)&&synth&&!synth.speaking&&!synth.pending&&Date.now()-spStart>1500&&spNow.__done)spNow.__done()},500);
 /* phones only allow speech after a tap: unlock it, and sound effects, on the first touch */
 function unlockAudio(){
   try{ax()}catch(e){}
-  if(!synth||spUnlocked)return;spUnlocked=true;
+  if(spUnlocked)return;spUnlocked=true;
+  try{vo.muted=true;vo.src=SILENT;const p=vo.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  if(!synth){spPump();return}
   const missed=spLastJ&&!spLastJ.started?spLastJ:null;
   /* anything "playing" before the first tap was blocked by the phone: drop it */
   if(spNow&&!(spItem&&spItem.started)){spNow=null;spItem=null;clearTimeout(spGuard)}
@@ -627,8 +629,19 @@ const sfx={
   fanfare:()=>{if(!ax())return;[[784,0],[988,.12],[1175,.24],[1568,.36],[1175,.5],[1568,.62]].forEach(([f,t])=>tone(f,t,.3,'triangle',.2))}
 };
 function spPump(){
-  if(spNow||!spQ.length||!synth)return;
+  if(spNow||!spQ.length)return;
   const it=spQ.shift();
+  if(it.src){
+    spNow={voice:null};const me2=spNow;spItem=it;spStart=Date.now();
+    const done=()=>{if(spNow!==me2)return;spNow=null;spItem=null;clearTimeout(spGuard);spPump()};
+    me2.__done=done;
+    const fallback=()=>{if(spNow!==me2)return;spNow=null;spItem=null;clearTimeout(spGuard);if(enVoice&&synth){spQ.unshift({t:it.t,v:enVoice,r:1.0,p:.95,kind:'jamila'})}spPump()};
+    vo.onended=done;vo.onerror=fallback;
+    clearTimeout(spGuard);spGuard=setTimeout(done,20000);
+    try{vo.muted=false;vo.src=it.src;const p=vo.play();if(p&&p.catch)p.then(()=>{it.started=true}).catch(fallback);else it.started=true}catch(e){fallback()}
+    return;
+  }
+  if(!synth||!it.v){spPump();return}
   try{
     const u=new SpeechSynthesisUtterance(it.t);u.voice=it.v;u.lang=it.v.lang;u.rate=it.r;u.pitch=it.p;
     spNow=u;spItem=it;spStart=Date.now();
@@ -640,11 +653,15 @@ function spPump(){
   }catch(e){spNow=null;spPump()}
 }
 function spAdd(it,now){
-  if(!synth)return;
-  if(now){spQ=[];spNow=null;clearTimeout(spGuard);try{synth.cancel()}catch(e){}}
+  if(now){spQ=[];spNow=null;clearTimeout(spGuard);try{synth&&synth.cancel()}catch(e){}try{vo.pause()}catch(e){}}
   else if(it.kind==='jamila')spQ=spQ.filter(x=>x.kind!=='jamila');
   spQ.push(it);spPump();
 }
+/* Jamila's recorded voice: qul/voice/index.json maps each spoken line to an mp3. Missing lines use the device voice. */
+let VOICE={};
+fetch('/qul/voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{VOICE=j||{}}).catch(()=>{});
+const vo=new Audio();vo.preload='auto';
+const SILENT='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAACAAAA/oAR0dHR0dHR0dHR0dHYmJiYmJiYmJiYmJifHx8fHx8fHx8fHx8fJaWlpaWlpaWlpaWlrGxsbGxsbGxsbGxsbHLy8vLy8vLy8vLy8vl5eXl5eXl5eXl5eXl////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQC1AAAAAAAAAP6yysejgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
 let enVoice=null;
 function pickEn(v){
   const ng=v.find(x=>/^en[-_]NG/i.test(x.lang)&&!/\b(Abeo|male)\b/i.test(x.name));if(ng)return ng;
@@ -652,11 +669,13 @@ function pickEn(v){
   for(const r of pref){const x=v.find(x=>/^en/i.test(x.lang)&&r.test(x.name));if(x)return x}
   return v.find(x=>/^en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
 function jamalSay(t){
-  if(!synth||!enVoice||st.jv===false)return 0;
+  if(st.jv===false)return 0;
   const keep=[];for(const s of t.split(/(?<=[.!?])\s+/)){if(/[\u0600-\u06FF]/.test(s))break;keep.push(s)}
   const x=keep.join(' ').replace(/\(.*?\)/g,'').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu,'').trim();
   if(!x)return 0;
-  spAdd({t:x,v:enVoice,r:1.0,p:.95,kind:'jamila'});
+  if(VOICE[x])spAdd({t:x,src:'/qul/voice/'+VOICE[x],kind:'jamila'});
+  else if(synth&&enVoice)spAdd({t:x,v:enVoice,r:1.0,p:.95,kind:'jamila'});
+  else return 0;
   return x.length;
 }
 function pickVoice(){if(!synth)return;const v=synth.getVoices();enVoice=pickEn(v);$('#jv').hidden=!enVoice;$('#jv').setAttribute('aria-pressed',st.jv!==false);arVoice=v.find(x=>/^ar[-_]SA/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null;
@@ -704,7 +723,7 @@ function intro(){
      </div>
    </div>
    <button class="btn gold" id="go" style="width:100%" ${st.g?'':'disabled'}>Land in Madinah ✈️</button></div>`;
-  mountJamal(st.g?`Looking good${st.name?', '+st.name:''}! Ready when you are.`:J.intro,'happy');
+  mountJamal(st.g?`Looking good${st.name?', '+st.name:''}! Ready when you are.`:J.intro,'happy',st.g?'Looking good! Ready when you are.':null);
   $('#nm').oninput=e=>{st.name=e.target.value.trim().slice(0,16);save()};
   const prev=()=>{const p=$('#preview');if(!st.g){p.innerHTML='<div class="q">?</div>';return}const c=Char(p,'person',me());c.set('happy')};
   prev();
@@ -797,7 +816,7 @@ function rootForge(){
     document.querySelectorAll('.forms button').forEach(b=>b.onclick=()=>{
       const k=+b.dataset.k;
       if(k===p){b.classList.add('yes');sfx.right();say(forge(v,k));bump({stars:5});jm(rnd(J.forgeRight),'happy');q++;setTimeout(ask,900)}
-      else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx.wrong();jm(`Ha! That one means "${PERSONS[k][0]} ${V.en}". Check the ending in the table.`,'shock')}
+      else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx.wrong();jm(`Ha! That one means "${PERSONS[k][0]} ${V.en}". Check the ending in the table.`,'shock','Ha! Wrong ending. Check the table.')}
     });
   };
   ask();
@@ -889,9 +908,9 @@ function check(){
     const used=new Set();
     cur.placed=S.map(s=>{const t=cur.pool.find(t=>!used.has(t.id)&&fits(s,t.w));used.add(t.id);return t.id});
     drawStrip();cur.locked=true;
-    jm(rnd(J.fill)+' ('+reason+')','wink');$('#check').textContent='Got it ▶';$('#hint').hidden=true;return;
+    const f0=rnd(J.fill);jm(f0+' ('+reason+')','wink',f0);$('#check').textContent='Got it ▶';$('#hint').hidden=true;return;
   }
-  jm(rnd(J.wrong)+' '+reason,'shock');
+  const w0=rnd(J.wrong);jm(w0+' '+reason,'shock',w0);
 }
 function hint(){
   if(!cur)return;
@@ -1027,7 +1046,7 @@ function welcome(){
    <p class="sub">${done?'You finished Day 1.':'⭐ '+st.stars+' · 💰 '+st.riyals+' riyals'+esc(where)}</p>
    <button class="btn gold" id="go" style="width:100%">${done?'See my results':'Continue ▶'}</button>
    <div class="alt"><button id="again">Start Day 1 again</button><button id="edit">Change my character</button></div></div>`;
-  mountJamal(rnd(J.welcome).replace('{n}',NM()),'laugh');
+  const w1=rnd(J.welcome);mountJamal(w1.replace('{n}',NM()),'laugh',w1.replace('{n}',st.g==='m'?'akhi':'ukhti'));
   $('#go').onclick=()=>resume();
   $('#again').onclick=()=>{const k={g:st.g,skin:st.skin,outfit:st.outfit,seen:st.seen,audio:st.audio,jv:st.jv,name:st.name};st=Object.assign(fresh(),k);rootRush(0)};
   $('#edit').onclick=()=>intro();
