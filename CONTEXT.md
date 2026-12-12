@@ -269,3 +269,9 @@ Continuity shipped early, on 3 Nov. The Return Ticket should now be a later-mont
 - The Hijri date comes from the browser (Intl, islamic-umalqura): Rajab 1 = 10 Dec 2026, Sha'ban 1 = 9 Jan 2027, Ramadan 1 = 8 Feb 2027, Shawwal 1 = 9 Mar 2027. A month without cards shows a "note is on its way" card, so Sha'ban (month 8) cards must be in cards.js before 9 Jan and Ramadan (9) before 8 Feb.
 - Rules: only Quran and well-known hadith with the source shown; Jamila never recites Arabic aloud (text on screen only). Her English lines on this page are not recorded yet (silent text). No scores: Ameen lights a lantern (lantern.v1 in localStorage), missing days cost nothing. Share as image (canvas, Web Share or download) and WhatsApp text.
 - It reads the player's name and sister/brother from Qul's saved game (qul.v4). The front page has a Lantern banner; Qul's footer links to it.
+
+### Lantern update (12 Dec 2026, later)
+- All cards written: Rajab 30 (month 7), Sha'ban 30 (8), Ramadan 30 (9, works for 29 or 30 days), Shawwal 3 (10: Eid greeting, six of Shawwal, 3:8 farewell). After Shawwal 3 the card says "The lantern rests now".
+- Tag emoji per season: 🌱 Rajab, 💧 Sha'ban, 🌙 Ramadan, 🎉 Eid.
+- Daily reminder: lantern/nudges.js holds Jamila's cheeky lines (60 before Ramadan, 30 Ramadan, 3 Eid). "🔔 Remind me every day" builds an .ics file in the browser with one event per day until Shawwal 3, each with its own line and an alarm, at the reader's chosen time. Pre-Ramadan lines run from the start of the list, and the last 3 always land on the last 3 days before Ramadan. No server or push needed.
+- All cards still need a scholar's review before sharing widely.
