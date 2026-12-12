@@ -83,6 +83,9 @@ main{padding-block:18px 40px}
 .jamila{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px}
 .jamila .cam{width:76px;flex:none}
 .jamila .cam svg{width:100%;height:auto;display:block}
+.salam{display:flex;gap:8px;justify-content:center;margin:-6px 0 16px;flex-wrap:wrap}
+.salam button{background:var(--gold);color:#2a1c03;border:0;border-radius:14px;padding:10px 16px;min-height:46px;font-weight:700;font-size:15px}
+.salam:empty{display:none}
 .jamila p{margin:0;flex:1;background:#fff;border:2px solid #ecdcad;border-radius:18px;border-top-left-radius:4px;padding:10px 14px;font-size:16px}
 .talking{animation:tb .33s ease-in-out infinite}@keyframes tb{50%{transform:translateY(-3px) rotate(-1.5deg)}}
 .hop{animation:hp .45s}@keyframes hp{40%{transform:translateY(-8px)}}
@@ -113,6 +116,7 @@ main{padding-block:18px 40px}
 </style>
 <main class="wrap">
   <div class="jamila"><div class="cam" id="cam"></div><p id="hello">…</p></div>
+  <div class="salam" id="salam"></div>
   <article class="card" id="card"></article>
 
 <style>
@@ -136,16 +140,17 @@ main{padding-block:18px 40px}
 .remind p{margin:0 0 12px;font-size:15px;color:#d9e4dd}
 .remind .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .remind label{font-size:14px}
+.remind select{font-size:17px;padding:8px 10px;border-radius:12px;border:0;min-height:44px}
 .remind input{font-size:17px;padding:8px 10px;border-radius:12px;border:0;min-height:44px}
 .remind button{background:var(--gold);color:#2a1c03;border:0;border-radius:14px;padding:10px 18px;min-height:48px;font-weight:700;font-size:16px}
 .remind small{display:block;margin-top:10px;color:#b9c9c0;font-size:13px}
 </style>
   <section class="month" id="month"></section>
   <section class="remind" id="remind" hidden>
-    <h2>🔔 Remind me every day</h2>
-    <p>Jamila will pop up on your phone once a day until Eid, with a different line each time. She is cheeky, but kind.</p>
-    <div class="row"><label for="rtime">At</label><input type="time" id="rtime" value="08:00"><button id="rbtn">Add to my calendar</button></div>
-    <small>This saves a calendar file. Open it and tap "Add all". To stop, delete the events from your calendar.</small>
+    <h2>🔔 A daily nudge from Jamila</h2>
+    <p>One little pop-up on your phone each day until Eid. Nothing else. Turn it off any time in your phone settings.</p>
+    <div class="row"><label for="rhour">Around</label><select id="rhour"><option value="7">7am</option><option value="9" selected>9am</option><option value="13">1pm</option><option value="17">5pm</option><option value="21">9pm</option></select><button id="rbtn">Turn on</button></div>
+    <small id="rmsg"></small>
   </section>
 </main>
 <footer class="wrap foot">Made with love by Nafeezie · <a href="/qul/">Learn to speak Arabic with Jamila in Qul</a> · <a href="/">More games</a><br><small>Every du'a and verse shows its source. Please tell us if you spot a mistake.</small></footer>
@@ -370,42 +375,51 @@ function wrap(x,t,cx,y,maxW,lh,draw){
 }
 
 
-/* daily reminder: an .ics file with one event a day until Eid, each with its own line */
-function icsEsc(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
-function fold(l){const out=[];let cur='';for(const ch of l){if(new TextEncoder().encode(cur+ch).length>73){out.push(cur);cur=' '+ch}else cur+=ch}out.push(cur);return out.join('\r\n')}
-const pad=n=>String(n).padStart(2,'0');
-function reminderDays(hh,mm){
-  const N=window.LANTERN_NUDGES,out=[],d=new Date();d.setHours(hh,mm,0,0);
-  if(d<new Date())d.setDate(d.getDate()+1);
-  for(let i=0;i<120;i++){const h=hijri(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12));
-    if(h.m===10&&h.d>3)break;
-    if([7,8,9,10].includes(h.m))out.push({date:new Date(d),h});
-    d.setDate(d.getDate()+1)}
-  const pre=out.filter(x=>x.h.m<9),B=N.before,n=pre.length;
-  pre.forEach((x,i)=>x.line=B[(i<n-3?i:B.length-(n-i))%B.length]);
-  out.forEach(x=>{if(x.h.m===9)x.line=N.ramadan[Math.min(x.h.d,30)-1];if(x.h.m===10)x.line=N.eid[x.h.d-1]});
-  return out;
+
+/* Jamila's voice: recorded greetings in Nafeezie's voice, played on the first tap (phones only allow sound after a tap) */
+const VO={f:[['ukhti! You came back. I knew you would. Everybody does.','j004'],['ukhti, as-salamu alaykum! I saved your seat. Nobody else wanted it, but still.','j010'],['Welcome back, ukhti! Your seat is still warm. I sat on it.','j117']],
+          m:[['akhi! You came back. I knew you would. Everybody does.','j005'],['akhi, as-salamu alaykum! I saved your seat. Nobody else wanted it, but still.','j011'],['Welcome back, akhi! Your seat is still warm. I sat on it.','j118']]};
+let vAudio=null;
+function speak(g){const [t,f]=rnd(VO[g]);try{if(vAudio)vAudio.pause();vAudio=new Audio('/qul/voice/'+f+'.mp3');vAudio.play().catch(()=>{})}catch(e){}say(t,'happy')}
+function setupSalam(){
+  const box=$('#salam'),g=st.g||(player.g==='m'||player.g==='f'?player.g:null);
+  box.innerHTML=g?`<button data-g="${g}">👋 Say salam to Jamila</button>`:`<button data-g="f">👋 Salam from a sister</button><button data-g="m">👋 Salam from a brother</button>`;
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.g=b.dataset.g;save();box.innerHTML='';speak(st.g)});
 }
-function makeICS(hh,mm){
-  const now=new Date(),stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+'00Z';
-  const L2=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Now You Have Landed//Jamila Lantern//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Jamila\'s Lantern'];
-  for(const x of reminderDays(hh,mm)){const d=x.date,ymd=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
-    L2.push('BEGIN:VEVENT','UID:lantern-'+ymd+'@nowyouhavelanded.com','DTSTAMP:'+stamp,'DTSTART:'+ymd+'T'+pad(hh)+pad(mm)+'00','DURATION:PT5M',
-      'SUMMARY:'+icsEsc('🏮 '+x.line),'DESCRIPTION:'+icsEsc("Today's note from Jamila: https://nowyouhavelanded.com/lantern/"),'URL:https://nowyouhavelanded.com/lantern/',
-      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(x.line),'TRIGGER:PT0M','END:VALARM','END:VEVENT')}
-  L2.push('END:VCALENDAR');
-  return L2.map(fold).join('\r\n')+'\r\n';
+
+/* daily nudge: real phone notifications through the site's push service (sw.js shows Jamila's line) */
+const VAPID='BMvAwrfPt9vio2gXVGAhPoB3NZcwX9iuJGIsf8bZKAbK3dNzhZO5FvApTh_qeOpIb-YbJpHbTXAyezwYgpSM5LY';
+const SB_URL='https://mydzixaknqldrcfakirn.supabase.co',SB_KEY='sb_publishable_lCKhdnVQ7-z5mv1iC565ow_EQr3H2Mk';
+const b64=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+async function setPrefs(p){try{const c=await caches.open('nyhl-prefs');await c.put('/__prefs/lantern',new Response(JSON.stringify(p),{headers:{'Content-Type':'application/json'}}))}catch(e){}}
+async function turnOnNudge(){
+  const msg=t=>$('#rmsg').textContent=t,btn=$('#rbtn');
+  const ok='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  if(!ok){msg(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone()?'On iPhone: tap Share, then Add to Home Screen. Open the games from your home screen, come to the Lantern, and tap Turn on again.':'This browser cannot show notifications. Try Chrome or Safari on your phone.');return}
+  btn.disabled=true;
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){msg('Notifications are blocked. You can allow them in your phone settings.');btn.disabled=false;return}
+    const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+    const old=await reg.pushManager.getSubscription();
+    if(old){await setPrefs({lantern:true,landed:true});st.nudge=true;save();btn.textContent='On ✓';msg("Done. You already get our daily game nudge, so Jamila will join it at that time.");return}
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)}),j=sub.toJSON();
+    const res=await fetch(SB_URL+'/rest/v1/push_subs',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,tz:-new Date().getTimezoneOffset(),hour:+$('#rhour').value})});
+    if(!res.ok&&res.status!==409)throw new Error('save '+res.status);
+    await setPrefs({lantern:true,landed:false});st.nudge=true;save();btn.textContent='On ✓';
+    msg('Done. See you tomorrow, on your lock screen.');say(rnd(["Now I can bother you every day. Lovingly.","Tomorrow I'll pop up. Don't act surprised.","Done. You can't escape my du'a now."]),'happy');
+  }catch(e){msg('That did not work. Try again in a moment.');btn.disabled=false}
 }
 function setupRemind(){
   const sec=$('#remind');if(!H||!M||(H.m===10&&H.d>3))return;sec.hidden=false;
-  $('#rbtn').onclick=()=>{const [hh,mm]=($('#rtime').value||'08:00').split(':').map(Number);
-    const blob=new Blob([makeICS(hh,mm)],{type:'text/calendar'}),a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='jamilas-lantern.ics';document.body.appendChild(a);a.click();a.remove();
-    say(rnd(["Done. Now I can bother you every day. Lovingly.","See you tomorrow. I'll be the cheeky one in your calendar.","Reminders set. You can't escape my du'a now."]),'happy');}
+  if(st.nudge&&typeof Notification!=='undefined'&&Notification.permission==='granted'){$('#rbtn').textContent='On ✓';$('#rbtn').disabled=true;$('#rmsg').textContent='Jamila will pop up once a day until Eid.';return}
+  $('#rbtn').onclick=turnOnNudge;
 }
 
 /* start */
-drawDate();setupRemind();
+drawDate();setupRemind();setupSalam();
 if(H&&M){
   if(st.lit[keyOf(H.m,H.d)])$('#fanous').classList.add('lit');
   drawCard(H.m,H.d);drawMonth();

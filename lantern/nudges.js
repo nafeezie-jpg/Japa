@@ -1,10 +1,10 @@
 /* Jamila's daily reminder lines, one per calendar event. Cheeky but kind. No guilt, ever. */
-window.LANTERN_NUDGES={
+self.LANTERN_NUDGES={
 before:[
-'Please please please light today’s lantern. I’m begging. Politely.',
+'I wrote today’s note myself. With my hooves. Come and read it.',
 'Your lantern is sitting in the dark. It’s being very dramatic about it.',
 'One verse, one du‘a, two minutes. I timed it. Twice.',
-'I wrote today’s note myself. With my hooves. Come and read it.',
+'Please please please light today’s lantern. I’m begging. Politely.',
 'Knock knock. It’s Jamila. Open the lantern.',
 'A camel can walk ten days without water. You can’t go one day without my note.',
 'Today’s seed is ready. Don’t make me plant it myself.',
