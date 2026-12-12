@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jamila's Lantern</title>
+<meta name="description" content="A gentle daily note from Jamila, from Rajab to Eid: one du'a or verse with its meaning, a small intention for the day, and a du'a for you. Free, no tests, no scores.">
+<meta property="og:title" content="Jamila's Lantern: a daily note from Rajab to Eid">
+<meta property="og:description" content="One du'a, its meaning word by word, a small intention and a prayer for you. Two minutes a day until Ramadan, and through it.">
+<meta property="og:url" content="https://nowyouhavelanded.com/lantern/">
+<meta name="theme-color" content="#0b2a26">
+<link rel="icon" href="/hub-icon-192.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/hub-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nafeezie">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&family=Rubik:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gentle, loving, unhurried; a friend leaving a note by your bed in the sacred months.
+   IDEA: a lantern you light each day, from Rajab's planting to Ramadan's harvest.
+   PICTURE: a night sky over Madinah with one large hanging fanous that glows when today is lit.
+   COLOUR and TYPE: deep green night, warm lantern gold, soft cream paper. Amiri for the Quran and du'a, Fraunces for titles, Rubik for text.
+   LAYOUT: one quiet column: the lantern and date, Jamila's greeting, today's card, the month of lanterns. */
+:root{--night:#0b2a26;--night2:#123b34;--gold:#e8b64c;--gold2:#f6d98f;--paper:#fbf6ea;--ink:#1d2a26;--soft:#5d6b65;--line:#e7dcc4;--green:#0d5a46}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ar{font-family:Amiri,"Noto Naskh Arabic",serif;direction:rtl}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.sky{background:radial-gradient(120% 90% at 50% 0%,#1d5246 0%,var(--night2) 40%,var(--night) 100%);color:#f6efe0;position:relative;overflow:hidden}
+.sky .top{display:flex;justify-content:space-between;align-items:center;padding-block:14px}
+.sky .top a{color:#f6efe0;text-decoration:none;font-size:14px;opacity:.85}
+.brand{font:600 20px Fraunces,serif}
+.hero{display:grid;grid-template-columns:140px minmax(0,1fr);gap:18px;align-items:center;padding-bottom:28px}
+.fanous{width:140px;height:200px;position:relative}
+.fanous svg{width:100%;height:100%}
+.fanous .glow{transition:opacity 1.2s ease}
+.fanous.lit .glow{opacity:1}.fanous .glow{opacity:.15}
+.fanous.lit .flame{animation:flick 2.4s ease-in-out infinite}
+@keyframes flick{50%{transform:scale(1.06,0.94);opacity:.85}}
+.date small{display:block;color:var(--gold2);font-size:14px;letter-spacing:.02em}
+.date b{display:block;font:600 clamp(28px,6vw,40px)/1.1 Fraunces,serif}
+.date span{display:block;margin-top:6px;color:#cfe0d8;font-size:15px}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6}
+@media(max-width:420px){.hero{grid-template-columns:104px minmax(0,1fr)}.fanous{width:104px;height:150px}}
+</style>
+<header class="sky">
+  <div class="stars" aria-hidden="true"><i style="left:8%;top:22%"></i><i style="left:30%;top:12%"></i><i style="left:62%;top:18%"></i><i style="left:84%;top:30%"></i><i style="left:46%;top:40%"></i><i style="left:92%;top:10%"></i></div>
+  <div class="wrap top"><span class="brand">🏮 Jamila's Lantern</span><a href="/qul/">Qul</a></div>
+  <div class="wrap hero">
+    <div class="fanous" id="fanous" aria-hidden="true">
+      <svg viewBox="0 0 140 200">
+        <defs>
+          <radialGradient id="lg" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#f3b94a" stop-opacity=".55"/><stop offset="1" stop-color="#f3b94a" stop-opacity="0"/></radialGradient>
+          <linearGradient id="br" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c6b1c"/><stop offset=".5" stop-color="#e8b64c"/><stop offset="1" stop-color="#8a5c16"/></linearGradient>
+        </defs>
+        <line x1="70" y1="0" x2="70" y2="22" stroke="#c9a25a" stroke-width="2"/>
+        <circle class="glow" cx="70" cy="112" r="70" fill="url(#lg)"/>
+        <path d="M58 22 h24 l6 14 h-36z" fill="url(#br)"/>
+        <path d="M46 36 h48 l8 20 h-64z" fill="url(#br)"/>
+        <path d="M40 56 h60 l-6 92 h-48z" fill="#f7e1a1" fill-opacity=".25" stroke="url(#br)" stroke-width="5"/>
+        <path d="M70 56 v92 M55 56 l-4 92 M85 56 l4 92" stroke="url(#br)" stroke-width="2.5"/>
+        <path class="flame" style="transform-origin:70px 110px" d="M70 88 q12 16 0 34 q-12 -18 0 -34z" fill="#ffd56b"/>
+        <path d="M46 148 h48 l-8 16 h-32z" fill="url(#br)"/>
+        <path d="M62 164 h16 l-4 14 h-8z" fill="url(#br)"/>
+      </svg>
+    </div>
+    <div class="date" id="date"><small>…</small><b>…</b><span></span></div>
+  </div>
+</header>
+
+<style>
+main{padding-block:18px 40px}
+.jamila{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px}
+.jamila .cam{width:76px;flex:none}
+.jamila .cam svg{width:100%;height:auto;display:block}
+.jamila p{margin:0;flex:1;background:#fff;border:2px solid #ecdcad;border-radius:18px;border-top-left-radius:4px;padding:10px 14px;font-size:16px}
+.talking{animation:tb .33s ease-in-out infinite}@keyframes tb{50%{transform:translateY(-3px) rotate(-1.5deg)}}
+.hop{animation:hp .45s}@keyframes hp{40%{transform:translateY(-8px)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,28px);box-shadow:0 10px 30px rgba(11,42,38,.06)}
+.tag{display:inline-flex;gap:8px;align-items:center;background:#f3ead2;color:#7a5a14;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.card h1{font:600 clamp(24px,5vw,32px)/1.15 Fraunces,serif;margin:10px 0 14px;text-wrap:balance}
+.verse{font-size:clamp(26px,6vw,34px);line-height:2;text-align:center;margin:4px 0 6px;color:#0b2a26}
+.src{text-align:center;color:var(--soft);font-size:13px;margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;direction:rtl;margin:0 0 6px}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:2px 10px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.chip .ar{font-size:21px;line-height:1.6}
+.chip small{direction:ltr;font-size:12px;color:var(--green);font-weight:600;min-height:0}
+.chip:not(.on) small{display:none}
+.tapnote{text-align:center;font-size:12px;color:var(--soft);margin:0 0 14px}
+.en{font:italic 17px/1.6 Fraunces,serif;color:#2a3b35;text-align:center;margin:0 0 18px;padding:0 4px}
+.note{margin:0 0 16px}
+.do{display:flex;gap:12px;align-items:center;background:#eef5f1;border-radius:16px;padding:12px 14px;margin:0 0 16px}
+.do b{display:block;font-size:13px;color:var(--green)}
+.do p{margin:0;flex:1}
+.do button{flex:none;border:2px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:8px 12px;font-weight:700;min-height:44px}
+.do button[aria-pressed=true]{background:var(--green);color:#fff}
+.dua{background:linear-gradient(180deg,#fff8e6,#fbefcf);border-radius:18px;padding:16px;text-align:center}
+.dua p{margin:0 0 12px;font:600 18px/1.5 Fraunces,serif;color:#5a420c}
+.ameen{background:var(--gold);color:#2a1c03;border:0;border-radius:14px;padding:12px 26px;min-height:50px;font-weight:700;font-size:17px}
+.ameen[disabled]{opacity:.65}
+.share{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.share button,.share a{background:transparent;border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;font-size:15px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+</style>
+<main class="wrap">
+  <div class="jamila"><div class="cam" id="cam"></div><p id="hello">…</p></div>
+  <article class="card" id="card"></article>
+
+<style>
+.month{margin-top:22px}
+.month h2{font:600 19px Fraunces,serif;margin:0 0 4px}
+.month p{margin:0 0 10px;color:var(--soft);font-size:14px}
+.lamps{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.lamp{aspect-ratio:3/4;border-radius:10px;border:1.5px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--soft);padding:0}
+.lamp i{font-style:normal;font-size:18px;filter:grayscale(1) opacity(.35)}
+.lamp.lit i{filter:none}
+.lamp.today{border-color:var(--gold);box-shadow:0 0 0 2px rgba(232,182,76,.35)}
+.lamp.sel{background:#fff6dc}
+.lamp[disabled]{opacity:.35}
+@media(max-width:420px){.lamps{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.foot{padding:18px 0 40px;font-size:14px;color:var(--soft)}
+.foot a{color:var(--green)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#0b2a26;color:#f6efe0;padding:12px 18px;border-radius:14px;max-width:min(92vw,440px);font-size:15px;transition:all .3s;text-align:center;z-index:9}
+.toast.on{transform:translate(-50%,0);opacity:1}
+</style>
+  <section class="month" id="month"></section>
+</main>
+<footer class="wrap foot">Made with love by Nafeezie · <a href="/qul/">Learn to speak Arabic with Jamila in Qul</a> · <a href="/">More games</a><br><small>Every du'a and verse shows its source. Please tell us if you spot a mistake.</small></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="cards.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const INK='#1d1410',MOUTH='#7a2424';
+function face(expr,o,open){
+  const {lx,rx,ey,mx,my,s}=o,k=s||1;
+  const eye=(x,kind)=>{
+    if(kind==='closed')return `<path d="M${x-5*k} ${ey+1} q${5*k} ${-6*k} ${10*k} 0" stroke="${INK}" stroke-width="${2.6*k}" fill="none" stroke-linecap="round"/>`;
+    if(kind==='big')return `<ellipse cx="${x}" cy="${ey}" rx="${5.2*k}" ry="${6.2*k}" fill="#fff" stroke="${INK}" stroke-width="1.2"/><circle cx="${x}" cy="${ey+1}" r="${2.6*k}" fill="${INK}"/>`;
+    const dy=kind==='up'?-2*k:0,dx=kind==='up'?-1.5*k:0;
+    return `<ellipse cx="${x+dx}" cy="${ey+dy}" rx="${3.6*k}" ry="${4.4*k}" fill="${INK}"/><circle cx="${x+dx+1.2*k}" cy="${ey+dy-1.6*k}" r="${1.2*k}" fill="#fff"/>`;
+  };
+  const brow=(x,lift,tilt)=>`<path d="M${x-6*k} ${ey-8*k-lift+tilt} q${6*k} ${-3*k} ${12*k} ${-tilt*2}" stroke="${INK}" stroke-width="${2.2*k}" fill="none" stroke-linecap="round"/>`;
+  let E=['open','open'],B=[0,0],T=[0,0],M;
+  switch(expr){
+    case 'happy':E=['closed','closed'];B=[1,1];M=`<path d="M${mx-8*k} ${my-1} q${8*k} ${8*k} ${16*k} 0" stroke="${INK}" stroke-width="${2.4*k}" fill="none" stroke-linecap="round"/>`;break;
+    case 'laugh':E=['closed','closed'];B=[3,3];M=`<path d="M${mx-10*k} ${my-3} q${10*k} ${16*k} ${20*k} 0z" fill="${MOUTH}"/>`;break;
+    case 'shock':E=['big','big'];B=[5,5];M=`<ellipse cx="${mx}" cy="${my+1}" rx="${3.6*k}" ry="${4.8*k}" fill="${MOUTH}"/>`;break;
+    case 'wink':E=['open','closed'];B=[1,2];M=`<path d="M${mx-7*k} ${my} q${9*k} ${6*k} ${14*k} ${-3*k}" stroke="${INK}" stroke-width="${2.4*k}" fill="none" stroke-linecap="round"/>`;break;
+    case 'think':E=['up','up'];B=[3,0];M=`<path d="M${mx-5*k} ${my+1} h${10*k}" stroke="${INK}" stroke-width="${2.4*k}" stroke-linecap="round"/>`;break;
+    case 'sad':B=[0,0];T=[-2,2];M=`<path d="M${mx-7*k} ${my+4} q${7*k} ${-6*k} ${14*k} 0" stroke="${INK}" stroke-width="${2.4*k}" fill="none" stroke-linecap="round"/>`;break;
+    default:M=`<path d="M${mx-6*k} ${my} q${6*k} ${4*k} ${12*k} 0" stroke="${INK}" stroke-width="${2.4*k}" fill="none" stroke-linecap="round"/>`;
+  }
+  if(open)M=`<ellipse cx="${mx}" cy="${my+1}" rx="${5*k}" ry="${(open===2?5:3)*k}" fill="${MOUTH}"/>`;
+  const blush=(expr==='happy'||expr==='laugh')?`<ellipse cx="${lx-4*k}" cy="${ey+10*k}" rx="${4*k}" ry="${2.4*k}" fill="#e46b6b" opacity=".35"/><ellipse cx="${rx+4*k}" cy="${ey+10*k}" rx="${4*k}" ry="${2.4*k}" fill="#e46b6b" opacity=".35"/>`:'';
+  return blush+eye(lx,E[0])+eye(rx,E[1])+brow(lx,B[0],T[0])+brow(rx,B[1],-T[1])+M+(o.lash?`<path d="M${lx-5*k} ${ey-5*k} l-3 -3 M${lx} ${ey-6*k} v-4 M${rx+5*k} ${ey-5*k} l3 -3 M${rx} ${ey-6*k} v-4" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`:'');
+}
+const PFACE={lx:48,rx:72,ey:64,mx:60,my:83};
+const CFACE={lx:47,rx:73,ey:44,mx:60,my:83,s:1.15,lash:1};
+const CHK='<pattern id="chk" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#c0392b"/><rect x="4" y="4" width="4" height="4" fill="#c0392b"/></pattern>';
+function personBase(c){
+  const H=c.hij||'#0d5a46',hair='#24170f';
+  let s=`<defs>${CHK}</defs>`;
+  if(c.hat==='hijab')s+=`<path d="M16 150 Q12 70 60 24 Q108 70 104 150z" fill="${H}"/>`;
+  s+=`<path d="M8 150 Q10 108 60 104 Q110 108 112 150z" fill="${c.outfit}"/>`;
+  if(c.tie)s+=`<path d="M50 105 L60 122 L70 105z" fill="#fff"/><path d="M57 108 l3 26 l3 -26z" fill="#8b1e2d"/>`;
+  else if(c.outfit==='#f2efe6'||c.outfit==='#f4f1ea')s+=`<path d="M52 106 L60 120 L68 106" stroke="#cfc7b4" stroke-width="2" fill="none"/>`;
+  if(c.hat!=='hijab')s+=`<rect x="50" y="86" width="20" height="22" rx="7" fill="${c.skin}"/>`;
+  if(c.hat==='ghutra')s+=`<path d="M24 58 Q20 118 36 134 L84 134 Q100 118 96 58z" fill="url(#chk)"/>`;
+  if(c.hat==='none'||c.hat==='cap'||c.hat==='kufi')s+=`<circle cx="31" cy="66" r="6" fill="${c.skin}"/><circle cx="89" cy="66" r="6" fill="${c.skin}"/>`;
+  s+=`<ellipse cx="60" cy="64" rx="${c.hat==='hijab'?26:29}" ry="${c.hat==='hijab'?30:32}" fill="${c.skin}"/>`;
+  if(c.hat==='none'||c.hat==='cap')s+=`<path d="M31 58 Q32 30 60 30 Q88 30 89 58 Q82 42 60 42 Q38 42 31 58z" fill="${hair}"/>`;
+  if(c.beard==='full')s+=`<path d="M31 64 Q32 102 60 102 Q88 102 89 64 Q86 88 60 90 Q34 88 31 64z" fill="${hair}"/>`;
+  if(c.beard==='short')s+=`<path d="M33 70 Q36 98 60 98 Q84 98 87 70 Q82 90 60 91 Q38 90 33 70z" fill="${hair}" opacity=".9"/>`;
+  if(c.beard==='mous')s+=`<path d="M49 79 Q60 74 71 79 Q60 78 49 79z" fill="${hair}"/>`;
+  if(c.beard==='stub')s+=`<path d="M34 72 Q38 98 60 98 Q82 98 86 72 Q80 92 60 92 Q40 92 34 72z" fill="${hair}" opacity=".18"/>`;
+  if(c.hat==='hijab')s+=`<path fill-rule="evenodd" d="M21 66 a39 43 0 1 0 78 0 a39 43 0 1 0 -78 0z M34 66 a26 30 0 1 1 52 0 a26 30 0 1 1 -52 0z" fill="${H}"/><path d="M34 52 Q60 30 86 52" stroke="rgba(255,255,255,.18)" stroke-width="3" fill="none"/>`;
+  if(c.hat==='kufi')s+=`<path d="M33 49 Q35 25 60 25 Q85 25 87 49 Q60 41 33 49z" fill="#fbfaf5" stroke="#d6cfbd" stroke-width="1.2"/><path d="M40 40 h40" stroke="#e4ddcb" stroke-width="1"/>`;
+  if(c.hat==='ghutra')s+=`<path d="M27 64 Q24 24 60 22 Q96 24 93 64 Q88 44 60 42 Q32 44 27 64z" fill="url(#chk)"/><ellipse cx="60" cy="38" rx="30" ry="7" fill="none" stroke="#151515" stroke-width="4"/>`;
+  if(c.hat==='cap')s+=`<path d="M30 47 Q31 21 60 21 Q89 21 90 47z" fill="#20463b"/><rect x="25" y="44" width="70" height="7" rx="3.5" fill="#12302a"/><circle cx="60" cy="33" r="5" fill="#e0b14a"/>`;
+  if(c.glasses)s+=`<circle cx="48" cy="64" r="8" fill="none" stroke="#3a2a1a" stroke-width="2"/><circle cx="72" cy="64" r="8" fill="none" stroke="#3a2a1a" stroke-width="2"/><path d="M56 64 h8" stroke="#3a2a1a" stroke-width="2"/>`;
+  return s;
+}
+const CAMEL_BASE=`<defs>${CHK.replace('id="chk"','id="chk2"')}</defs>
+ <path d="M42 120 Q38 92 49 78 L73 78 Q84 94 80 120z" fill="#c8924a"/>
+ <path d="M38 96 Q60 108 84 96 L86 106 Q60 120 36 106z" fill="url(#chk2)"/>
+ <ellipse cx="29" cy="31" rx="7" ry="12" fill="#c8924a" transform="rotate(-35 29 31)"/><ellipse cx="91" cy="31" rx="7" ry="12" fill="#c8924a" transform="rotate(35 91 31)"/>
+ <ellipse cx="60" cy="46" rx="31" ry="27" fill="#d9a65b"/>
+ <circle cx="31" cy="50" r="3.6" fill="none" stroke="#e0b14a" stroke-width="2.4"/><circle cx="89" cy="50" r="3.6" fill="none" stroke="#e0b14a" stroke-width="2.4"/><path d="M27 32 Q25 9 60 8 Q95 9 93 32 Q80 24 60 24 Q40 24 27 32z" fill="#0d7a5c"/><path d="M32 22 Q60 12 88 22" stroke="#e0b14a" stroke-width="2.5" fill="none"/><path d="M42 12 Q46 0 58 6 Q64 -1 74 2 Q82 4 84 14 Q70 6 60 10 Q50 6 42 12z" fill="#e0b14a"/><path d="M60 10 q8 -10 18 -6" stroke="#0d7a5c" stroke-width="1.6" fill="none"/>
+ <ellipse cx="60" cy="76" rx="25" ry="18" fill="#efcb93"/>
+ <ellipse cx="51" cy="71" rx="2.6" ry="1.6" fill="#6a4320"/><ellipse cx="69" cy="71" rx="2.6" ry="1.6" fill="#6a4320"/>`;
+function charSVG(kind,def,expr,open){
+  if(kind==='camel')return `<svg viewBox="0 0 120 120"><g>${CAMEL_BASE}</g><g class="f">${face(expr,CFACE,open)}</g></svg>`;
+  return `<svg viewBox="0 0 120 150"><g>${personBase(def)}</g><g class="f">${face(expr,PFACE,open)}</g></svg>`;
+}
+/* a live character: change faces, talk with a moving mouth */
+function Char(el,kind,def){
+  const c={el,kind,def,expr:'neutral',t:null};
+  c.draw=open=>{const f=el.querySelector('.f');if(f)f.innerHTML=face(c.expr,kind==='camel'?CFACE:PFACE,open);else el.innerHTML=charSVG(kind,def,c.expr,open)};
+  c.set=e=>{c.expr=e;c.draw(0);el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')};
+  c.talk=(ms,e)=>{if(e)c.expr=e;clearInterval(c.t);let n=0;el.classList.add('talking');
+    c.t=setInterval(()=>{n++;c.draw(n%3===0?0:(n%2?2:1))},110);
+    setTimeout(()=>{clearInterval(c.t);c.draw(0);el.classList.remove('talking')},ms)};
+  el.innerHTML=charSVG(kind,def,'neutral',0);
+  return c;
+}
+
+/* the player's name and sister/brother come from Qul if they have played it */
+let player={};try{player=JSON.parse(localStorage.getItem('qul.v4'))||{}}catch(e){}
+const who=player.name||(player.g==='m'?'akhi':player.g==='f'?'ukhti':'friend');
+const KEY='lantern.v1';
+let st={lit:{},did:{}};try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3200)}
+
+/* Hijri date from the browser's Umm al-Qura calendar */
+let fmt=null;
+try{fmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'})}catch(e){}
+function hijri(d){
+  if(!fmt)return null;
+  const p={};fmt.formatToParts(d).forEach(x=>p[x.type]=x.value);
+  return{d:parseInt(p.day),m:parseInt(p.month),y:parseInt(p.year)};
+}
+const today=new Date();today.setHours(12,0,0,0);
+const H=hijri(today);
+function daysUntil(m){if(!H)return null;const d=new Date(today);for(let i=0;i<200;i++){const h=hijri(d);if(h.m===m&&h.d===1)return i;d.setDate(d.getDate()+1)}return null}
+function monthLength(){if(!H)return 30;const d=new Date(today);d.setDate(d.getDate()-(H.d-1));let n=0;for(;n<31;n++){const h=hijri(d);if(h.m!==H.m)break;d.setDate(d.getDate()+1)}return n}
+
+const L=window.LANTERN;
+const M=H&&L.months[H.m];
+const keyOf=(m,d)=>H.y+'-'+m+'-'+d;
+
+/* the header: date and countdown */
+function drawDate(){
+  if(!H||!M){$('#date').innerHTML=`<small>A daily note from Rajab to Eid</small><b>Jamila's Lantern</b><span>The next season starts with Rajab.</span>`;return}
+  const toR=daysUntil(9),toE=daysUntil(10);
+  const line=H.m<9?(toR+' day'+(toR===1?'':'s')+' to Ramadan'):H.m===9?(toE+' day'+(toE===1?'':'s')+' to Eid'):'Eid Mubarak';
+  $('#date').innerHTML=`<small>${esc(M.name)} ${H.d}, ${H.y} AH · ${esc(M.line)}</small><b>Day ${H.d} of ${esc(M.name)}</b><span>${esc(line)}</span>`;
+}
+
+/* Jamila's gentle greeting */
+const HELLO=[
+ `As-salamu alaykum, ${who}. Here is today's little seed.`,
+ `${who}, you came back. That alone is a good deed in my book.`,
+ `Ahlan, ${who}. Sit with me for two minutes.`,
+ `Peace be upon you, ${who}. Today's note is a short one, and a good one.`,
+ `Welcome, ${who}. No tests today. Just you, me, and a du'a.`,
+ `${who}! I kept the lantern warm for you.`
+];
+let camC=null,typeT=null;
+function say(t,e){
+  const p=$('#hello');if(!camC)camC=Char($('#cam'),'camel');
+  clearInterval(typeT);let i=0;camC.talk(Math.min(2600,t.length*28),e||'happy');
+  const paint=()=>{p.innerHTML=esc(t.slice(0,i))+'<span style="opacity:0">'+esc(t.slice(i))+'</span>'};paint();
+  typeT=setInterval(()=>{i+=2;paint();if(i>=t.length)clearInterval(typeT)},22);
+}
+
+/* sound: one soft chime for Ameen */
+let actx=null;
+function chime(){try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;actx=new A()}if(actx.state==='suspended')actx.resume();
+  [[784,0],[1175,.12],[1568,.26]].forEach(([f,t0])=>{const t=actx.currentTime+t0,o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+1.2)})}catch(e){}}
+
+/* a card */
+let shown=null;
+function drawCard(m,d){
+  const C=(L.cards[m]||[])[d-1];
+  const box=$('#card');shown={m,d};
+  if(!C){
+    box.innerHTML=`<span class="tag">${esc(L.months[m]?L.months[m].name:'')} · Day ${d}</span><h1>Today's note is on its way</h1>
+      <p class="note">Jamila is still writing the notes for ${esc(L.months[m]?L.months[m].name:'this month')}. Come back tomorrow, insha'Allah. In the meantime, you can reread any day you have already lit below.</p>`;
+    return;
+  }
+  const k=keyOf(m,d),isToday=H&&m===H.m&&d===H.d,lit=!!st.lit[k],did=!!st.did[k];
+  box.innerHTML=`<span class="tag">🌱 ${esc(L.months[m].name)} · Day ${d} · ${esc(L.months[m].season)}</span>
+   <h1>${esc(C.t)}</h1>
+   <p class="ar verse">${esc(C.ar)}</p>
+   <p class="src">${esc(C.src)}</p>
+   <div class="chips">${C.w.map(([a,e])=>`<button class="chip"><span class="ar">${esc(a)}</span><small>${esc(e)}</small></button>`).join('')}</div>
+   <p class="tapnote">Tap a word to see what it means</p>
+   <p class="en">${esc(C.en)}</p>
+   <p class="note">${esc(C.note)}</p>
+   <div class="do"><p><b>Today's small intention</b>${esc(C.do)}</p><button id="didb" aria-pressed="${did}">${did?'Done ✓':"I'll try"}</button></div>
+   <div class="dua"><p>${esc(C.dua)}</p><button class="ameen" id="ameen" ${lit?'disabled':''}>${lit?'🏮 Lit. Ameen.':'🤲 Ameen'}</button></div>
+   <div class="share"><button id="shareImg">📷 Share as image</button><a id="wa" target="_blank" rel="noopener">WhatsApp</a></div>`;
+  box.querySelectorAll('.chip').forEach(c=>c.onclick=()=>c.classList.toggle('on'));
+  $('#didb').onclick=e=>{st.did[k]=!st.did[k];save();e.target.setAttribute('aria-pressed',!!st.did[k]);e.target.textContent=st.did[k]?'Done ✓':"I'll try";if(st.did[k])say(rnd(["That's the spirit. Small and sincere.","Bismillah. Allah sees the trying, not only the finishing.","Done is beautiful. Even half done is beautiful."]),'happy')};
+  $('#ameen').onclick=e=>{st.lit[k]=true;save();chime();e.target.disabled=true;e.target.textContent='🏮 Lit. Ameen.';if(isToday)$('#fanous').classList.add('lit');drawMonth();
+    say(rnd(["Ameen, ameen. Your lantern is lit for today.","Ameen. Another light on the road to Ramadan.","Ameen! The lantern is glowing. So are you, a little."]),'laugh')};
+  const text=`🏮 ${C.t}\n\n${C.ar}\n\n"${C.en}"\n(${C.src})\n\nToday: ${C.do}\n\n${C.dua} Ameen.\n\nJamila's Lantern, a daily note from Rajab to Eid:\nhttps://nowyouhavelanded.com/lantern/`;
+  $('#wa').href='https://wa.me/?text='+encodeURIComponent(text);
+  $('#shareImg').onclick=()=>shareImage(C,m,d,text);
+}
+
+/* the month of lanterns */
+function drawMonth(){
+  if(!H||!M){$('#month').innerHTML='';return}
+  const n=monthLength();
+  $('#month').innerHTML=`<h2>Your ${esc(M.name)} lanterns</h2><p>Tap Ameen each day to light one. Missing a day costs nothing. Tap a lit day to read it again.</p>
+   <div class="lamps">${Array.from({length:n},(_,i)=>{const d=i+1,k=keyOf(H.m,d),fut=d>H.d;
+     return `<button class="lamp${st.lit[k]?' lit':''}${d===H.d?' today':''}${shown&&shown.m===H.m&&shown.d===d?' sel':''}" data-d="${d}" ${fut?'disabled':''} aria-label="Day ${d}"><i>🏮</i>${d}</button>`}).join('')}</div>`;
+  document.querySelectorAll('.lamp').forEach(b=>b.onclick=()=>{drawCard(H.m,+b.dataset.d);drawMonth();$('#card').scrollIntoView({behavior:'smooth',block:'start'})});
+}
+
+/* share today's card as a picture for WhatsApp status */
+async function shareImage(C,m,d,text){
+  try{
+    await document.fonts.load('64px Amiri');await document.fonts.load('600 40px Fraunces');
+    const W=1080,Hh=1350,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');
+    /* lay the card out twice: once to measure, once to draw, so it sits centred with no empty gap */
+    const body=(y,draw)=>{
+      const f=(font,col)=>{x.font=font;x.fillStyle=col};
+      f('600 52px Fraunces, serif','#0b2a26');y=wrap(x,C.t,W/2,y,W-220,62,draw)+18;
+      x.direction='rtl';f('64px Amiri, serif','#0b2a26');y=wrap(x,C.ar,W/2,y+40,W-220,104,draw);x.direction='ltr';
+      f('26px Rubik, sans-serif','#5d6b65');y=wrap(x,C.src,W/2,y,W-260,36,draw)+30;
+      f('italic 38px Fraunces, serif','#2a3b35');y=wrap(x,'"'+C.en+'"',W/2,y,W-240,52,draw)+30;
+      f('600 34px Fraunces, serif','#5a420c');y=wrap(x,C.dua+' Ameen.',W/2,y,W-240,46,draw);
+      return y;
+    };
+    const h=body(0,false),top=Math.max(220,(Hh-h)/2-10);
+    const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#1d5246');g.addColorStop(1,'#0b2a26');x.fillStyle=g;x.fillRect(0,0,W,Hh);
+    x.fillStyle='#fbf6ea';x.beginPath();x.roundRect(60,top-70,W-120,h+110,40);x.fill();
+    x.textAlign='center';x.fillStyle='#e8b64c';x.font='600 40px Fraunces, serif';x.fillText(`🏮 ${L.months[m].name} · Day ${d}`,W/2,top-110);
+    body(top,true);
+    x.fillStyle='#f6efe0';x.font='30px Rubik, sans-serif';x.fillText("Jamila's Lantern · nowyouhavelanded.com/lantern",W/2,Math.min(Hh-40,top+h+110));
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const file=new File([blob],`jamilas-lantern-${L.months[m].name}-${d}.png`.replace(/[^\w.-]/g,''),{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:"Jamila's Lantern"});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();toast('Image saved. Post it to your status!');
+  }catch(e){if(e&&e.name==='AbortError')return;toast('Could not make the image here. Try the WhatsApp button.')}
+}
+function wrap(x,t,cx,y,maxW,lh,draw){
+  const words=String(t).split(' ');let line='';x.textAlign='center';
+  for(const w of words){const test=line?line+' '+w:w;if(x.measureText(test).width>maxW&&line){if(draw!==false)x.fillText(line,cx,y);line=w;y+=lh}else line=test}
+  if(line){if(draw!==false)x.fillText(line,cx,y);y+=lh}
+  return y;
+}
+
+/* start */
+drawDate();
+if(H&&M){
+  if(st.lit[keyOf(H.m,H.d)])$('#fanous').classList.add('lit');
+  drawCard(H.m,H.d);drawMonth();
+  say(rnd(HELLO),'happy');
+}else{
+  $('#card').innerHTML=`<h1>The lantern rests for now</h1><p class="note">Jamila's daily notes run from Rajab to Eid. Come back when Rajab begins, insha'Allah. In the meantime, learn to speak Arabic with her in <a href="/qul/">Qul</a>.</p>`;
+  say(`As-salamu alaykum, ${who}. I'll light the lantern again in Rajab.`,'happy');
+}
+}
+</script>
+<script data-goatcounter="https://nowyouhavelanded.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
