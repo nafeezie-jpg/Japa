@@ -175,6 +175,7 @@ main{padding-block:18px 40px}
 
 <script src="/install.js"></script>
 <script src="cards.js"></script>
+<script src="lines.js"></script>
 <script src="nudges.js"></script>
 <script>
 {
@@ -308,6 +309,7 @@ const HELLO=[
  `Welcome, ${who}. No tests today. Just you, me, and a du'a.`,
  `${who}! I kept the lantern warm for you.`
 ];
+function todayHello(){const J=self.LANTERN_LINES;return (J&&H&&J.hello[H.m+'-'+H.d])||rnd(HELLO)}
 let camC=null,typeT=null;
 /* Jamila's voice: lantern/voice/index.json maps a line to an mp3 (recorded in Nafeezie's voice).
    Her mouth only moves when there is real audio, so she never looks like she is talking without sound. */
@@ -358,9 +360,9 @@ function drawCard(m,d){
    <div class="do"><p>${esc(C.do)}</p><button id="didb" aria-pressed="${did}">${did?'Done ✓':"I'll try"}</button></div>
    <div class="dua"><p>${esc(C.dua)}</p><button class="ameen" id="ameen" ${lit?'disabled':''}>${lit?'🏮 Lit. Ameen.':'🤲 Ameen'}</button></div>
    <div class="share"><button id="shareImg">📷 Share as image</button><a id="wa" target="_blank" rel="noopener">WhatsApp</a></div>`;
-  $('#didb').onclick=e=>{st.did[k]=!st.did[k];save();e.target.setAttribute('aria-pressed',!!st.did[k]);e.target.textContent=st.did[k]?'Done ✓':"I'll try";if(st.did[k])say(deal('did',["That's the spirit. Small and sincere.","Bismillah. Allah sees the trying, not only the finishing.","Done is beautiful. Even half done is beautiful."]),'happy')};
+  $('#didb').onclick=e=>{st.did[k]=!st.did[k];save();e.target.setAttribute('aria-pressed',!!st.did[k]);e.target.textContent=st.did[k]?'Done ✓':"I'll try";if(st.did[k])say(deal('did',LANTERN_LINES.did),'happy')};
   $('#ameen').onclick=e=>{st.lit[k]=true;save();chime();e.target.disabled=true;e.target.textContent='🏮 Lit. Ameen.';$('#fanous').classList.add('lit');drawMonth();drawGarden(true);
-    say(isToday?deal('ameen',["Ameen, ameen. Your lantern is lit for today.","Ameen. Another light on the road to Ramadan.","Ameen! The lantern is glowing. So are you, a little."]):deal('ameenPast',["Ameen. Another light on the road to Ramadan.","Ameen! The lantern is glowing. So are you, a little."]),'laugh')};
+    say(isToday?deal('ameen',LANTERN_LINES.ameen):deal('ameenPast',LANTERN_LINES.ameenPast),'laugh')};
   const text=`🏮 ${C.t}\n\n${C.ar}\n\n"${C.en}"\n(${C.src.split(':')[0]})\n\nToday: ${C.do}\n\n${C.dua} Ameen.\n\nJamila's Lantern, a daily note from Rajab to Eid:\nhttps://nowyouhavelanded.com/lantern/`;
   $('#wa').href='https://wa.me/?text='+encodeURIComponent(text);
   $('#shareImg').onclick=()=>shareImage(C,m,d,text);
@@ -415,7 +417,7 @@ function wrap(x,t,cx,y,maxW,lh,draw){
 /* Jamila's voice: recorded greetings in Nafeezie's voice, played on the first tap (phones only allow sound after a tap) */
 const VO={f:[['ukhti! You came back. I knew you would. Everybody does.','j004'],['ukhti, as-salamu alaykum! I saved your seat. Nobody else wanted it, but still.','j010'],['Welcome back, ukhti! Your seat is still warm. I sat on it.','j117']],
           m:[['akhi! You came back. I knew you would. Everybody does.','j005'],['akhi, as-salamu alaykum! I saved your seat. Nobody else wanted it, but still.','j011'],['Welcome back, akhi! Your seat is still warm. I sat on it.','j118']]};
-function speak(g){unlocked=true;const [t,f]=rnd(VO[g]);say(t,'happy','/qul/voice/'+f+'.mp3')}
+function speak(g){unlocked=true;const t=todayHello();if(LV[t]){say(t,'happy');return}const [q,f]=rnd(VO[g]);say(q,'happy','/qul/voice/'+f+'.mp3')}
 function setupSalam(){
   const box=$('#salam'),g=st.g||(player.g==='m'||player.g==='f'?player.g:null);
   box.innerHTML=g?`<button data-g="${g}">👋 Say salam to Jamila</button>`:`<button data-g="f">👋 Salam from a sister</button><button data-g="m">👋 Salam from a brother</button>`;
@@ -515,7 +517,7 @@ drawDate();setupRemind();setupSalam();drawGarden();try{if(H)$('#moon').innerHTML
 if(H&&M){
   if(st.lit[keyOf(H.m,H.d)])$('#fanous').classList.add('lit');
   drawCard(H.m,H.d);drawMonth();
-  say(rnd(HELLO),'happy');
+  say(todayHello(),'happy');
 }else{
   $('#card').innerHTML=`<h1>The lantern rests for now</h1><p class="note">Jamila's daily notes run from Rajab to Eid. Come back when Rajab begins, insha'Allah. In the meantime, learn to speak Arabic with her in <a href="/qul/">Qul</a>.</p>`;
   say(`As-salamu alaykum, ${who}. I'll light the lantern again in Rajab.`,'happy');
