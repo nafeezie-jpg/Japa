@@ -52,10 +52,25 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .date span{display:block;margin-top:6px;color:#cfe0d8;font-size:15px}
 .stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6}
 @media(max-width:420px){.hero{grid-template-columns:104px minmax(0,1fr)}.fanous{width:104px;height:150px}}
+.garden{position:relative;margin-top:-18px}
+.garden svg{display:block;width:100%;height:auto;max-height:230px}
+.garden p{margin:0;padding:0 0 14px;text-align:center;color:#cfe0d8;font-size:14px}
+.fronds{transform-origin:var(--cx) var(--cy);animation:sway 7s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(1.6deg)}}
+.frond.new{animation:unfurl 1.4s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:0 50%}
+@keyframes unfurl{from{transform:scale(.1);opacity:0}to{transform:none;opacity:1}}
+.palm.grow{animation:growp 1.2s cubic-bezier(.2,.8,.2,1)}
+@keyframes growp{from{transform:scale(.93)}}
+.palm{transform-box:fill-box;transform-origin:50% 100%}
+.spark{animation:rise 1.6s ease-out forwards}
+@keyframes rise{from{opacity:1}to{opacity:0;transform:translate(var(--dx),-110px)}}
+.tr{display:flex;align-items:center;gap:14px}
+.moon{width:26px;height:26px;display:inline-block;filter:drop-shadow(0 0 8px #f3d58a88)}
+.moon svg{width:100%;height:100%;display:block}
 </style>
 <header class="sky">
   <div class="stars" aria-hidden="true"><i style="left:8%;top:22%"></i><i style="left:30%;top:12%"></i><i style="left:62%;top:18%"></i><i style="left:84%;top:30%"></i><i style="left:46%;top:40%"></i><i style="left:92%;top:10%"></i></div>
-  <div class="wrap top"><span class="brand">🏮 Jamila's Lantern</span><a href="/qul/">Qul</a></div>
+  <div class="wrap top"><span class="brand">🏮 Jamila's Lantern</span><span class="tr"><span class="moon" id="moon" aria-hidden="true"></span><a href="/qul/">Qul</a></span></div>
   <div class="wrap hero">
     <div class="fanous" id="fanous" aria-hidden="true">
       <svg viewBox="0 0 140 200">
@@ -76,6 +91,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     </div>
     <div class="date" id="date"><small>…</small><b>…</b><span></span></div>
   </div>
+  <div class="garden"><div id="garden" aria-hidden="true"></div><p id="gcap"></p></div>
 </header>
 
 <style>
@@ -331,7 +347,7 @@ function drawCard(m,d){
    <div class="dua"><p>${esc(C.dua)}</p><button class="ameen" id="ameen" ${lit?'disabled':''}>${lit?'🏮 Lit. Ameen.':'🤲 Ameen'}</button></div>
    <div class="share"><button id="shareImg">📷 Share as image</button><a id="wa" target="_blank" rel="noopener">WhatsApp</a></div>`;
   $('#didb').onclick=e=>{st.did[k]=!st.did[k];save();e.target.setAttribute('aria-pressed',!!st.did[k]);e.target.textContent=st.did[k]?'Done ✓':"I'll try";if(st.did[k])say(rnd(["That's the spirit. Small and sincere.","Bismillah. Allah sees the trying, not only the finishing.","Done is beautiful. Even half done is beautiful."]),'happy')};
-  $('#ameen').onclick=e=>{st.lit[k]=true;save();chime();e.target.disabled=true;e.target.textContent='🏮 Lit. Ameen.';if(isToday)$('#fanous').classList.add('lit');drawMonth();
+  $('#ameen').onclick=e=>{st.lit[k]=true;save();chime();e.target.disabled=true;e.target.textContent='🏮 Lit. Ameen.';if(isToday)$('#fanous').classList.add('lit');drawMonth();drawGarden(true);
     say(rnd(["Ameen, ameen. Your lantern is lit for today.","Ameen. Another light on the road to Ramadan.","Ameen! The lantern is glowing. So are you, a little."]),'laugh')};
   const text=`🏮 ${C.t}\n\n${C.ar}\n\n"${C.en}"\n(${C.src.split(':')[0]})\n\nToday: ${C.do}\n\n${C.dua} Ameen.\n\nJamila's Lantern, a daily note from Rajab to Eid:\nhttps://nowyouhavelanded.com/lantern/`;
   $('#wa').href='https://wa.me/?text='+encodeURIComponent(text);
@@ -425,8 +441,65 @@ function setupRemind(){
   $('#rbtn').onclick=turnOnNudge;
 }
 
+
+/* The garden: a date palm that grows with every lantern you light. Planted in Rajab, watered in Sha'ban,
+   it bears dates for each lit day of Ramadan and wears lights on Eid. Missing a day never shrinks it. */
+function moonSVG(d){
+  const f=(1-Math.cos(2*Math.PI*Math.min(d,29.5)/29.53))/2,R=20,c=24,k=R*(1-2*f);
+  const sweep=f<.5?0:1;
+  return `<svg viewBox="0 0 48 48"><circle cx="${c}" cy="${c}" r="${R}" fill="#f3d58a" opacity=".12"/>
+    <path d="M${c} ${c-R} A${R} ${R} 0 0 1 ${c} ${c+R} A${Math.abs(k)} ${R} 0 0 ${sweep} ${c} ${c-R}z" fill="#f6dc95"/></svg>`;
+}
+function drawGarden(grew){
+  const keys=Object.keys(st.lit).filter(k=>st.lit[k]),n=keys.length;
+  const ram=keys.filter(k=>/-9-\d+$/.test(k)).length,eid=keys.some(k=>/-10-\d+$/.test(k));
+  const g=Math.pow(Math.min(1,n/30),.8),bx=292,by=150;
+  const H=n?10+96*g:0,cx=bx+10*g,cy=by-H;
+  const L=12+58*g,top=n?Math.max(0,Math.min(112,Math.floor(cy-L*.75-14))):112;
+  let out=`<svg viewBox="0 ${top} 400 ${190-top}" role="img"><defs>
+    <linearGradient id="dune1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b55"/><stop offset="1" stop-color="#123a30"/></linearGradient>
+    <linearGradient id="dune2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a25a" stop-opacity=".55"/><stop offset="1" stop-color="#7a5a26" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b4a22"/><stop offset=".5" stop-color="#a87a3c"/><stop offset="1" stop-color="#5b3d1a"/></linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f8f63"/><stop offset="1" stop-color="#7ccf8f"/></linearGradient>
+    <radialGradient id="seedglow"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
+    <path d="M0 140 Q90 112 190 134 T400 126 V190 H0z" fill="url(#dune2)"/>
+    <path d="M0 160 Q120 138 240 154 T400 146 V190 H0z" fill="url(#dune1)"/>`;
+  if(!n){
+    out+=`<circle cx="${bx}" cy="${by+2}" r="18" fill="url(#seedglow)" opacity=".5"/><ellipse cx="${bx}" cy="${by+4}" rx="16" ry="5" fill="#0d2e26"/><ellipse cx="${bx}" cy="${by}" rx="4" ry="3" fill="#c98a3d"/>`;
+  }else{
+    out+=`<g class="palm${grew?' grow':''}">`;
+    const w0=4+5*g,w1=2.5+2.5*g;
+    out+=`<path d="M${bx-w0} ${by+4} Q${bx-w0+2} ${by-H*.5} ${cx-w1} ${cy} L${cx+w1} ${cy} Q${bx+w0+4} ${by-H*.5} ${bx+w0} ${by+4}z" fill="url(#trunk)"/>`;
+    for(let y=by-6;y>cy+4;y-=7)out+=`<path d="M${bx-w0+2+(cx-bx)*(by-y)/H} ${y} q${w0} 3 ${w0*2-3} 0" stroke="#4a3216" stroke-width="1.2" fill="none" opacity=".7"/>`;
+    const f=Math.min(11,1+Math.floor(n/3));
+    out+=`<g class="fronds" style="--cx:${cx}px;--cy:${cy}px">`;
+    for(let i=0;i<f;i++){
+      const t=f===1?.5:i/(f-1),a=(-170+160*t)*Math.PI/180,len=L*(.75+.25*Math.sin(Math.PI*t));
+      const ex=cx+Math.cos(a)*len,ey=cy+Math.sin(a)*len*.7+len*.35*Math.abs(Math.cos(a));
+      const mx=cx+Math.cos(a)*len*.5,my=cy+Math.sin(a)*len*.55-6;
+      const nx=-(ey-cy)/len*6,ny=(ex-cx)/len*6;
+      out+=`<path class="frond${grew&&i===f-1&&n%3===1?' new':''}" d="M${cx} ${cy} Q${mx+nx} ${my+ny} ${ex} ${ey} Q${mx-nx} ${my-ny} ${cx} ${cy}z" fill="url(#leaf)" stroke="#1f6b48" stroke-width=".8"/>`;
+      out+=`<path d="M${cx} ${cy} Q${mx} ${my} ${ex} ${ey}" stroke="#d9f2c9" stroke-width=".7" fill="none" opacity=".6"/>`;
+    }
+    out+=`</g>`;
+    const cl=Math.min(3,Math.ceil(ram/10));
+    for(let c=0;c<cl;c++){const dn=Math.min(10,ram-c*10),side=[-1,1,0][c],ox=cx+side*11,oy=cy+5+(c===2?6:0);
+      out+=`<path d="M${cx} ${cy+2} Q${ox} ${oy-2} ${ox} ${oy+3}" stroke="#c98a3d" stroke-width="1.4" fill="none"/>`;
+      const rows=[3,3,2,2];let j=0;
+      for(let r=0;r<rows.length&&j<dn;r++)for(let q=0;q<rows[r]&&j<dn;q++,j++)
+        out+=`<ellipse cx="${ox+(q-(rows[r]-1)/2)*3.6}" cy="${oy+5+r*4.2}" rx="1.9" ry="2.5" fill="${(q+r)%2?'#a9471a':'#d9772b'}"/>`;}
+    out+=`</g>`;
+    if(eid){let x=8;const ly=Math.max(top+16,cy+10);out+=`<path d="M8 ${ly} Q${(cx+8)/2} ${ly+44} ${cx-6} ${cy+4}" stroke="#f3d48a" stroke-width=".8" fill="none" opacity=".6"/>`;
+      for(let i=1;i<12;i++){const t=i/12,px=8+(cx-14)*t,py=ly*(1-t)*(1-t)+2*(1-t)*t*(ly+44)+(cy+4)*t*t;out+=`<circle cx="${px}" cy="${py}" r="2.2" fill="${['#ffd56b','#ff8a8a','#8fd3ff'][i%3]}"/>`}}
+  }
+  if(grew)for(let i=0;i<6;i++)out+=`<circle class="spark" style="--dx:${(i-2.5)*9}px;animation-delay:${i*90}ms" cx="${cx}" cy="${cy+20}" r="2" fill="#ffe9a8"/>`;
+  out+='</svg>';
+  $('#garden').innerHTML=out;
+  $('#gcap').textContent=!n?'Say Ameen to plant your palm.':ram?`${n} lanterns lit. Your palm is bearing dates.`:`${n} lantern${n>1?'s':''} lit. Your palm grows with every Ameen.`;
+}
+
 /* start */
-drawDate();setupRemind();setupSalam();
+drawDate();setupRemind();setupSalam();drawGarden();try{if(H)$('#moon').innerHTML=moonSVG(H.d)}catch(e){}
 if(H&&M){
   if(st.lit[keyOf(H.m,H.d)])$('#fanous').classList.add('lit');
   drawCard(H.m,H.d);drawMonth();
