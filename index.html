@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* Old Landed links (push notifications, the home screen app, ?about, ?how, ?winners) go straight to the game */
-(function(){try{var q=location.search;if(/[?&](source=push|about|how|winners|v=)/.test(q))location.replace('/landed/'+q+location.hash)}catch(e){}})();
+(function(){try{var q=location.search;if(q==='?v=2')return;/* ?v=2 was shared for the front page on 12 Dec 2026 */if(/[?&](source=push|about|how|winners|v=)/.test(q))location.replace('/landed/'+q+location.hash)}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Now You Have Landed · Games by Nafeezie</title>
