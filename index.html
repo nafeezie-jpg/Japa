@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <script>
-/* Old Now You Have Landed links (push notifications, the home screen app, ?about, ?how, ?winners) go straight to the game */
+/* Old Landed links (push notifications, the home screen app, ?about, ?how, ?winners) go straight to the game */
 (function(){try{var q=location.search;if(/[?&](source=push|about|how|winners|v=)/.test(q))location.replace('/landed/'+q+location.hash)}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Games by Nafeezie</title>
+<title>Now You Have Landed · Games by Nafeezie</title>
 <meta name="description" content="Free browser games about real life. Live your first 30 days abroad, survive one week of hustle, learn to speak Arabic out loud, and keep a daily lantern until Ramadan. Made by Nafeezie.">
-<meta property="og:title" content="Games by Nafeezie">
-<meta property="og:description" content="Live your first 30 days abroad, survive one week of hustle, or learn to speak Arabic out loud. Free, in your browser.">
+<meta property="og:title" content="Now You Have Landed · Games by Nafeezie">
+<meta property="og:description" content="Four free games about real life: Landed, Wahala Week, Qul and Jamila's Lantern. Pick a journey and board it.">
 <meta property="og:url" content="https://nowyouhavelanded.com/">
 <meta property="og:image" content="https://nowyouhavelanded.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,7 +20,7 @@
 <link rel="manifest" href="/manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Nafeezie">
+<meta name="apple-mobile-web-app-title" content="Landed">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="canonical" href="https://nowyouhavelanded.com/">
 <link rel="preload" href="/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -45,7 +45,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
 
 /* hall header */
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:18px}
-.brand{font:900 22px/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.01em;color:var(--yellow);text-decoration:none}
+.brand{font:900 24px/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.01em;color:var(--yellow);text-decoration:none}
+.brand small{display:block;font:500 13px/1.4 Rubik,sans-serif;color:var(--dim);letter-spacing:0;margin-top:3px}
 .save{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
 .save button{background:var(--yellow);color:#1c1403;border:0;border-radius:14px;padding:0 20px;min-height:52px;font:700 17px Rubik,sans-serif;cursor:pointer;box-shadow:0 8px 24px -10px #ffcf3f99}
 .save small{color:var(--dim);font-size:14px}
@@ -119,7 +120,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
 <body>
 
 <div class="wrap top">
-  <a class="brand" href="/">Nafeezie's games</a>
+  <a class="brand" href="/">Now You Have Landed<small>Games by Nafeezie</small></a>
 </div>
 
 <header class="wrap hero">
@@ -130,7 +131,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
   <nav class="board" aria-label="Games">
     <div class="bhead"><span>Departures</span><span class="clock" id="clock"></span></div>
     <a class="row" href="/landed/" onclick="track('board-landed')" style="--c:#f2b33d" data-dest="Toronto|London|Houston|Berlin|Dublin|Paris|Calgary|Manchester">
-      <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">Now You Have Landed</span></span>
+      <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">Landed</span></span>
       <span class="status blink">Boarding<small>New landing today</small></span></a>
     <a class="row" href="/week/" onclick="track('board-week')" style="--c:#ff8a3d" data-dest="Lagos|Abuja|Kano|Ibadan|Houston|London">
       <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">Wahala Week</span></span>
@@ -168,7 +169,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
       <span class="tag">New landing daily</span>
     </div>
     <div class="pbody">
-      <h2>Now You Have Landed</h2>
+      <h2>Landed</h2>
       <p>Your first 30 days abroad. Rent is due, it is cold, and the family WhatsApp wants money. Every choice costs you something.</p>
     </div>
     <div class="stub"><span><small>From</small><b>Home</b></span><span><small>To</small><b>Abroad</b></span><span class="board-btn">Play ▶</span></div>

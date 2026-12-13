@@ -34,16 +34,16 @@
     if(isIOS && browser === 'safari') return { lead: 'Three taps and the games sit on your home screen like an app.',
       list: [ step(I.share, `Tap the ${b('Share')} button. It is at the bottom of the screen or beside the address bar. If you only see ${b('•••')}, tap that first, then ${b('Share')}.`),
               step(I.add, `Scroll down the list and tap ${b('Add to Home Screen')}.`),
-              step(I.phone, `Tap ${b('Add')} at the top right. Done. Look for the Nafeezie icon on your home screen.`) ] };
+              step(I.phone, `Tap ${b('Add')} at the top right. Done. Look for the Landed icon on your home screen.`) ] };
     if(isIOS) return { lead: 'Three taps and the games sit on your home screen like an app.',
       list: [ step(I.share, `Tap the ${b('Share')} button ${browser === 'chrome' ? 'in the address bar at the top' : 'in the menu'}.`),
               step(I.add, `Tap ${b('Add to Home Screen')}. If you do not see it, tap ${b('More')} or scroll.`),
-              step(I.phone, `Tap ${b('Add')}. Done. Look for the Nafeezie icon on your home screen.`) ],
+              step(I.phone, `Tap ${b('Add')}. Done. Look for the Landed icon on your home screen.`) ],
       note: `If ${b('Add to Home Screen')} is missing, open this page in Safari and try again.`, copy: true };
     if(isAndroid && browser === 'samsung') return { lead: 'Three taps and the games sit on your home screen like an app.',
       list: [ step(I.menu, `Tap the ${b('menu')} button (three lines) at the bottom right.`), step(I.add, `Tap ${b('Add page to')}, then ${b('Home screen')}.`), step(I.phone, `Tap ${b('Add')}. Done.`) ] };
     if(isAndroid) return { lead: 'Three taps and the games sit on your home screen like an app.',
-      list: [ step(I.kebab, `Tap the ${b('⋮')} menu at the top right of the browser.`), step(I.add, `Tap ${b('Add to Home screen')} or ${b('Install app')}.`), step(I.phone, `Tap ${b('Install')} or ${b('Add')}. Done. Look for the Nafeezie icon.`) ],
+      list: [ step(I.kebab, `Tap the ${b('⋮')} menu at the top right of the browser.`), step(I.add, `Tap ${b('Add to Home screen')} or ${b('Install app')}.`), step(I.phone, `Tap ${b('Install')} or ${b('Add')}. Done. Look for the Landed icon.`) ],
       note: inApp ? `If you do not see the menu, open this page in Chrome first.` : '', copy: inApp };
     return { lead: 'Open nowyouhavelanded.com on your phone and tap Save to my phone there. On a computer, look for the install icon at the right of the address bar.', list: [], copy: true };
   }

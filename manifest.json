@@ -1,8 +1,8 @@
 {
   "id": "/?source=homescreen",
-  "name": "Games by Nafeezie",
-  "short_name": "Nafeezie",
-  "description": "Free games about real life: Now You Have Landed, Wahala Week and Qul.",
+  "name": "Now You Have Landed",
+  "short_name": "Landed",
+  "description": "Free games by Nafeezie about real life: Landed, Wahala Week, Qul and Jamila's Lantern.",
   "start_url": "/?source=homescreen",
   "scope": "/",
   "display": "standalone",
