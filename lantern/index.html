@@ -280,9 +280,20 @@ const HELLO=[
  `${who}! I kept the lantern warm for you.`
 ];
 let camC=null,typeT=null;
-function say(t,e){
+/* Jamila's voice: lantern/voice/index.json maps a line to an mp3 (recorded in Nafeezie's voice).
+   Her mouth only moves when there is real audio, so she never looks like she is talking without sound. */
+let LV={};fetch('/lantern/voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>LV=j||{}).catch(()=>{});
+let vAudio=null,unlocked=false;
+document.addEventListener('click',()=>{unlocked=true},{capture:true,once:true});
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function keyLine(t){const g=st.g==='m'?'akhi':'ukhti';return who&&who!=='friend'?t.split(who).join(g):t}
+function say(t,e,src){
   const p=$('#hello');if(!camC)camC=Char($('#cam'),'camel');
-  clearInterval(typeT);let i=0;camC.talk(Math.min(2600,t.length*28),e||'happy');
+  clearInterval(typeT);let i=0;
+  src=src||(LV[keyLine(t)]?'/lantern/voice/'+LV[keyLine(t)]:null);
+  if(src&&unlocked){try{if(vAudio)vAudio.pause();vAudio=new Audio(src);vAudio.onloadedmetadata=()=>camC.talk(Math.min(9000,vAudio.duration*1000||t.length*60),e||'happy');
+    vAudio.onerror=()=>camC.set(e||'happy');vAudio.play().catch(()=>camC.set(e||'happy'))}catch(x){camC.set(e||'happy')}}
+  else camC.set(e||'happy');
   const paint=()=>{p.innerHTML=esc(t.slice(0,i))+'<span style="opacity:0">'+esc(t.slice(i))+'</span>'};paint();
   typeT=setInterval(()=>{i+=2;paint();if(i>=t.length)clearInterval(typeT)},22);
 }
@@ -379,8 +390,7 @@ function wrap(x,t,cx,y,maxW,lh,draw){
 /* Jamila's voice: recorded greetings in Nafeezie's voice, played on the first tap (phones only allow sound after a tap) */
 const VO={f:[['ukhti! You came back. I knew you would. Everybody does.','j004'],['ukhti, as-salamu alaykum! I saved your seat. Nobody else wanted it, but still.','j010'],['Welcome back, ukhti! Your seat is still warm. I sat on it.','j117']],
           m:[['akhi! You came back. I knew you would. Everybody does.','j005'],['akhi, as-salamu alaykum! I saved your seat. Nobody else wanted it, but still.','j011'],['Welcome back, akhi! Your seat is still warm. I sat on it.','j118']]};
-let vAudio=null;
-function speak(g){const [t,f]=rnd(VO[g]);try{if(vAudio)vAudio.pause();vAudio=new Audio('/qul/voice/'+f+'.mp3');vAudio.play().catch(()=>{})}catch(e){}say(t,'happy')}
+function speak(g){unlocked=true;const [t,f]=rnd(VO[g]);say(t,'happy','/qul/voice/'+f+'.mp3')}
 function setupSalam(){
   const box=$('#salam'),g=st.g||(player.g==='m'||player.g==='f'?player.g:null);
   box.innerHTML=g?`<button data-g="${g}">👋 Say salam to Jamila</button>`:`<button data-g="f">👋 Salam from a sister</button><button data-g="m">👋 Salam from a brother</button>`;

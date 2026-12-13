@@ -31,6 +31,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lcard{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0b2a26,#14453c);color:#f6efe0;border-radius:18px;padding:12px 14px;margin:0 0 16px;text-decoration:none;box-shadow:0 0 0 1.5px #e8b64c55 inset}
+.lcard b{display:block;font-size:16px;color:#f3d48a}.lcard small{display:block;font-size:13px;opacity:.85}.lcard .lic{font-size:26px;filter:drop-shadow(0 0 8px #f3c45a)}.lcard .lgo{margin-left:auto;font-size:22px;color:#f3d48a}
 </style>
 </head>
 <body>
@@ -319,7 +321,7 @@ h1,h2{font:800 clamp(26px,5vw,36px)/1.08 Archivo,sans-serif;margin:0 0 8px;text-
 .can small{color:var(--soft);direction:ltr}
 .foot{padding-bottom:40px;font-size:14px}.foot a{color:var(--green)}
 </style>
-<footer class="wrap foot"><a href="/lantern/">🏮 Jamila's Lantern: a daily note until Ramadan</a> · <a href="/">More games by Nafeezie</a></footer>
+<footer class="wrap foot"><a href="/">More games by Nafeezie</a></footer>
 
 <script>window.QUL_DAYS=[];function QULDAY(n,d){d.n=n;QUL_DAYS.push(d)}</script>
 <script src="days/d2.js"></script>
@@ -789,6 +791,7 @@ function spAdd(it,now){
 /* Jamila's recorded voice: qul/voice/index.json maps each spoken line to an mp3. Missing lines use the device voice. */
 let VOICE={};
 fetch('/qul/voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{VOICE=j||{};if(Object.keys(VOICE).length){const b=document.getElementById('jv');if(b){b.hidden=false;b.setAttribute('aria-pressed',st.jv!==false)}}}).catch(()=>{});
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 const vo=new Audio();vo.preload='auto';
 const SILENT='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAACAAAA/oAR0dHR0dHR0dHR0dHYmJiYmJiYmJiYmJifHx8fHx8fHx8fHx8fJaWlpaWlpaWlpaWlrGxsbGxsbGxsbGxsbHLy8vLy8vLy8vLy8vl5eXl5eXl5eXl5eXl////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQC1AAAAAAAAAP6yysejgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
 let enVoice=null;
@@ -879,11 +882,20 @@ function startDay(n){
 }
 
 /* ================= the map of all 30 days ================= */
+/* Jamila's Lantern: a seasonal card on the map from Rajab to Eid, so the two feel like one family */
+function lanternCard(){
+  try{const p={};new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
+    const m=+p.month,d=+p.day,names={7:'Rajab',8:"Sha'ban",9:'Ramadan',10:'Shawwal'};
+    if(!names[m]||(m===10&&d>3))return'';
+    let lit=false;try{const L=JSON.parse(localStorage.getItem('lantern.v1'))||{};lit=Object.keys(L.lit||{}).some(k=>k.endsWith('-'+m+'-'+d))}catch(e){}
+    return `<a class="lcard" href="/lantern/"><span class="lic">🏮</span><span><b>${lit?"Today's lantern is lit":"Today's lantern is waiting"}</b><small>${names[m]} ${d} · a two-minute note from Jamila</small></span><span class="lgo">${lit?'✓':'›'}</span></a>`}catch(e){return''}
+}
 function pathMap(){
   st.phase='map';save();meters();$('#meters').hidden=true;setPicture(-1);stageChars(-1);
   const m=$('#meSlot');if(st.g){meC=Char(m,'person',me());m.hidden=false;meC.set('happy')}
   const playing=st.phase==='map'&&st.les>0||st.stp>0;
   $('#play').innerHTML=`<div class="card">${JM()}
+   ${lanternCard()}
    <h2>Your 30 days in Madinah</h2>
    ${WEEKS.map((w,wi)=>`<div class="wk"><p class="wkt">${w.ic} Week ${wi+1} · ${esc(w.t)}</p><div class="days">${w.days.map((d,di)=>{
      const n=wi*5+di+1,built=!!DAYS[n],done=!!st.done[n],open=built&&(n===1||st.done[n-1]||done);
@@ -1235,7 +1247,7 @@ function welcome(){
    <h1>Welcome back${st.name?', '+esc(st.name):''}.</h1>
    <p class="sub">${done?Object.keys(st.done).length+' of 30 days done':'⭐ '+st.stars+' · 💰 '+st.riyals+' riyals'+esc(where)}</p>
    <button class="btn gold" id="go" style="width:100%">${done?'🗺️ Open my 30 days':'Continue ▶'}</button>
-   <div class="alt"><button id="mapb">🗺️ My 30 days</button><button id="edit">Change my character</button></div></div>`;
+   <div class="alt"><button id="mapb">🗺️ My 30 days</button><button id="edit">Change my character</button></div>${lanternCard().replace('class="lcard"','class="lcard" style="margin:16px 0 0"')}</div>`;
   const w1=pick('welcome');mountJamal(w1.replace('{n}',NM()),'laugh',w1.replace('{n}',st.g==='m'?'akhi':'ukhti'));
   $('#go').onclick=()=>resume();
   $('#mapb').onclick=pathMap;
