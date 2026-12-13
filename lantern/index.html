@@ -50,6 +50,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .date small{display:block;color:var(--gold2);font-size:14px;letter-spacing:.02em}
 .date b{display:block;font:600 clamp(28px,6vw,40px)/1.1 Fraunces,serif}
 .date span{display:block;margin-top:6px;color:#cfe0d8;font-size:15px}
+.date .back{background:#f3d48a;color:#2a1c03;border:0;border-radius:12px;padding:0 14px;min-height:44px;font:700 15px Rubik,sans-serif;cursor:pointer;margin-top:4px}
 .stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6}
 @media(max-width:420px){.hero{grid-template-columns:104px minmax(0,1fr)}.fanous{width:104px;height:150px}}
 .garden{position:relative;margin-top:-18px}
@@ -280,12 +281,23 @@ const M=H&&L.months[H.m];
 const keyOf=(m,d)=>H.y+'-'+m+'-'+d;
 
 /* the header: date and countdown */
-function drawDate(){
+function drawDate(vm,vd){
   if(!H||!M){$('#date').innerHTML=`<small>A daily note from Rajab to Eid</small><b>Jamila's Lantern</b><span>The next season starts with Rajab.</span>`;return}
+  vm=vm||H.m;vd=vd||H.d;
+  const VM=L.months[vm]||M,today=vm===H.m&&vd===H.d;
+  $('#fanous').classList.toggle('lit',!!st.lit[keyOf(vm,vd)]);
+  if(!today){
+    $('#date').innerHTML=`<small>${esc(VM.name)} ${vd}, ${H.y} AH · ${esc(VM.line)}</small><b>Day ${vd} of ${esc(VM.name)}</b><span><button class="back" id="backToday">Back to today, Day ${H.d} ›</button></span>`;
+    $('#backToday').onclick=()=>{drawCard(H.m,H.d);drawMonth();window.scrollTo({top:0,behavior:'smooth'})};
+    return;
+  }
   const toR=daysUntil(9),toE=daysUntil(10);
   const line=H.m<9?(toR+' day'+(toR===1?'':'s')+' to Ramadan'):H.m===9?(toE+' day'+(toE===1?'':'s')+' to Eid'):'Eid Mubarak';
   $('#date').innerHTML=`<small>${esc(M.name)} ${H.d}, ${H.y} AH · ${esc(M.line)}</small><b>Day ${H.d} of ${esc(M.name)}</b><span>${esc(line)}</span>`;
 }
+/* lines come from shuffled decks, so Jamila never says the same thing twice in a row */
+const decks={};
+function deal(name,arr){let d=decks[name];if(!d||!d.left.length){const last=d&&d.last;let a=arr.slice().sort(()=>Math.random()-.5);if(a.length>1&&a[0]===last)a.push(a.shift());d=decks[name]={left:a,last}}const t=d.left.shift();d.last=t;return t}
 
 /* Jamila's gentle greeting */
 const HELLO=[
@@ -325,7 +337,7 @@ function chime(){try{if(!actx){const A=window.AudioContext||window.webkitAudioCo
 let shown=null;
 function drawCard(m,d){
   const C=(L.cards[m]||[])[d-1];
-  const box=$('#card');shown={m,d};
+  const box=$('#card');shown={m,d};drawDate(m,d);
   if(!C&&m===10){
     box.innerHTML=`<span class="tag">🏮 Shawwal</span><h1>The lantern rests now</h1>
       <p class="note">From Rajab to Eid, you kept coming back. Thank you. Jamila's daily notes are finished for this year. Reread any day below, keep your six fasts of Shawwal, and come back next Rajab, insha'Allah.</p>
@@ -346,9 +358,9 @@ function drawCard(m,d){
    <div class="do"><p>${esc(C.do)}</p><button id="didb" aria-pressed="${did}">${did?'Done ✓':"I'll try"}</button></div>
    <div class="dua"><p>${esc(C.dua)}</p><button class="ameen" id="ameen" ${lit?'disabled':''}>${lit?'🏮 Lit. Ameen.':'🤲 Ameen'}</button></div>
    <div class="share"><button id="shareImg">📷 Share as image</button><a id="wa" target="_blank" rel="noopener">WhatsApp</a></div>`;
-  $('#didb').onclick=e=>{st.did[k]=!st.did[k];save();e.target.setAttribute('aria-pressed',!!st.did[k]);e.target.textContent=st.did[k]?'Done ✓':"I'll try";if(st.did[k])say(rnd(["That's the spirit. Small and sincere.","Bismillah. Allah sees the trying, not only the finishing.","Done is beautiful. Even half done is beautiful."]),'happy')};
-  $('#ameen').onclick=e=>{st.lit[k]=true;save();chime();e.target.disabled=true;e.target.textContent='🏮 Lit. Ameen.';if(isToday)$('#fanous').classList.add('lit');drawMonth();drawGarden(true);
-    say(rnd(["Ameen, ameen. Your lantern is lit for today.","Ameen. Another light on the road to Ramadan.","Ameen! The lantern is glowing. So are you, a little."]),'laugh')};
+  $('#didb').onclick=e=>{st.did[k]=!st.did[k];save();e.target.setAttribute('aria-pressed',!!st.did[k]);e.target.textContent=st.did[k]?'Done ✓':"I'll try";if(st.did[k])say(deal('did',["That's the spirit. Small and sincere.","Bismillah. Allah sees the trying, not only the finishing.","Done is beautiful. Even half done is beautiful."]),'happy')};
+  $('#ameen').onclick=e=>{st.lit[k]=true;save();chime();e.target.disabled=true;e.target.textContent='🏮 Lit. Ameen.';$('#fanous').classList.add('lit');drawMonth();drawGarden(true);
+    say(isToday?deal('ameen',["Ameen, ameen. Your lantern is lit for today.","Ameen. Another light on the road to Ramadan.","Ameen! The lantern is glowing. So are you, a little."]):deal('ameenPast',["Ameen. Another light on the road to Ramadan.","Ameen! The lantern is glowing. So are you, a little."]),'laugh')};
   const text=`🏮 ${C.t}\n\n${C.ar}\n\n"${C.en}"\n(${C.src.split(':')[0]})\n\nToday: ${C.do}\n\n${C.dua} Ameen.\n\nJamila's Lantern, a daily note from Rajab to Eid:\nhttps://nowyouhavelanded.com/lantern/`;
   $('#wa').href='https://wa.me/?text='+encodeURIComponent(text);
   $('#shareImg').onclick=()=>shareImage(C,m,d,text);
@@ -432,7 +444,7 @@ async function turnOnNudge(){
       body:JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,tz:-new Date().getTimezoneOffset(),hour:+$('#rhour').value})});
     if(!res.ok&&res.status!==409)throw new Error('save '+res.status);
     await setPrefs({lantern:true,landed:false});st.nudge=true;save();btn.textContent='On ✓';
-    msg('Done. See you tomorrow, on your lock screen.');say(rnd(["Now I can bother you every day. Lovingly.","Tomorrow I'll pop up. Don't act surprised.","Done. You can't escape my du'a now."]),'happy');
+    msg('Done. See you tomorrow, on your lock screen.');say(deal('nudge',["Now I can bother you every day. Lovingly.","Tomorrow I'll pop up. Don't act surprised.","Done. You can't escape my du'a now."]),'happy');
   }catch(e){msg('That did not work. Try again in a moment.');btn.disabled=false}
 }
 function setupRemind(){
