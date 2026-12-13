@@ -278,3 +278,8 @@ Continuity shipped early, on 3 Nov. The Return Ticket should now be a later-mont
 - All cards still need a scholar's review before sharing widely.
 - Lantern and Qul stay separate pages (different purposes: daily reflection vs a learning game) but are linked as one family: Qul's welcome screen and map show a seasonal "🏮 Today's lantern is waiting / is lit" card (lanternCard(), Rajab to Shawwal 3) reading lantern.v1; the Lantern header links back to Qul.
 - Audio: both pages set navigator.audioSession.type='playback' so iPhone silent mode no longer mutes the chimes and cheer sounds. On the Lantern, Jamila's mouth only moves when a recording plays (lantern/voice/index.json, empty for now); unrecorded lines show as text with a hop. lantern/voice/lines.json lists the 23 lines to record (ukhti/akhi greetings, Done, Ameen and nudge reactions). Recording needs a session that can reach elevenlabsusercontent.com.
+
+## Front page redesign (12 Dec 2026)
+- Idea: every game is a journey, so the front page is a departure hall. Hero: "Where are you going today?" beside a split-flap departures board (rows link straight to each game; Landed and Week cycle cities every few seconds; the Lantern row shows a live countdown to Ramadan, then Eid, then "Resting"). Below: one boarding pass per game (art, blurb, perforated stub with From/To and Play). Lantern is now a full fourth pass, not a banner.
+- Colours: adire indigo #161c44 with a faint adire pattern, board #0f1433, flap yellow #ffcf3f; passes keep each game's palette. Type: Big Shoulders Display, self-hosted in /fonts (OFL), plus Rubik.
+- Kept: the old-link redirect script, Save to phone button, sw.js registration, goatcounter tracking (board-* and hub-* events).
