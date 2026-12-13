@@ -91,20 +91,20 @@ main{padding-block:18px 40px}
 .hop{animation:hp .45s}@keyframes hp{40%{transform:translateY(-8px)}}
 .card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,28px);box-shadow:0 10px 30px rgba(11,42,38,.06)}
 .tag{display:inline-flex;gap:8px;align-items:center;background:#f3ead2;color:#7a5a14;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
-.card h1{font:600 clamp(24px,5vw,32px)/1.15 Fraunces,serif;margin:10px 0 14px;text-wrap:balance}
+.card h1{font:600 clamp(24px,5vw,32px)/1.15 Fraunces,serif;margin:6px 0 14px;text-wrap:balance;text-align:center}
 .verse{font-size:clamp(26px,6vw,34px);line-height:2;text-align:center;margin:4px 0 6px;color:#0b2a26}
-.src{text-align:center;color:var(--soft);font-size:13px;margin:0 0 14px}
+.src{text-align:center;color:var(--soft);font-size:13px;margin:0 0 18px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;direction:rtl;margin:0 0 6px}
 .chip{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:2px 10px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .chip .ar{font-size:21px;line-height:1.6}
 .chip small{direction:ltr;font-size:12px;color:var(--green);font-weight:600;min-height:0}
 .chip:not(.on) small{display:none}
 .tapnote{text-align:center;font-size:12px;color:var(--soft);margin:0 0 14px}
-.en{font:italic 17px/1.6 Fraunces,serif;color:#2a3b35;text-align:center;margin:0 0 18px;padding:0 4px}
+.en{font:italic 17px/1.6 Fraunces,serif;color:#2a3b35;text-align:center;margin:0 0 6px;padding:0 4px}
 .note{margin:0 0 16px}
 .do{display:flex;gap:12px;align-items:center;background:#eef5f1;border-radius:16px;padding:12px 14px;margin:0 0 16px}
 .do b{display:block;font-size:13px;color:var(--green)}
-.do p{margin:0;flex:1}
+.do p{margin:0;flex:1;font-size:15px;line-height:1.45}
 .do button{flex:none;border:2px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:8px 12px;font-weight:700;min-height:44px}
 .do button[aria-pressed=true]{background:var(--green);color:#fff}
 .dua{background:linear-gradient(180deg,#fff8e6,#fbefcf);border-radius:18px;padding:16px;text-align:center}
@@ -322,19 +322,18 @@ function drawCard(m,d){
     return;
   }
   const k=keyOf(m,d),isToday=H&&m===H.m&&d===H.d,lit=!!st.lit[k],did=!!st.did[k];
-  box.innerHTML=`<span class="tag">${({7:'🌱',8:'💧',9:'🌙',10:'🎉'})[m]||'🏮'} ${esc(L.months[m].name)} · Day ${d} · ${esc(L.months[m].season)}</span>
-   <h1>${esc(C.t)}</h1>
+  const ref=C.src.split(':')[0].replace(/^Quran, /,'');
+  box.innerHTML=`<h1>${esc(C.t)}</h1>
    <p class="ar verse">${esc(C.ar)}</p>
-   <p class="src">${esc(C.src)}</p>
    <p class="en">${esc(C.en)}</p>
-   <p class="note">${esc(C.note)}</p>
-   <div class="do"><p><b>Today's small intention</b>${esc(C.do)}</p><button id="didb" aria-pressed="${did}">${did?'Done ✓':"I'll try"}</button></div>
+   <p class="src">${esc(ref)}</p>
+   <div class="do"><p>${esc(C.do)}</p><button id="didb" aria-pressed="${did}">${did?'Done ✓':"I'll try"}</button></div>
    <div class="dua"><p>${esc(C.dua)}</p><button class="ameen" id="ameen" ${lit?'disabled':''}>${lit?'🏮 Lit. Ameen.':'🤲 Ameen'}</button></div>
    <div class="share"><button id="shareImg">📷 Share as image</button><a id="wa" target="_blank" rel="noopener">WhatsApp</a></div>`;
   $('#didb').onclick=e=>{st.did[k]=!st.did[k];save();e.target.setAttribute('aria-pressed',!!st.did[k]);e.target.textContent=st.did[k]?'Done ✓':"I'll try";if(st.did[k])say(rnd(["That's the spirit. Small and sincere.","Bismillah. Allah sees the trying, not only the finishing.","Done is beautiful. Even half done is beautiful."]),'happy')};
   $('#ameen').onclick=e=>{st.lit[k]=true;save();chime();e.target.disabled=true;e.target.textContent='🏮 Lit. Ameen.';if(isToday)$('#fanous').classList.add('lit');drawMonth();
     say(rnd(["Ameen, ameen. Your lantern is lit for today.","Ameen. Another light on the road to Ramadan.","Ameen! The lantern is glowing. So are you, a little."]),'laugh')};
-  const text=`🏮 ${C.t}\n\n${C.ar}\n\n"${C.en}"\n(${C.src})\n\nToday: ${C.do}\n\n${C.dua} Ameen.\n\nJamila's Lantern, a daily note from Rajab to Eid:\nhttps://nowyouhavelanded.com/lantern/`;
+  const text=`🏮 ${C.t}\n\n${C.ar}\n\n"${C.en}"\n(${C.src.split(':')[0]})\n\nToday: ${C.do}\n\n${C.dua} Ameen.\n\nJamila's Lantern, a daily note from Rajab to Eid:\nhttps://nowyouhavelanded.com/lantern/`;
   $('#wa').href='https://wa.me/?text='+encodeURIComponent(text);
   $('#shareImg').onclick=()=>shareImage(C,m,d,text);
 }
@@ -343,7 +342,7 @@ function drawCard(m,d){
 function drawMonth(){
   if(!H||!M){$('#month').innerHTML='';return}
   const n=monthLength();
-  $('#month').innerHTML=`<h2>Your ${esc(M.name)} lanterns</h2><p>Tap Ameen each day to light one. Missing a day costs nothing. Tap a lit day to read it again.</p>
+  $('#month').innerHTML=`<h2>Your ${esc(M.name)} lanterns</h2><p>Tap a lit day to read it again.</p>
    <div class="lamps">${Array.from({length:n},(_,i)=>{const d=i+1,k=keyOf(H.m,d),fut=d>H.d;
      return `<button class="lamp${st.lit[k]?' lit':''}${d===H.d?' today':''}${shown&&shown.m===H.m&&shown.d===d?' sel':''}" data-d="${d}" ${fut?'disabled':''} aria-label="Day ${d}"><i>🏮</i>${d}</button>`}).join('')}</div>`;
   document.querySelectorAll('.lamp').forEach(b=>b.onclick=()=>{drawCard(H.m,+b.dataset.d);drawMonth();$('#card').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -359,7 +358,7 @@ async function shareImage(C,m,d,text){
       const f=(font,col)=>{x.font=font;x.fillStyle=col};
       f('600 52px Fraunces, serif','#0b2a26');y=wrap(x,C.t,W/2,y,W-220,62,draw)+18;
       x.direction='rtl';f('64px Amiri, serif','#0b2a26');y=wrap(x,C.ar,W/2,y+40,W-220,104,draw);x.direction='ltr';
-      f('26px Rubik, sans-serif','#5d6b65');y=wrap(x,C.src,W/2,y,W-260,36,draw)+30;
+      f('26px Rubik, sans-serif','#5d6b65');y=wrap(x,C.src.split(':')[0],W/2,y,W-260,36,draw)+30;
       f('italic 38px Fraunces, serif','#2a3b35');y=wrap(x,'"'+C.en+'"',W/2,y,W-240,52,draw)+30;
       f('600 34px Fraunces, serif','#5a420c');y=wrap(x,C.dua+' Ameen.',W/2,y,W-240,46,draw);
       return y;
