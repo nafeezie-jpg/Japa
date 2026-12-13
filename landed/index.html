@@ -3067,7 +3067,8 @@ const b64ToBytes = b => { const pad = '='.repeat((4 - b.length % 4) % 4), raw = 
 async function enablePush(btn){
   const say = t => { const m = document.getElementById('pushmsg'); if(m) m.textContent = t; };
   if(!pushSupported()){
-    say(/iPhone|iPad|iPod/.test(navigator.userAgent) && !isStandalone() ? 'On iPhone, add the game to your home screen first, open it from there, then tap this again.' : 'This browser cannot show notifications. Use the calendar reminder instead.');
+    if(/iPhone|iPad|iPod/.test(navigator.userAgent) && !isStandalone() && window.showInstall) showInstall();
+    say(/iPhone|iPad|iPod/.test(navigator.userAgent) && !isStandalone() ? 'On iPhone, save the game to your home screen first, open it from there, then tap this again.' : 'This browser cannot show notifications. Use the calendar reminder instead.');
     return;
   }
   try{
@@ -3096,8 +3097,8 @@ function homeTipHTML(){
   if(seen || isStandalone()) return '';
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   return `<div class="hometip" id="hometip"><div class="when">Keep the game one tap away</div>
-    <p>${ios ? 'Tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. The game sits on your phone like an app.' : installEvt ? 'Add the game to your home screen, and it sits on your phone like an app.' : 'Open your browser menu and choose <b>Add to Home screen</b>. The game sits on your phone like an app.'}</p>
-    <div class="row">${!ios && installEvt ? `<button class="primary" type="button" onclick="installApp()">Add to home screen</button>` : ''}<button class="ghost" type="button" onclick="closeHomeTip()">Got it</button></div></div>`;
+    <p>Save the game to your home screen and it sits on your phone like an app.</p>
+    <div class="row"><button class="primary" type="button" onclick="window.showInstall?showInstall():installApp()">Save to my phone</button><button class="ghost" type="button" onclick="closeHomeTip()">Not now</button></div></div>`;
 }
 function closeHomeTip(){ try{ localStorage.setItem('nyhl-hometip','done'); }catch(e){} const t = document.getElementById('hometip'); if(t) t.remove(); }
 function installApp(){ if(!installEvt) return; installEvt.prompt(); track('install-prompt'); installEvt.userChoice.then(()=>closeHomeTip()).catch(()=>{}); installEvt = null; }
@@ -4841,5 +4842,6 @@ window.claude?.hot?.snapshot?.(()=>({rk:R&&R.key, pn:L&&L.name, S, idx, phase, l
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>
 
+<script src="/install.js"></script>
 </body>
 </html>

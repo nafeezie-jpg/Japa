@@ -156,6 +156,7 @@ main{padding-block:18px 40px}
 <footer class="wrap foot">Made with love by Nafeezie · <a href="/qul/">Learn to speak Arabic with Jamila in Qul</a> · <a href="/">More games</a><br><small>Every du'a and verse shows its source. Please tell us if you spot a mistake.</small></footer>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="/install.js"></script>
 <script src="cards.js"></script>
 <script src="nudges.js"></script>
 <script>
@@ -325,14 +326,11 @@ function drawCard(m,d){
    <h1>${esc(C.t)}</h1>
    <p class="ar verse">${esc(C.ar)}</p>
    <p class="src">${esc(C.src)}</p>
-   <div class="chips">${C.w.map(([a,e])=>`<button class="chip"><span class="ar">${esc(a)}</span><small>${esc(e)}</small></button>`).join('')}</div>
-   <p class="tapnote">Tap a word to see what it means</p>
    <p class="en">${esc(C.en)}</p>
    <p class="note">${esc(C.note)}</p>
    <div class="do"><p><b>Today's small intention</b>${esc(C.do)}</p><button id="didb" aria-pressed="${did}">${did?'Done ✓':"I'll try"}</button></div>
    <div class="dua"><p>${esc(C.dua)}</p><button class="ameen" id="ameen" ${lit?'disabled':''}>${lit?'🏮 Lit. Ameen.':'🤲 Ameen'}</button></div>
    <div class="share"><button id="shareImg">📷 Share as image</button><a id="wa" target="_blank" rel="noopener">WhatsApp</a></div>`;
-  box.querySelectorAll('.chip').forEach(c=>c.onclick=()=>c.classList.toggle('on'));
   $('#didb').onclick=e=>{st.did[k]=!st.did[k];save();e.target.setAttribute('aria-pressed',!!st.did[k]);e.target.textContent=st.did[k]?'Done ✓':"I'll try";if(st.did[k])say(rnd(["That's the spirit. Small and sincere.","Bismillah. Allah sees the trying, not only the finishing.","Done is beautiful. Even half done is beautiful."]),'happy')};
   $('#ameen').onclick=e=>{st.lit[k]=true;save();chime();e.target.disabled=true;e.target.textContent='🏮 Lit. Ameen.';if(isToday)$('#fanous').classList.add('lit');drawMonth();
     say(rnd(["Ameen, ameen. Your lantern is lit for today.","Ameen. Another light on the road to Ramadan.","Ameen! The lantern is glowing. So are you, a little."]),'laugh')};
@@ -406,7 +404,7 @@ async function setPrefs(p){try{const c=await caches.open('nyhl-prefs');await c.p
 async function turnOnNudge(){
   const msg=t=>$('#rmsg').textContent=t,btn=$('#rbtn');
   const ok='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
-  if(!ok){msg(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone()?'On iPhone: tap Share, then Add to Home Screen. Open the games from your home screen, come to the Lantern, and tap Turn on again.':'This browser cannot show notifications. Try Chrome or Safari on your phone.');return}
+  if(!ok){if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone()){msg('On iPhone, Jamila can only pop up once the games are saved to your home screen. Save them, open them from the new icon, come back here and tap Turn on.');if(window.showInstall)showInstall()}else msg('This browser cannot show notifications. Try Chrome or Safari on your phone.');return}
   btn.disabled=true;
   try{
     const perm=await Notification.requestPermission();
