@@ -13,7 +13,7 @@
 <link rel="icon" href="/week/icon-192.png">
 <link rel="apple-touch-icon" href="/week/apple-touch-icon.png">
 <link rel="manifest" href="/week/manifest.json">
-<meta name="build" content="20261127033026">
+<meta name="build" content="20261214061142">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Landed">
@@ -423,6 +423,8 @@ const COUNTRY = {
   toronto:{flag:'🇨🇦', label:'Canada', ask:'Which province or territory?', def:'Ontario', list:() => CA_PLACES.map(x => ({name:x[0], cost:x[1], town:x[4] || x[0], note:x[5] || ''})), roads:['HIGHWAY 1','MAIN ST'], water:'RIVER', airport:'the airport', area:t => t}
 };
 const TIER = {1:.82, 2:1, 3:1.18};
+// monthly rent for a room or small flat, by cost level (Norwich, a middle-cost county, is about £600)
+const RENT_TIER = {houston:{1:900, 2:1200, 3:1800}, london:{1:500, 2:600, 3:950}, toronto:{1:1000, 2:1300, 3:1500}};
 const NG_STATES = [["Abia","Aba"],["Adamawa","Yola","YOL"],["Akwa Ibom","Uyo","QUO"],["Anambra","Onitsha"],["Bauchi","Bauchi","BCU"],["Bayelsa","Yenagoa"],["Benue","Makurdi","MDI"],["Borno","Maiduguri","MIU"],["Cross River","Calabar","CBQ"],["Delta","Asaba","ABB"],["Ebonyi","Abakaliki"],["Edo","Benin City","BNI"],["Ekiti","Ado-Ekiti"],["Enugu","Enugu","ENU"],["FCT","Abuja","ABV"],["Gombe","Gombe","GMO"],["Imo","Owerri","QOW"],["Jigawa","Dutse"],["Kaduna","Kaduna","KAD"],["Kano","Kano","KAN"],["Katsina","Katsina","DKA"],["Kebbi","Birnin Kebbi"],["Kogi","Lokoja"],["Kwara","Ilorin","ILR"],["Lagos","Lagos","LOS"],["Nasarawa","Lafia"],["Niger","Minna","MXJ"],["Ogun","Abeokuta"],["Ondo","Akure","AKR"],["Osun","Osogbo"],["Oyo","Ibadan","IBA"],["Plateau","Jos","JOS"],["Rivers","Port Harcourt","PHC"],["Sokoto","Sokoto","SKO"],["Taraba","Jalingo"],["Yobe","Damaturu"],["Zamfara","Gusau"]];
 // every state plays on the nearest of the seven home cities, renamed and re-priced
 const NG_EXACT = {Lagos:'lagos', FCT:'abuja', Rivers:'ph', Oyo:'ibadan', Kano:'kano', Enugu:'enugu', Kwara:'ilorin'};
@@ -437,7 +439,7 @@ function ngCity(state){
   const row = NG_STATES.find(r => r[0] === state), key = NG_BASE[state]; if(!row || !key) return {key:'lagos', city:CITIES.lagos};
   const base = CITIES[key], town = row[1], k = NG_K[state] || base.k;
   const mid = key === 'ilorin' && state !== 'Kwara' ? {mkt:'Mama Put by the junction', landlord:'Baba Landlord', boss:'Oga Danjuma'} : {};
-  return {key, city:{...base, ...mid, name:town, place:state, k, rent:Math.round(6000 * k / 500) * 500, area:town, hall:`${town} Event Centre`, water:'THE RIVER', roads:['EXPRESSWAY','MARKET RD'], ware:`A distribution company in ${town}`}};
+  return {key, city:{...base, ...mid, name:town, place:state, k, rent:Math.max(150000, Math.round(1e6 * Math.pow(k / 100, 3) / 50000) * 50000), area:town, hall:`${town} Event Centre`, water:'THE RIVER', roads:['EXPRESSWAY','MARKET RD'], ware:`A distribution company in ${town}`}};
 }
 
 // the city a save lives in: the base city, reshaped for the state, county, or province the player picked
@@ -446,8 +448,8 @@ function cityFor(key, place){
   const base = CITIES[key], co = COUNTRY[key];
   if(!co || !place || place === co.def) return base;
   const pl = co.list().find(p => p.name === place); if(!pl) return base;
-  const basePl = co.list().find(p => p.name === co.def), k = base.k * TIER[pl.cost] / TIER[basePl.cost];
-  return {...base, name:pl.town, place:pl.name, k, rent:Math.round(base.rent * k / base.k / 5) * 5, area:pl.town, hall:`${pl.town} Events Hall`, mkt:`Mama Ngozi's African shop in ${pl.town}`, water:co.water, roads:co.roads, airport:co.airport, blurb:pl.note || base.blurb};
+  const basePl = co.list().find(p => p.name === co.def), k = base.k * Math.pow(TIER[pl.cost] / TIER[basePl.cost], 0.35);
+  return {...base, name:pl.town, place:pl.name, k, rent:(RENT_TIER[key] || {})[pl.cost] || Math.round(base.rent * k / base.k / 5) * 5, area:pl.town, hall:`${pl.town} Events Hall`, mkt:`Mama Ngozi's African shop in ${pl.town}`, water:co.water, roads:co.roads, airport:co.airport, blurb:pl.note || base.blurb};
 }
 function placeOptionsW(key){
   const co = COUNTRY[key], list = co.list(), opt = p => `<option${p.name === co.def ? ' selected' : ''}>${p.name}</option>`;
@@ -471,16 +473,22 @@ const pickL = (tag, arr) => arr[Math.floor(luck(tag) * arr.length)];
 const shuffleL = (tag, arr) => arr.map((x, i) => [luck(tag + i), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 
 /* ---------- each week has a bill to beat ---------- */
-const MISSIONS_ABROAD = [
-  {id:'rent',  title:'RENT DAY', line:w => `${C.landlord} wants the rent by Sunday night.`, amt:() => C.rent},
+const MISSIONS_ABROAD = [   // a month is four weeks: rent, the car note, the bills, and one extra
+  {id:'rent',  title:'RENT DAY', line:w => `${C.landlord} wants this month's rent by Sunday night.`, amt:() => C.rent},
   {id:'car',   title:'THE CAR NOTE', line:() => 'Your car payment and insurance are both due Sunday.', amt:() => A(450)},
-  {id:'visa',  title:'VISA RENEWAL', line:() => 'Your lawyer needs the renewal fee by Sunday, or the paperwork waits.', amt:() => A(800)},
-  {id:'rent',  title:'RENT DAY', line:() => `${C.landlord} is back. Rent, Sunday night.`, amt:() => C.rent},
+  {id:'bills', title:'THE BILLS', line:() => C.cur === '£' ? 'Council tax, energy, phone, and broadband, all by Sunday.' : 'Electricity, phone, internet, and the water bill, all by Sunday.', amt:() => A(300)},
   {id:'owambe',title:'OWAMBE SEASON', line:() => 'Two weddings and a 60th. Aso ebi and gifts are due Sunday.', amt:() => A(350)},
+  {id:'rent',  title:'RENT DAY', line:() => `${C.landlord} is back. Rent, Sunday night.`, amt:() => C.rent},
+  {id:'car',   title:'THE CAR NOTE', line:() => 'The car note again. And the insurance went up.', amt:() => A(450)},
+  {id:'bills', title:'THE BILLS', line:() => 'The bills are back, and the energy one is higher.', amt:() => A(300)},
+  {id:'visa',  title:'VISA RENEWAL', line:() => 'Your lawyer needs the renewal fee by Sunday, or the paperwork waits.', amt:() => A(800)},
+  {id:'rent',  title:'RENT DAY', line:() => `${C.landlord} wants the rent. Same day, same face.`, amt:() => C.rent},
+  {id:'car',   title:'THE CAR NOTE', line:() => 'Car note, Sunday night.', amt:() => A(450)},
+  {id:'bills', title:'THE BILLS', line:() => 'The bills again. The heating was worth it.', amt:() => A(300)},
   {id:'detty', title:'DETTY DECEMBER', line:() => `The family has booked your seat at Christmas dinner. The ticket from ${C.airport} costs this much.`, amt:() => A(1100)}
 ];
 const MISSIONS_HOME = [
-  // in Nigeria rent is yearly, so the weekly bills are everything else, and the rent comes due every 12 weeks
+  // in Nigeria rent is yearly, so the weekly bills are everything else, and the rent comes due every 26 weeks
   {id:'light', title:'LIGHT AND FUEL', line:() => 'Prepaid meter, generator fuel, and the estate levy, all by Sunday.', amt:() => A(500)},
   {id:'fees',  title:'SCHOOL FEES', line:() => "Your younger sister's school fees are due Sunday. The bursar has already called Mummy.", amt:() => A(450)},
   {id:'owambe',title:'OWAMBE SEASON', line:() => 'Two weddings and a 60th. Aso ebi and gifts are due Sunday.', amt:() => A(350)},
@@ -488,8 +496,8 @@ const MISSIONS_HOME = [
   {id:'phone', title:'PHONE AND DATA', line:() => 'Your phone screen cracked, and your data plan ends Sunday. Life stops without both.', amt:() => A(250)},
   {id:'detty', title:'DETTY DECEMBER', line:() => 'Christmas in the village. Bus fare, gifts, and a bag of rice for everybody.', amt:() => A(900)}
 ];
-const RENT_EVERY = 12;
-const RENEWAL = {id:'renewal', title:'RENT RENEWAL', line:() => `${C.landlord} wants the whole year's rent by Sunday night. "Two years would be better, but I will manage one."`, amt:() => A(6000)};
+const RENT_EVERY = 26;   // half a year of saving toward a year of rent
+const RENEWAL = {id:'renewal', title:'RENT RENEWAL', line:() => `${C.landlord} wants the whole year's rent by Sunday night. "Two years would be better, but I will manage one."`, amt:() => Math.max(150000, Math.round(1e6 * Math.pow(C.k / 100, 3) / 50000) * 50000)}   // a cheap flat for a year: ₦1,000,000 in Lagos, about ₦700,000 in Port Harcourt, ₦350,000 in Ibadan, ₦200,000 in Kano;
 const nextRenewal = w => Math.ceil(w / RENT_EVERY) * RENT_EVERY;
 const MISSIONS = () => NG() ? MISSIONS_HOME : MISSIONS_ABROAD;
 const missionFor = w => { const L = MISSIONS(), renew = NG() && w % RENT_EVERY === 0, m = renew ? RENEWAL : L[(w - 1) % L.length], cycle = renew ? w / RENT_EVERY - 1 : Math.floor((w - 1) / L.length); return {...m, amount: Math.round(m.amt() * (1 + cycle * 0.06) / STEP()) * STEP()}; };
@@ -623,8 +631,8 @@ const JOBS_NG = {
 };
 const JOBS_ABROAD = {
   warehouse:['📦','Warehouse',() => C.ware,1.0,-45,'Boxes, a scanner, and a supervisor nobody knows the surname of.',['Eight hours of boxes. You now know exactly what people order at 3am.','A forklift almost reverses into you. You survive. The pay is the same.','You find a Nigerian in the next aisle and talk jollof for a whole break.'],'Forklift lead',1,1],
-  care:['🧓🏾','Care worker',() => 'Sunrise Care Home',1.0,-50,'Twelve residents, one rota, and tea every hour.',['You help Mrs Patel with her breakfast and her whole life story.','Two staff call in sick. You do the work of three.','A resident calls you "my darling" all shift. You needed that.'],'Senior carer',1,1],
-  nurse:['🧑🏾‍⚕️','Nurse',() => 'the city hospital',1.3,-50,'Twelve-hour shifts, good pay, and night rotations.',['Twelve hours on a busy ward. Your feet file a complaint.','A patient\'s family brings chocolates. You share them at handover.','You catch a mistake on a chart and quietly save the day.'],'Charge nurse',1,1],
+  care:['🧓🏾','Care worker',() => 'Sunrise Care Home',1.35,-50,'Twelve residents, one rota, and tea every hour.',['You help Mrs Patel with her breakfast and her whole life story.','Two staff call in sick. You do the work of three.','A resident calls you "my darling" all shift. You needed that.'],'Senior carer',1,1],
+  nurse:['🧑🏾‍⚕️','Nurse',() => 'the city hospital',1.5,-50,'Twelve-hour shifts, good pay, and night rotations.',['Twelve hours on a busy ward. Your feet file a complaint.','A patient\'s family brings chocolates. You share them at handover.','You catch a mistake on a chart and quietly save the day.'],'Charge nurse',1,1],
   office:['🗂️','Office admin',() => 'an insurance office downtown',1.05,-30,'A desk, a lanyard, and a coffee machine that judges you.',['Three meetings that could have been emails. You get paid either way.','Someone microwaves fish. Everyone looks at you. It was not you.','You fix the printer. You are now "the tech person". Forever.'],'Team lead',0,0],
   retail:['🛍️','Retail',() => 'the big supermarket',0.85,-35,'Tills, shelves, and customers who want the manager.',['You fold the same jumper twelve times.','A customer asks for the manager. You are the manager today.','Your till balances to the penny. Small victories.'],'Shift manager',0,1],
   it:['💻','IT support',() => 'a tech company',1.2,-30,'Tickets, passwords, and "have you tried turning it off and on?"',['Forty tickets, thirty of them passwords.','You fix the CEO\'s laptop. He now knows your name.','The Wi-Fi goes down, and you become the most important person in the building.'],'Senior engineer',0,0],
