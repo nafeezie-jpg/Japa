@@ -779,7 +779,9 @@ function stayHome(){
   W.at = 'home'; W.slot = NIGHT; pins(); hud();
   done({energy:50, peace:10}, pickL('stay' + P.week + W.day, ['You stay home all day. Sleep, a long bath, and a film. Your body says thank you.','No work today. You cook, you clean, and you sleep in the afternoon like a child.','A day at home. The phone rings twice, and you let it.']));
 }
+const inForNight = () => W.slot === NIGHT && W.inNight === W.day;
 function idle(){
+  if(inForNight()) return visit('home');
   showMap();
   sheet(`${youHTML(W.at === 'home' ? 'home' : W.at, (myName || 'You') + (W.energy < 30 ? ', tired' : ''))}` + idleText());
   $('sheet').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { SND.tap(); const g = b.dataset.go; g === 'stay' ? stayHome() : g.startsWith('fun:') ? doFun(g.slice(4)) : visit(g); });
@@ -835,7 +837,7 @@ function planOptions(){
     if(open('school')) o.push(['school', '🎓', 'Go to class', 'a better job later']);
     if(open('relax')) o.push(['relax', '🎲', 'Relax at the Ayo spot', 'peace']);
     if(open('view')) o.push(['view', '📺', 'Watch the match', 'peace']);
-    o.push(['home', '🏠', 'Go home and rest', '+energy']);
+    o.push(['home', '🏠', 'Go home for the night', 'sleep, films, scrolling']);
   }
   return o.slice(0, 6);
 }
@@ -850,6 +852,7 @@ function idleText(){
 }
 function visit(k){
   if(visit.walking) return;
+  if(k !== 'home' && inForNight()){ toast('You are home for the night. Sleep, watch something, or scroll. The city can wait till morning.'); return; }
   if(!isOpen(k)){ toast(k==='pray' ? 'Jumat is on Friday, and church is on Sunday morning.' : k==='hall' ? 'The owambe is on Saturday. Aunty Funmi needs time to tie her gele.' : k==='pitch' ? '5-aside is at the weekend.' : k==='relax' ? 'Baba Sule only sets up the board after work.' : k==='work' ? 'Closed now.' : k==='school' ? 'Classes are at night.' : 'Closed at this hour.'); return; }
   if(W.at !== k && !visit.walking){
     const from = places[W.at] || places.home, to = places[k], why = ({earn: due() > P.cash ? `to earn toward ${missionFor(P.week).title.toLowerCase()}, due Sunday night` : 'to put something aside', home: k === 'home' ? 'to rest' : 'to eat', faith: k === 'hall' ? 'to celebrate' : 'to pray', play:'to relax', errand:'to sort something out', grow:'to build your future'})[KIND[k] || 'errand'];
@@ -860,9 +863,10 @@ function visit(k){
     return;
   }
   W.at = k; hud(); const p = places[k], acts = actions(k);
+  const inNight = k === 'home' && W.slot === NIGHT; if(inNight){ W.inNight = W.day; save(); }
   const kd = KINDS[KIND[k] || 'errand'];
   const grid = k === 'gigs';
-  sheet(`${youHTML(k, (myName || 'You') + ' at ' + p.nm.toLowerCase())}<span class="kindtag" style="color:${kd[2]}">${kd[0]} ${kd[1].toUpperCase()}</span><h2>${p.ic} ${p.title}</h2><p class="who">${p.who}</p>${grid ? `<div class="giggrid">${acts.map((a, i) => { const [ic, ...nm] = a.l.split(' '); return `<button class="act gig" type="button" data-i="${i}" ${a.dis ? 'disabled' : ''}><span class="gi">${ic}</span><b>${nm.join(' ').replace(/ \(cooking game\)/, '')}</b><small>${a.tag || ''}</small></button>`; }).join('')}</div><div class="acts"><button class="act" type="button" data-i="back"><span>Go somewhere else</span><small>free</small></button></div>` : `<div class="acts">${acts.map((a, i) => `<button class="act" type="button" data-i="${i}" ${a.dis ? 'disabled' : ''}><span>${a.l}</span><small>${a.tag || ''}</small></button>`).join('')}<button class="act" type="button" data-i="back"><span>Go somewhere else</span><small>free</small></button></div>`}`);
+  sheet(`${youHTML(k, (myName || 'You') + ' at ' + p.nm.toLowerCase())}<span class="kindtag" style="color:${kd[2]}">${kd[0]} ${kd[1].toUpperCase()}</span><h2>${p.ic} ${p.title}</h2><p class="who">${p.who}</p>${grid ? `<div class="giggrid">${acts.map((a, i) => { const [ic, ...nm] = a.l.split(' '); return `<button class="act gig" type="button" data-i="${i}" ${a.dis ? 'disabled' : ''}><span class="gi">${ic}</span><b>${nm.join(' ').replace(/ \(cooking game\)/, '')}</b><small>${a.tag || ''}</small></button>`; }).join('')}</div><div class="acts"><button class="act" type="button" data-i="back"><span>Go somewhere else</span><small>free</small></button></div>` : `<div class="acts">${acts.map((a, i) => `<button class="act" type="button" data-i="${i}" ${a.dis ? 'disabled' : ''}><span>${a.l}</span><small>${a.tag || ''}</small></button>`).join('')}${inNight ? '' : `<button class="act" type="button" data-i="back"><span>Go somewhere else</span><small>free</small></button>`}</div>${inNight ? '<p class="note" style="text-align:left">You are in for the night. Wind down, then sleep.</p>' : ''}`}`);
   $('sheet').querySelectorAll('.act').forEach(b => b.onclick = () => { if(b.dataset.i === 'back'){ idle(); return; } const a = acts[+b.dataset.i]; if(!a.dis) a.run(); });
   showSheet();
 }
@@ -900,9 +904,15 @@ function actions(k){
   const busy = workedToday();
   const ng = NG();
   switch(k){
-    case 'home': return [
+    case 'home': return W.slot === NIGHT ? [
+      {l:'😴 Sleep early', tag:'+45 energy', run:() => done({energy:45, peace:6}, pickL('sleep'+T(), ['You sleep like someone who paid for the bed. Because you did.','The drummer next door takes a night off. A miracle.','You dream NEPA brought light for 24 hours. You wake up refreshed and confused.']))},
+      {l:'🍿 Watch a film', tag:'+peace', run:() => done({energy:30, peace:10}, pickL('film'+T(), NG() ? ['A Nollywood film with a twist you saw coming from the opening scene. You still shout at the screen.','You start one episode. You finish four. It is 2am.'] : ['One episode, you said. The streaming app asks if you are still watching. Rude.','A film you have seen five times. It still hits.']))},
+      {l:'📱 Scroll Instagram', tag:'+peace, -sleep', run:() => done({energy:20, peace:6}, pickL('scroll'+T(), ['Two hours of reels. You now know how to make jollof in a rice cooker and you still have not called your mother.','Your old classmate just bought a car in Toronto. You close the app. You open it again.','You laugh at one skit so hard the neighbour knocks. Worth it.']))},
+      ...(isMan() ? [{l:'🎮 Play FIFA on your PS', tag:'+peace', run:() => penalties('ps', r => penResult('ps', r))}] : []),
+      ...(!isMan() ? [{l:'🎮 Play games on your phone', tag:'+peace', run:() => done({energy:25, peace:9}, pickL('pg'+T(), ['Candy Crush, level 312. You are not proud. You are not stopping.','Ludo online with your cousins. Somebody is cheating. It is you.']))}] : []),
+      ...(fam() !== 'single' ? [{l: hasKids() ? 'Evening with the children' : `Evening with your ${spouse()}`, tag:'+peace', run:() => done({energy:10, peace:12}, hasKids() ? 'Homework, a small fight over the remote, and everybody asleep on the sofa by nine.' : 'Jollof, a Nollywood film, and no talk about money for one whole evening.')}] : []),
+    ] : [
       {l:'Sleep it off', tag:'+45 energy', run:() => done({energy:45, peace:6}, pickL('sleep'+T(), ['You sleep like someone who paid for the bed. Because you did.','The drummer next door takes a night off. A miracle.','You dream NEPA brought light for 24 hours. You wake up refreshed and confused.']))},
-      ...(W.slot === NIGHT && isMan() ? [{l:'Play FIFA on your PS', tag:'+peace', run:() => penalties('ps', r => penResult('ps', r))}] : []),
       ...(fam() !== 'single' ? [{l: hasKids() ? 'Evening with the children' : `Evening with your ${spouse()}`, tag:'+peace', run:() => done({energy:10, peace:12}, hasKids() ? 'Homework, a small fight over the remote, and everybody asleep on the sofa by nine.' : 'Jollof, a Nollywood film, and no talk about money for one whole evening.')}] : []),
     ];
     case 'work': return [
