@@ -1505,6 +1505,14 @@ function friday(){
   save(); track('end-w' + rec.w + (pass ? '-pass' : '-fail'));
   showEnd(rec, {big, cls, line, owe, loan, before, extra, unlockNext, evicted, liv:living()});
 }
+/* share the week as a picture card, with the game link as the caption */
+async function shareWeek(rec){
+  const m = $('sharemsg');
+  const r = await NYHLShare.shareCard({game:`Wahala Week · ${C.name} · Week ${rec.w}`, emoji: rec.pass ? me().dance : me().stress,
+    title: rec.title, lines:[`${rec.m}: ${rec.pass ? 'paid ✅' : 'missed ❌'}`, `${money(rec.left)} left · family pressure ${'★'.repeat(rec.stars)}${'☆'.repeat(5 - rec.stars)}`],
+    url:'https://nowyouhavelanded.com/week/', caption:`Can you survive one week in ${C.name}?`, bg:'#231D40', bg2:'#0E0B1D', ink:'#F6F1FF', dim:'#B4AACF', accent:'#FFC93C', file:`wahala-week-${rec.w}`});
+  if(m && (r === 'saved' || r === 'failed')) m.textContent = r === 'saved' ? 'Card saved. Post it anywhere.' : 'Could not make the card here. Try again.';
+}
 function shareText(rec){
   const stars = '★'.repeat(rec.stars) + '☆'.repeat(5 - rec.stars);
   return `Wahala Week · ${C.name} · Week ${rec.w} ${rec.pass ? '✅' : '❌'}\n${rec.m}: ${rec.pass ? 'paid' : 'missed'} · ${money(rec.left)} left\nFamily pressure ${stars}\nSent home ${money(rec.sent)} · Respect +${rec.respect}\nnowyouhavelanded.com/week`;
@@ -1527,18 +1535,14 @@ function showEnd(rec, o){
     </div>
     ${o.unlockNext ? `<p class="who" style="color:var(--naija)">${o.unlockNext}</p>` : ''}
     ${o.evicted ? `<p><b>Three warnings.</b> ${C.landlord} changes the locks. Tomorrow you start again on a cousin's sofa, with your lessons and nothing else.</p>` : ''}
-    <button class="go" type="button" id="share">Share my week</button>
+    <button class="go" type="button" id="share">📤 Share my week</button>
     <div class="note" id="sharemsg">Week ${P.week} unlocks tomorrow. 🔥 ${P.streak}-day streak.</div>
     ${homeTipHTML()}
     <a class="small-link" href="/landed/">Also from us: Landed, a story game about life abroad</a><a class="small-link" href="/">More games by Nafeezie</a>`;
   $('over').hidden = false;
   wireHomeTip();
   if(rec.pass){ confetti(); SND.win(); } else SND.lose();
-  $('share').onclick = async () => {
-    const t = shareText(rec);
-    try{ if(navigator.share){ await navigator.share({text:t}); return; } }catch(e){ if(e && e.name === 'AbortError') return; }
-    try{ await navigator.clipboard.writeText(t); $('sharemsg').textContent = 'Copied. Paste it in your group chat.'; }catch(e){ $('sharemsg').textContent = t; }
-  };
+  $('share').onclick = () => shareWeek(rec);
 }
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1737,14 +1741,14 @@ function doneToday(){
     <p>Week ${P.week}, <b>${missionFor(P.week).title}</b> (${money(missionFor(P.week).amount + P.arrears)}), unlocks in <b>${h}h ${mm}m</b>.</p>
     <div class="recap"><div><span>Cash carried over</span><span>${money(P.cash)}</span></div><div><span>Weeks lived</span><span>${P.hist.length}</span></div><div><span>Passed</span><span>${P.hist.filter(r => r.pass).length}</span></div><div><span>Streak</span><span>🔥 ${P.streak || 1}</span></div></div>
     <div class="prog">${[['🏅 ' + myJob().promo, P.promo], ['🚗 Car fixed', P.car==='fixed'], ['🎓 Senior role', P.office], ['🏪 Own stall', P.stall]].map(([t, on]) => `<span class="${on ? 'on' : ''}">${on ? '' : '🔒 '}${t}</span>`).join('')}</div>
-    ${rec ? '<button class="go" type="button" id="share">Share my week</button><div class="note" id="sharemsg"></div>' : ''}
+    ${rec ? '<button class="go" type="button" id="share">📤 Share my week</button><div class="note" id="sharemsg"></div>' : ''}
     ${homeTipHTML()}
     <button class="small-link" type="button" id="restart2" style="background:none;border:0;text-decoration:underline">🔄 Start over from week 1</button>
     <a class="small-link" href="/landed/">Also from us: Landed, a story game about life abroad</a><a class="small-link" href="/">More games by Nafeezie</a>`;
   $('over').hidden = false;
   $('restart2').onclick = () => { $('help').click(); setTimeout(() => { const r = document.getElementById('restartok'); if(r){ r.hidden = false; r.scrollIntoView({block:'center'}); } }, 100); };
   wireHomeTip();
-  const s = $('share'); if(s) s.onclick = async () => { const t = shareText(rec); try{ if(navigator.share){ await navigator.share({text:t}); return; } }catch(e){ if(e && e.name === 'AbortError') return; } try{ await navigator.clipboard.writeText(t); $('sharemsg').textContent = 'Copied. Paste it in your group chat.'; }catch(e){ $('sharemsg').textContent = t; } };
+  const s = $('share'); if(s) s.onclick = () => shareWeek(rec);
 }
 function weekIntro(){
   const m = missionFor(P.week);
@@ -1790,5 +1794,6 @@ P = store.get();
 if(!P || !CITIES[P.city]) welcome(); else boot();
 })();
 </script>
+<script src="/share.js"></script>
 </body>
 </html>

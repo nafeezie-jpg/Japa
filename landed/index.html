@@ -3635,7 +3635,7 @@ function renderEnd(app){
     const t = document.getElementById('toast');
     if(!cardBlob){ t.textContent = "Your card is still being made. Try again in a second."; return; }
     if(cardFile && navigator.canShare && navigator.canShare({files:[cardFile]})){
-      navigator.share({files:[cardFile], text:`${S.daily ? `Today's Landing #${dailyNo(S.daily)}${S.beat!=null ? `, beat ${S.beat}% of players` : ''}. ` : ''}My verdict: ${title}.${S.rank ? ` I am #${S.rank} on this week's leaderboard.` : ''} What is yours? ${SITE}`}).catch(()=>{});
+      navigator.share({files:[cardFile], text:`My verdict: ${title}. What is yours? ${SITE}`}).catch(()=>{});
       return;
     }
     try{
@@ -4816,14 +4816,18 @@ function renderLifeEnd(app){
       ${lifeRoad(lf)}
       ${nx.done ? `<button class="primary" type="button" id="lnew">📖 Start a new life</button>` : `<p class="tm-msg" style="display:block">Your meters, your money, and every choice carry into the next chapter.</p>`}
     </div>
-    <div class="share-row lshare"><a class="sbtn wa" id="l-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(share)}">Share on WhatsApp</a><button class="sbtn" id="l-copy" type="button">Copy</button></div>
+    <div class="share-row lshare"><button class="sbtn" id="l-share" type="button">📤 Share my life so far</button></div>
     <a class="storylink" href="https://tally.so/r/q5480d" target="_blank" rel="noopener" onclick="track('story-form-life')">Lived ${c.when.toLowerCase()} abroad for real? Tell us, and it could become a scene →</a>
     <button class="primary" id="lhome" type="button">🏠 Back home</button>
     <div class="toast" id="toast" role="status"></div>
     <div class="foot small">A fictional game. Costs and situations are illustrative, not immigration or financial advice.</div>
   </div>`;
-  document.getElementById('l-wa').addEventListener('click', () => track('life-share-wa'));
-  document.getElementById('l-copy').onclick = () => { const t = document.getElementById('toast'); try{ navigator.clipboard.writeText(share).then(()=>{ t.textContent = 'Copied. Paste it anywhere.'; }).catch(()=>{ t.textContent = share; }); }catch(e){ t.textContent = share; } };
+  document.getElementById('l-share').onclick = async () => { track('life-share'); const t = document.getElementById('toast');
+    const r = await NYHLShare.shareCard({game: nx.done ? 'Landed · A whole life abroad' : `Landed · ${ch ? `Chapter ${ch}` : 'My first month'}`, emoji: '✈️',
+      title: nx.done ? end[0] : (ch ? c.title : 'My first month abroad'), lines: [`${L.town}, ${R.country}`, nx.done ? 'From arrivals to year three' : `Life score ${score}/100`],
+      url: 'https://nowyouhavelanded.com/landed/', caption: nx.done ? 'I lived a whole life abroad on Landed. What would yours be?' : 'What would you do?',
+      bg: '#14463a', bg2: '#0b2a22', ink: '#f6f0e1', dim: '#c3d3c9', accent: '#f2b33d', file: 'my-landed-life' });
+    if(r === 'saved') t.textContent = 'Card saved. Post it anywhere.'; else if(r === 'failed') t.textContent = 'Could not make the card here. Try again.'; };
   const ln = document.getElementById('lnew'); if(ln) ln.onclick = () => { try{ localStorage.removeItem(LIFE_KEY); }catch(e){} track('life-new'); fresh(); pick.lroute = null; render(); const c = document.getElementById('lifecard'); if(c) c.scrollIntoView({block:'center'}); };
   document.getElementById('lhome').onclick = () => { SFX.tap(); fresh(); pick.lroute = null; pick.daily = false; render(); scrollTo(0,0); };
 }
@@ -4843,5 +4847,6 @@ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude
 </script>
 
 <script src="/install.js"></script>
+<script src="/share.js"></script>
 </body>
 </html>

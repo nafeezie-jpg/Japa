@@ -1218,16 +1218,17 @@ function finale(){
    <p class="sub" style="margin-bottom:6px">Frames you can now use anywhere</p>
    <div class="can">${can}</div>
    <div class="row" style="justify-content:center">
-     <a class="btn gold" id="wa" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener" style="text-decoration:none">Share on WhatsApp</a>
-     <button class="btn" id="copy">Copy result</button>
+     <button class="btn gold" id="sharec">📤 Share my day</button>
      <button class="btn lite" id="again">Play again</button>
    </div>
    <button class="btn gold" id="mapb" style="width:100%;margin-top:12px">🗺️ Back to my 30 days</button>
    <p class="sub" style="margin-top:12px">${esc(curDay().next||'')}</p></div>`;
   sfx.fanfare();
   mountJamal(curDay().finale||"Day 1 done! Go sleep. Fajr is in four hours. Just kidding. Three.",'laugh');
-  $('#copy').onclick=()=>{try{navigator.clipboard.writeText(share).then(()=>toast('Copied. Go and brag.')).catch(()=>toast('Copy did not work here.'))}catch(e){toast('Copy did not work here.')}};
-  $('#wa').onclick=()=>track('share');
+  $('#sharec').onclick=async()=>{track('share');const r=await NYHLShare.shareCard({game:'Qul · Day '+st.day+' of 30 in Madinah',emoji:ic,title,
+      lines:[st.day===1?'I survived my first night in Madinah, all in Fusha.':curDay().title,'🧩 '+st.built+' sentences built · 🗣️ '+st.said+' said out loud'],
+      url:'https://nowyouhavelanded.com/qul/',caption:'I am learning to speak Arabic on Qul. Can you?',bg:'#0d5a46',bg2:'#0a3d30',ink:'#fffdf8',dim:'#cfe3da',accent:'#f3c868',file:'qul-day-'+st.day});
+    if(r==='saved')toast('Card saved. Post it anywhere.');else if(r==='failed')toast('Could not make the card here. Try again.')};
   $('#again').onclick=()=>startDay(st.day);
   $('#mapb').onclick=pathMap;
 }
@@ -1273,5 +1274,6 @@ if(synth&&st.jv!==false)gate(first);else first();
 </script>
 <script data-goatcounter="https://nowyouhavelanded.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="/install.js"></script>
+<script src="/share.js"></script>
 </body>
 </html>

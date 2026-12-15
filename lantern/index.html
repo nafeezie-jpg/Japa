@@ -359,12 +359,11 @@ function drawCard(m,d){
    <p class="src">${esc(ref)}</p>
    <div class="do"><p>${esc(C.do)}</p><button id="didb" aria-pressed="${did}">${did?'Done ✓':"I'll try"}</button></div>
    <div class="dua"><p>${esc(C.dua)}</p><button class="ameen" id="ameen" ${lit?'disabled':''}>${lit?'🏮 Lit. Ameen.':'🤲 Ameen'}</button></div>
-   <div class="share"><button id="shareImg">📷 Share as image</button><a id="wa" target="_blank" rel="noopener">WhatsApp</a></div>`;
+   <div class="share"><button id="shareImg">📤 Share today's note</button></div>`;
   $('#didb').onclick=e=>{st.did[k]=!st.did[k];save();e.target.setAttribute('aria-pressed',!!st.did[k]);e.target.textContent=st.did[k]?'Done ✓':"I'll try";if(st.did[k])say(deal('did',LANTERN_LINES.did),'happy')};
   $('#ameen').onclick=e=>{st.lit[k]=true;save();chime();e.target.disabled=true;e.target.textContent='🏮 Lit. Ameen.';$('#fanous').classList.add('lit');drawMonth();drawGarden(true);
     say(isToday?deal('ameen',LANTERN_LINES.ameen):deal('ameenPast',LANTERN_LINES.ameenPast),'laugh')};
   const text=`🏮 ${C.t}\n\n${C.ar}\n\n"${C.en}"\n(${C.src.split(':')[0]})\n\nToday: ${C.do}\n\n${C.dua} Ameen.\n\nJamila's Lantern, a daily note from Rajab to Eid:\nhttps://nowyouhavelanded.com/lantern/`;
-  $('#wa').href='https://wa.me/?text='+encodeURIComponent(text);
   $('#shareImg').onclick=()=>shareImage(C,m,d,text);
 }
 
@@ -378,7 +377,7 @@ function drawMonth(){
   document.querySelectorAll('.lamp').forEach(b=>b.onclick=()=>{drawCard(H.m,+b.dataset.d);drawMonth();$('#card').scrollIntoView({behavior:'smooth',block:'start'})});
 }
 
-/* share today's card as a picture for WhatsApp status */
+/* share today's card as a picture, with the Lantern link as its caption */
 async function shareImage(C,m,d,text){
   try{
     await document.fonts.load('64px Amiri');await document.fonts.load('600 40px Fraunces');
@@ -401,9 +400,9 @@ async function shareImage(C,m,d,text){
     x.fillStyle='#f6efe0';x.font='30px Rubik, sans-serif';x.fillText("Jamila's Lantern · nowyouhavelanded.com/lantern",W/2,Math.min(Hh-40,top+h+110));
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));
     const file=new File([blob],`jamilas-lantern-${L.months[m].name}-${d}.png`.replace(/[^\w.-]/g,''),{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:"Jamila's Lantern"});return}
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:"Today's note from Jamila's Lantern. Light yours: https://nowyouhavelanded.com/lantern/"})}catch(err){if(!err||err.name!=='AbortError')throw err}return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();toast('Image saved. Post it to your status!');
-  }catch(e){if(e&&e.name==='AbortError')return;toast('Could not make the image here. Try the WhatsApp button.')}
+  }catch(e){if(e&&e.name==='AbortError')return;toast('Could not make the image here. Try again in a moment.')}
 }
 function wrap(x,t,cx,y,maxW,lh,draw){
   const words=String(t).split(' ');let line='';x.textAlign='center';
