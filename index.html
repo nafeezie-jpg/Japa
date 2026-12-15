@@ -71,9 +71,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
 .row:hover{background:#ffffff08}
 .row .dot{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
 .dest{display:flex;flex-wrap:nowrap;gap:2px;overflow:hidden}
-.dest i{font:900 clamp(22px,4.6vw,38px)/1 "Big Shoulders Display",Impact,sans-serif;font-style:normal;color:var(--yellow);background:linear-gradient(180deg,var(--flap) 0 49%,#00000066 49% 51%,var(--flap) 51%);border-radius:4px;width:.78em;height:1.22em;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.dest i{font:900 clamp(17px,4.2vw,38px)/1 "Big Shoulders Display",Impact,sans-serif;font-style:normal;color:var(--yellow);background:linear-gradient(180deg,var(--flap) 0 49%,#00000066 49% 51%,var(--flap) 51%);border-radius:4px;width:.7em;height:1.22em;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .dest i.sp{background:transparent;width:.34em}
-.game-name{display:block;font-size:14px;color:var(--dim);margin-top:6px}
+.game-name{display:block;font-size:14px;line-height:1.35;color:var(--dim);margin-top:6px}
 .status{font:700 clamp(14px,2vw,17px)/1.1 "Big Shoulders Display",sans-serif;letter-spacing:.04em;color:var(--c);text-align:right;white-space:nowrap}
 .status small{display:block;font:500 12px Rubik,sans-serif;letter-spacing:0;color:var(--dim);margin-top:4px}
 .status.blink{animation:blink 1.6s steps(1) infinite}
@@ -130,25 +130,25 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
 </div>
 
 <header class="wrap hero">
-  <h1>Where are you going today?</h1>
-  <p>Short, free games about real life, abroad and at home. Pick a journey and board it.</p>
+  <h1>Four games. Pick yours.</h1>
+  <p>Each one is its own game: a story about life abroad, a week of hustle, Arabic you speak out loud, and a daily du'a until Eid. All free.</p>
   <div class="save" id="save" hidden><button id="saveBtn">📲 Save the games to my phone</button><small>Free. One tap away, like an app.</small></div>
 
   <nav class="board" aria-label="Games">
     <div class="bhead"><span>Departures</span><span class="clock" id="clock"></span></div>
-    <a class="row" href="/landed/" onclick="track('board-landed')" style="--c:#f2b33d" data-dest="Toronto|London|Houston|Berlin|Dublin|Paris|Calgary|Manchester">
-      <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">Landed</span></span>
-      <span class="status blink">Boarding<small>New landing today</small></span></a>
-    <a class="row" href="/week/" onclick="track('board-week')" style="--c:#ff8a3d" data-dest="Lagos|Abuja|Kano|Ibadan|Houston|London">
-      <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">Wahala Week</span></span>
-      <span class="status">On time<small>One week, one bill</small></span></a>
-    <a class="row" href="/qul/" onclick="track('board-qul')" style="--c:#3fd39a" data-dest="Madinah|Makkah|Cairo|Amman|Doha|Muscat|Rabat|Dubai|Khartoum|Tunis">
-      <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">Qul</span></span>
-      <span class="status">30 days<small>Speak Arabic</small></span></a>
-    <a class="row" href="/lantern/" onclick="track('board-lantern')" style="--c:#f3d48a" data-dest="Rajab|Sha'ban|Ramadan|Eid">
-      <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">Jamila's Lantern</span></span>
+    <a class="row" href="/landed/" onclick="track('board-landed')" style="--c:#f2b33d" data-dest="Landed">
+      <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">A story game: your first 30 days abroad</span></span>
+      <span class="status">Story<small>New day daily</small></span></a>
+    <a class="row" href="/week/" onclick="track('board-week')" style="--c:#ff8a3d" data-dest="Wahala Week">
+      <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">A money game: survive one week, pay one bill</span></span>
+      <span class="status">Money<small>Lagos and beyond</small></span></a>
+    <a class="row" href="/qul/" onclick="track('board-qul')" style="--c:#3fd39a" data-dest="Qul">
+      <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">Arabic lessons: learn to speak Fusha out loud</span></span>
+      <span class="status">Arabic<small>30 short days</small></span></a>
+    <a class="row" href="/lantern/" onclick="track('board-lantern')" style="--c:#f3d48a" data-dest="Lantern">
+      <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">Jamila's Lantern: a daily verse and du'a until Eid</span></span>
       <span class="status" id="lanStatus">Daily<small>Rajab to Eid</small></span></a>
-    <p class="hint">Tap a flight to board. Every journey is free and plays in your browser.</p>
+    <p class="hint">Tap a game to play. Each one is separate and free.</p>
   </nav>
 </header>
 
@@ -279,7 +279,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
       setTimeout(function tick(){if(++n>=stop){c.textContent=ch;return}c.textContent=FL[(Math.random()*FL.length)|0];setTimeout(tick,45)},delay)});
   }
   rows.forEach((r,k)=>{const list=r.dataset.dest.split('|'),el=r.querySelector('.dest');let j=0;paint(el,list[0],k*180);
-    r.setAttribute('aria-label',r.querySelector('.game-name').textContent+', to '+list.join(', '));
+    r.setAttribute('aria-label',list[0]+'. '+r.querySelector('.game-name').textContent);
     if(list.length>1&&!reduce)setInterval(()=>{j=(j+1)%list.length;paint(el,list[j],0)},5200+k*900)});
   const clock=document.getElementById('clock');const tick=()=>{clock.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,20000);
   /* the lantern's live countdown to Ramadan */
