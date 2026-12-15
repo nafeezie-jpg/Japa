@@ -85,5 +85,12 @@
     sheet.innerHTML = `<div class="ii" role="dialog" aria-modal="true"><h3>All set</h3><p>${t}</p><div class="ii-row"><button class="ii-go" data-close>Great</button></div></div>`;
     document.body.appendChild(sheet); requestAnimationFrame(() => sheet.classList.add('on'));
     sheet.addEventListener('click', e => { if(e.target === sheet || e.target.closest('[data-close]')) close(); }); }
+  /* opening any game clears the red number on the home-screen icon */
+  async function clearBadge(){
+    try{ if(navigator.clearAppBadge) await navigator.clearAppBadge(); }catch(e){}
+    try{ const c = await caches.open('nyhl-prefs'); await c.put('/__badge', new Response('{"n":0}', {headers:{'Content-Type':'application/json'}})); }catch(e){}
+  }
+  clearBadge();
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') clearBadge(); });
   window.installInfo = { isIOS, isAndroid, inApp, browser, standalone, ready: () => !!evt };
 })();

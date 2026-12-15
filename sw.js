@@ -27,6 +27,15 @@ function lanternLine(){
   }
   return null;   // the lantern rests
 }
+/* the red number on the home-screen icon: one more for each nudge not yet opened */
+async function bumpBadge(){
+  try{
+    const c = await caches.open('nyhl-prefs'), r = await c.match('/__badge');
+    const n = (r ? (await r.json()).n || 0 : 0) + 1;
+    await c.put('/__badge', new Response(JSON.stringify({n}), {headers:{'Content-Type':'application/json'}}));
+    if(self.navigator && self.navigator.setAppBadge) await self.navigator.setAppBadge(n);
+  }catch(e){}
+}
 async function prefs(){
   try{ const r = await (await caches.open('nyhl-prefs')).match('/__prefs/lantern'); return r ? await r.json() : {}; }catch(e){ return {}; }
 }
@@ -40,6 +49,7 @@ self.addEventListener('push', e => {
     data: {url: d.url || '/?source=push'}
   });
   e.waitUntil((async () => {
+    await bumpBadge();
     const p = await prefs();
     if(!p.lantern) return landing();
     const line = lanternLine();
