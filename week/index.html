@@ -177,6 +177,7 @@ a{color:var(--gold)}
 .big.lose{color:var(--bad);text-shadow:0 4px 0 #6A1020}
 .big.plain{color:var(--ink);text-shadow:0 4px 0 #3A3160}
 .sub{font-family:var(--display);font-size:15px}
+.punch{margin:8px 0 6px}.punch .p1{font-family:var(--display);font-size:20px;line-height:1.3;margin:0 0 8px}.punch .p2{font-size:15px;opacity:.85;margin:0}
 .recap{background:var(--deep);border:1px solid var(--road);border-radius:14px;padding:12px;display:grid;gap:6px;text-align:left;font-size:14px}
 .recap div{display:flex;justify-content:space-between;gap:10px}
 .recap span:last-child{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
@@ -619,7 +620,7 @@ function moodFx(fx){ const m = me(), good = (fx.cash || 0) > 0 || (fx.peace || 0
 function freshLife(city){ return {v:1, city, week:1, cash:Math.round((CITIES[city].ng ? 350 : 700) * CITIES[city].k / (CITIES[city].ng ? 500 : 5)) * (CITIES[city].ng ? 500 : 5), owed:0, arrears:0, car:'old', boss:0, promo:false, school:0, office:false, mama:0, stall:false, warnings:0, last:'', done:'', streak:0, lives:1, hist:[], seen:{}}; }
 function freshWeek(){
   const reqs = shuffleL('req' + P.week, REQUESTS().concat(famRequests())).filter(r => !((r.proof || r.guest) && P.week < 2));
-  W = {day:0, slot:0, energy:100, peace:60, stars:Math.min(2, Math.floor(P.warnings)), at:'home', inbox:[], queue:reqs, log:{shifts:0, rides:0, sent:0, ignored:0, earned:0}, bet:false, hustle:false, statusN:0, borrowed:0};
+  W = {day:0, slot:0, energy:100, peace:60, stars:Math.min(2, Math.floor(P.warnings)), at:'home', inbox:[], queue:reqs, log:{shifts:0, rides:0, sent:0, ignored:0, earned:0, acts:[]}, bet:false, hustle:false, statusN:0, borrowed:0};
 }
 function save(){ store.set(P); }
 
@@ -874,7 +875,7 @@ function visit(k){
   const kd = KINDS[KIND[k] || 'errand'];
   const grid = k === 'gigs';
   sheet(`${youHTML(k, (myName || 'You') + ' at ' + p.nm.toLowerCase())}<span class="kindtag" style="color:${kd[2]}">${kd[0]} ${kd[1].toUpperCase()}</span><h2>${p.ic} ${p.title}</h2><p class="who">${p.who}</p>${grid ? `<div class="giggrid">${acts.map((a, i) => { const [ic, ...nm] = a.l.split(' '); return `<button class="act gig" type="button" data-i="${i}" ${a.dis ? 'disabled' : ''}><span class="gi">${ic}</span><b>${nm.join(' ').replace(/ \(cooking game\)/, '')}</b><small>${a.tag || ''}</small></button>`; }).join('')}</div><div class="acts"><button class="act" type="button" data-i="back"><span>Go somewhere else</span><small>free</small></button></div>` : `<div class="acts">${acts.map((a, i) => `<button class="act" type="button" data-i="${i}" ${a.dis ? 'disabled' : ''}><span>${a.l}</span><small>${a.tag || ''}</small></button>`).join('')}${inNight ? '' : `<button class="act" type="button" data-i="back"><span>Go somewhere else</span><small>free</small></button>`}</div>${inNight ? '<p class="note" style="text-align:left">You are in for the night. Wind down, then sleep.</p>' : ''}`}`);
-  $('sheet').querySelectorAll('.act').forEach(b => b.onclick = () => { if(b.dataset.i === 'back'){ idle(); return; } const a = acts[+b.dataset.i]; if(!a.dis) a.run(); });
+  $('sheet').querySelectorAll('.act').forEach(b => b.onclick = () => { if(b.dataset.i === 'back'){ idle(); return; } const a = acts[+b.dataset.i]; if(!a.dis){ (W.log.acts = W.log.acts || []).push(String(a.l)); a.run(); } });
   showSheet();
 }
 const T = () => W.day + '-' + W.slot;
@@ -1359,7 +1360,7 @@ function penResult(mode, r){
 
 function choice(text, opts){
   sheet(`<p>${text}</p><div class="acts">${opts.map((o, i) => `<button class="act" type="button" data-i="${i}"><span>${o.l}</span></button>`).join('')}</div>`);
-  $('sheet').querySelectorAll('.act').forEach(b => b.onclick = () => opts[+b.dataset.i].run());
+  $('sheet').querySelectorAll('.act').forEach(b => b.onclick = () => { (W.log.acts = W.log.acts || []).push(String(opts[+b.dataset.i].l)); opts[+b.dataset.i].run(); });
   showSheet();
 }
 function apply(fx){
@@ -1487,6 +1488,49 @@ function phone(){
 function backToMap(){ const n = $('next'); n.textContent = 'Back to the map'; n.onclick = () => { pins(); hud(); idle(); }; }
 
 /* ---------- Friday ---------- */
+/* ---------- Punchlines: the end of the week roasts what you actually did ---------- */
+function weekPunch(pass, left){
+  const acts = (W.log.acts || []).join(' | ').toLowerCase(), n = k => (acts.match(new RegExp(k, 'g')) || []).length, L = W.log;
+  const cands = [
+    [L.rides >= 4, 5, '🚗', 'You drove Ryde so much, your car now knows the city better than you do.'],
+    [L.shifts >= 5, 5, '🥵', 'Five shifts in one week. Your boss knows your name. Your family has forgotten your face.'],
+    [L.shifts <= 1, 4, '🛌🏾', 'One shift all week. Bold strategy. Let us see how the landlord feels about it.'],
+    [L.sent >= A(150), 5, '🏧', 'You sent money every time somebody asked. You are the family ATM, and the ATM is low on cash.'],
+    [L.ignored >= 3, 5, '👀', `You left ${L.ignored} family messages on read. The village has been informed.`],
+    [!!W.bet, 6, '🎲', 'You placed a bet. The bet did not place you anywhere good.'],
+    [W.borrowed > 0, 6, '🦈', 'You borrowed from the loan shark. He now sends you "good morning" messages.'],
+    [n('instagram') > 0, 4, '📱', 'You scrolled Instagram at night. Now you want a car, a house and a whole new life.'],
+    [n('watch a film') > 0, 4, '🍿', 'You watched films at night. The streaming app should be paying your rent.'],
+    [n('fifa') > 0, 4, '🎮', 'You played FIFA till midnight. Your team is in the Champions League. Your rent is in danger.'],
+    [n('games on your phone') > 0, 4, '🍬', 'Candy Crush at night. Level 400 and still behind on rent.'],
+    [n('sleep') >= 3, 4, '😴', 'You slept early almost every night. Rich in rest, poor in money.'],
+    [n('sunday service') + n('jumat') > 0, 3, '🙏🏾', 'You went to prayers and still found a way to network. Kingdom business.'],
+    [n('agbo') > 0, 5, '🌿', 'You treated your fever with agbo and vibes. It worked. Please do not try that again.'],
+    [n('hospital') > 0, 4, '🏥', 'You went to the hospital. The bill made you sicker than the fever.'],
+    [n('go to class') > 0, 4, '📚', 'Night classes after work. Future you is grateful. Present you is asleep on the bus.'],
+    [n('open your stall') > 0, 4, '🏪', 'Your stall is moving. Mama Ngozi now tells everybody you are her student.'],
+    [n('5-aside') > 0, 3, '⚽', 'You played 5-aside. You scored once and have talked about it every day since.'],
+    [n('spray money') > 0, 4, '💃🏾', 'You sprayed money at the party. The pictures are lovely. Your wallet is in mourning.'],
+    [n('ayo') > 0, 3, '🎯', 'You beat Baba Sule at Ayo. He has demanded a rematch every day since.'],
+    [n('argue about football') > 0, 3, '🗣️', 'You argued about football till late. You lost the argument and two hours of sleep.'],
+    [n('generator') > 0, 3, '⛽', 'You bought fuel for the generator. NEPA brought light the very next hour. Of course.'],
+    [n('youtube it') > 0, 4, '🔧', 'You fixed the car with a YouTube video. It works. Nobody knows how. Including you.'],
+    [n('no thank you, ma') > 0, 3, '🙅🏾‍♀️', 'You said "no thank you, Ma" to an aunty. Brave. Very brave.'],
+    [pass && left >= A(400), 5, '😎', 'Bill paid with money left over. Sapa is looking for you and cannot find you.'],
+    [pass && left < A(40), 4, '🫠', 'Bill paid with almost nothing left. You are surviving on vibes and the last sachet of Milo.'],
+    [!pass, 5, '📝', 'You came up short. The landlord has added you to his prayer points, and not the nice ones.'],
+    [W.peace < 30, 4, '😮‍💨', 'The bill is sorted, but your peace has packed its bag.'],
+    [W.energy < 25, 3, '🔋', 'You ended the week running on fumes and Lipton.'],
+    [W.stars >= 4, 4, '📞', 'Family pressure at four stars. Your phone rings and your heart drops.'],
+    [true, 1, '🏆', 'Another week survived. In this economy, that is a trophy.'],
+    [true, 1, '🧮', 'You did the maths, the maths did you back, and you are still standing.']
+  ];
+  let seen = []; try{ seen = JSON.parse(localStorage.getItem('nyhl.week.punch') || '[]'); }catch(e){}
+  const seed = String(Date.now() >> 16), hs = t => { let h = 0; for(const ch of seed + t) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
+  const ok = cands.filter(c => c[0]).map(c => ({w: c[1] + (hs(c[3]) % 100) / 100 - (seen.includes(c[3]) ? 3 : 0), ic: c[2], t: c[3]})).sort((a, b) => b.w - a.w).slice(0, 2);
+  try{ localStorage.setItem('nyhl.week.punch', JSON.stringify(ok.map(o => o.t).concat(seen).slice(0, 40))); }catch(e){}
+  return ok;
+}
 function friday(){
   const m = missionFor(P.week), extra = [];
   if(famShare()){ apply({cash:famShare()}); extra.push([`Your ${spouse()}'s share of the house`, famShare()]); }
@@ -1500,7 +1544,7 @@ function friday(){
     const left = P.cash;
     title = m.id === 'renewal' ? 'ONE MORE YEAR OF ROOF' : left >= A(400) ? (NG() ? 'SAPA CANNOT CATCH ME' : 'ABROAD STRATEGIST') : W.peace < 30 ? 'HUSTLE WITHOUT PEACE' : W.log.sent >= A(150) ? 'GENEROUS AND STILL STANDING' : m.id === 'rent' ? 'RENT PAID' : 'BILL PAID';
     big = 'MISSION PASSED'; cls = 'win';
-    line = left >= A(400) ? 'Paid, with money left to breathe. People are starting to ask you for advice.' : 'Paid. It was tight, but it is done.';
+    line = '';   // the punchlines say it now
   } else {
     // the loan shark collects first, everything else goes to the bill, and only the gap rolls over with a late fee
     const gap = owe + loan - before; P.cash = 0; P.owed = 0;
@@ -1511,7 +1555,8 @@ function friday(){
   }
   const evicted = !pass && P.warnings >= 3;
   const respect = Math.max(0, Math.round((pass ? 50 : 10) + Math.max(0, P.cash) / (20 * C.k) + W.peace / 3 - W.stars * 4));
-  const rec = {w:P.week, pass, left:Math.round(P.cash), stars:W.stars, sent:Math.round(W.log.sent), title, respect, d:today(), m:m.title};
+  const pl = weekPunch(pass, P.cash);
+  const rec = {w:P.week, pass, left:Math.round(P.cash), stars:W.stars, sent:Math.round(W.log.sent), title, respect, d:today(), m:m.title, punch:pl.map(p => p.ic + ' ' + p.t)};
   P.hist.push(rec); P.hist = P.hist.slice(-60);
   const y = new Date(Date.now() - 864e5), yk = y.getFullYear() + '-' + String(y.getMonth()+1).padStart(2,'0') + '-' + String(y.getDate()).padStart(2,'0');
   P.streak = P.done === yk ? (P.streak || 0) + 1 : 1;
@@ -1526,7 +1571,7 @@ function friday(){
 async function shareWeek(rec){
   const m = $('sharemsg');
   const r = await NYHLShare.shareCard({game:`Wahala Week · ${C.name} · Week ${rec.w}`, emoji: rec.pass ? me().dance : me().stress,
-    title: rec.title, lines:[`${rec.m}: ${rec.pass ? 'paid ✅' : 'missed ❌'}`, `${money(rec.left)} left · family pressure ${'★'.repeat(rec.stars)}${'☆'.repeat(5 - rec.stars)}`],
+    title: rec.punch && rec.punch[0] ? rec.punch[0].replace(/^\S+\s/, '') : rec.title, lines:[`${rec.m}: ${rec.pass ? 'paid ✅' : 'missed ❌'}`, `${money(rec.left)} left · family pressure ${'★'.repeat(rec.stars)}${'☆'.repeat(5 - rec.stars)}`],
     url:'https://nowyouhavelanded.com/week/', caption:`Can you survive one week in ${C.name}?`, bg:'#231D40', bg2:'#0E0B1D', ink:'#F6F1FF', dim:'#B4AACF', accent:'#FFC93C', file:`wahala-week-${rec.w}`});
   if(m && (r === 'saved' || r === 'failed')) m.textContent = r === 'saved' ? 'Card saved. Post it anywhere.' : 'Could not make the card here. Try again.';
 }
@@ -1538,8 +1583,8 @@ function showEnd(rec, o){
   $('obox').innerHTML = `<div class="eyebrow">WEEK ${rec.w} · ${rec.m}</div>
     <div style="font-size:56px;line-height:1" aria-hidden="true">${rec.pass ? me().dance : me().stress}</div>
     <div class="big ${o.cls}">${o.big}</div>
-    <div class="sub">${rec.title}</div>
-    <p>${o.line}</p>
+    ${rec.punch && rec.punch.length ? `<div class="punch">${rec.punch.map((p, i) => i ? `<p class="p2">${p}</p>` : `<p class="p1">${p}</p>`).join('')}</div>` : `<div class="sub">${rec.title}</div>`}
+    ${o.line ? `<p>${o.line}</p>` : ''}
     <div class="recap">
       ${o.extra.map(([t, v]) => `<div><span>${t}</span><span>${v >= 0 ? '+' : ''}${money(v)}</span></div>`).join('')}
       <div><span>Cash on Sunday night</span><span>${money(o.before)}</span></div>

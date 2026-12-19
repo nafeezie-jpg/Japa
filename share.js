@@ -37,7 +37,8 @@
       let y = 0;
       if(o.emoji){ x.font = '150px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif'; if(draw) x.fillText(o.emoji, W / 2, y + 150); y += 200; }
       x.fillStyle = o.accent; x.font = `900 46px ${FONT}`; if(draw) x.fillText(o.game, W / 2, y + 46); y += 90;
-      x.fillStyle = o.ink; x.font = `900 104px ${FONT}`; y = wrap(x, o.title, W / 2, y + 96, W - 160, 104, draw) + 20;
+      const ts = o.title.length > 60 ? 64 : o.title.length > 30 ? 80 : 104;
+      x.fillStyle = o.ink; x.font = `900 ${ts}px ${FONT}`; y = wrap(x, o.title, W / 2, y + ts * .92, W - 160, ts, draw) + 20;
       x.fillStyle = o.dim || o.ink; x.font = '500 40px system-ui, sans-serif';
       for(const l of (o.lines || []).filter(Boolean)) y = wrap(x, l, W / 2, y + 40, W - 200, 54, draw) + 6;
       return y;
