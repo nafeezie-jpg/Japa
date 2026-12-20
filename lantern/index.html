@@ -305,8 +305,12 @@ function drawDate(vm,vd){
   $('#date').innerHTML=`<small>${esc(M.name)} ${H.d}, ${H.y} AH · ${esc(M.line)}</small><b>Day ${H.d} of ${esc(M.name)}</b><span>${esc(line)}</span>`;
 }
 /* lines come from shuffled decks, so Jamila never says the same thing twice in a row */
-const decks={};
-function deal(name,arr){let d=decks[name];if(!d||!d.left.length){const last=d&&d.last;let a=arr.slice().sort(()=>Math.random()-.5);if(a.length>1&&a[0]===last)a.push(a.shift());d=decks[name]={left:a,last}}const t=d.left.shift();d.last=t;return t}
+/* Jamila's reactions come from shuffled decks that are saved on the phone, so she works through every
+   line across the days before any line comes back (the deck used to reset each time the page opened). */
+let decks={};try{decks=JSON.parse(localStorage.getItem('lantern.decks')||'{}')||{}}catch(e){decks={}}
+function deal(name,arr){let d=decks[name];if(d&&d.left)d.left=d.left.filter(t=>arr.includes(t));
+  if(!d||!d.left||!d.left.length){const last=d&&d.last;const a=arr.slice().sort(()=>Math.random()-.5);if(a.length>1&&a[0]===last)a.push(a.shift());d=decks[name]={left:a,last}}
+  const t=d.left.shift();d.last=t;try{localStorage.setItem('lantern.decks',JSON.stringify(decks))}catch(e){}return t}
 
 /* Jamila's gentle greeting */
 const HELLO=[
