@@ -321,3 +321,9 @@ Continuity shipped early, on 3 Nov. The Return Ticket should now be a later-mont
 - Voice later: Nafeezie will record these as herself (not as Jamila).
 - 20 Dec 2026: Nafeezie wants flowing sentences joined with conjunctions, not chains of short statements, in everything written for the games. All Landed and Wahala Week punchlines were rewritten as one flowing sentence each.
 - Lantern repeats: decks now persist in localStorage ('lantern.decks'), so Jamila works through every line across days before any repeats. Pools grew to 32 Done, 30 Ameen and 8 past-day Ameen lines. The 44 new lines are listed as "batch3" in lantern/voice/lines.json and still need recording (they show as text until then).
+
+## My Hifz (21 Dec 2026)
+- /hifz/ is Nafeezie's private Quran memorization companion at a quiet link (noindex, not on the front page yet). Five minutes a day: something new (next few ayat of the current surah), something recent (last 10 ayat learned) and something old (the least recently reviewed surah, about a page at a time). No scores or streaks. Progress lives only in localStorage 'hifz.v1' with a JSON backup download and restore.
+- Surah data (names, ayah counts, Madani mushaf pages, juz) comes from the quran-meta npm package, checked against 6,236 ayat. Text and recitation open on quran.com.
+- New-surah order: Al-Fatiha, Juz Amma from An-Nas upward, Juz Tabarak, then Al-Kahf, Yasin, Ar-Rahman, Al-Waqi'ah, then the rest from the back. Any surah can be picked with Learn next.
+- Themes tab: tag any ayah with life themes (Provision, Leaving home, Patience, Grief and loss and so on, plus custom) and a note. This is meant to grow into a public map of the Quran by parts of life, with a diaspora angle, once checked against tafsir.
