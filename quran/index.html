@@ -65,9 +65,12 @@ header{background:var(--night);color:var(--paper);padding:14px 0 18px}
 .s .n{width:26px;color:var(--soft);font-size:13px;text-align:right;flex:none}
 .s .nm{flex:1}
 .s .nm small{display:block;color:var(--soft);font-size:13px}
-.s .st{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;font-size:13px;min-width:86px;flex:none}
-.st.k1{background:#fbefd3;border-color:#ecd39a;color:#7a560f;font-weight:700}
-.st.k2{background:var(--okbg);border-color:#b9d8c6;color:var(--green);font-weight:700}
+.seg{display:flex;gap:6px;padding:0 0 12px 36px;border-bottom:1px solid var(--line)}
+.seg button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 4px;font-size:14px}
+.seg button[aria-pressed=true]{font-weight:700;color:#fff;background:var(--soft);border-color:var(--soft)}
+.seg button.l1[aria-pressed=true]{background:#d39a2a;border-color:#d39a2a}
+.seg button.l2[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.sheet .s{border-bottom:0;padding-bottom:4px}
 .sheet{position:fixed;inset:0;background:#0007;z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--paper);width:100%;max-width:600px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 30px}
 .sheet h3{font-family:Fraunces,serif;font-size:22px;margin:0 0 4px}
@@ -360,16 +363,16 @@ function finish(){
 
 /* ---------- my surahs ---------- */
 function surahSheet(){
-  const row=n=>{const x=M(n),k=known(n),lv=k>=x[4]?2:k>0?1:0;return `<li class="s"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${x[4]} ayat${n===curMem()?' · learning now':lv<2?` · <button class="link" data-learn="${n}">learn this next</button>`:''}</small></span><span class="qr" style="font-size:19px;line-height:1.6">${esc(x[3])}</span><button class="st k${lv}" data-cy="${n}">${['Not yet','Some','All of it'][lv]}</button></li>`+(lv===1?`<li class="partial">I know up to ayah <input type="number" min="1" max="${x[4]-1}" value="${k}" data-k="${n}" inputmode="numeric"> of ${x[4]}</li>`:'')};
+  const row=n=>{const x=M(n),k=known(n),lv=k>=x[4]?2:k>0?1:0;return `<li class="s"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${x[4]} ayat${n===curMem()?' · learning now':lv<2?` · <button class="link" data-learn="${n}">learn this next</button>`:''}</small></span><span class="qr" style="font-size:19px;line-height:1.6">${esc(x[3])}</span></li><li class="seg">${['Not yet','Some','All of it'].map((t,i)=>`<button class="l${i}" aria-pressed="${lv===i}" data-set="${n}" data-lv="${i}">${t}</button>`).join('')}</li>`+(lv===1?`<li class="partial">I know up to ayah <input type="number" min="1" max="${x[4]-1}" value="${k}" data-k="${n}" inputmode="numeric"> of ${x[4]}</li>`:'')};
   const grp=(t,a)=>`<h3 style="font-size:17px;margin:16px 0 2px">${t}</h3><ul class="list">${a.map(row).join('')}</ul>`;
   const r=(a,b,step=1)=>{const o=[];for(let n=a;step>0?n<=b:n>=b;n+=step)o.push(n);return o};
   const sh=document.createElement('div');sh.className='sheet';
-  sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My surahs</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div><p class="hint">Tap a surah once for "Some" and again for "All of it". Surahs you know go into your review lessons, so they stay strong.</p>${grp('Juz Amma, 78 to 114',r(78,114))}${grp('Juz Tabarak, 67 to 77',r(67,77))}${grp('Everything else',r(1,66))}</div>`;
+  sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My surahs</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div><p class="hint">For each surah, tap how much you already know. If you pick "Some", type the last ayah you are sure of. Surahs you know go into your review lessons, so they stay strong.</p>${grp('Juz Amma, 78 to 114',r(78,114))}${grp('Juz Tabarak, 67 to 77',r(67,77))}${grp('Everything else',r(1,66))}</div>`;
   document.body.append(sh);
   const redraw=()=>{const y=sh.firstChild.scrollTop;sh.remove();surahSheet();$('.sheet>div').scrollTop=y};
-  sh.onclick=e=>{const c=e.target.closest('[data-cy]'),l=e.target.closest('[data-learn]');
+  sh.onclick=e=>{const c=e.target.closest('[data-set]'),l=e.target.closest('[data-learn]');
     if(e.target===sh||e.target.id==='shx'){sh.remove();save();drawHome();return}
-    if(c){const n=+c.dataset.cy,x=M(n),r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0},lv=r.k>=x[4]?2:r.k>0?1:0;r.k=lv===0?Math.max(1,Math.floor(x[4]/3)):lv===1?x[4]:0;save();redraw()}
+    if(c){const n=+c.dataset.set,x=M(n),r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0},v=+c.dataset.lv,lv=r.k>=x[4]?2:r.k>0?1:0;if(v!==lv){r.k=v===0?0:v===2?x[4]:Math.max(1,Math.floor(x[4]/3))}save();redraw()}
     if(l){st.cur=+l.dataset.learn;save();toast(`${M(st.cur)[1]} is next on your path.`);redraw()}};
   sh.onchange=e=>{const i=e.target.closest('[data-k]');if(!i)return;const n=+i.dataset.k;st.mem[n].k=Math.max(1,Math.min(M(n)[4],parseInt(i.value)||1));save();redraw()};
 }
