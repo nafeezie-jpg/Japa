@@ -150,6 +150,9 @@ header{background:var(--night);color:var(--paper);padding:14px 0 18px}
 .refl{border-top:1px solid var(--line);padding:10px 0}
 .refl p{margin:4px 0;white-space:pre-wrap}
 .refl .rq{color:var(--green);font-style:italic;font-size:14px}
+.code{font:700 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:2px;text-align:center;background:#fff;border:2px dashed var(--gold);border-radius:14px;padding:14px 8px;color:var(--green)}
+.cin{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:600 18px ui-monospace,Menlo,monospace;letter-spacing:1px;text-transform:uppercase;background:#fff}
+.keep{display:block;width:100%;margin:12px 0 0;text-align:start;border:1px solid #b9d8c6;background:var(--okbg);color:var(--green);border-radius:14px;padding:10px 14px;font-size:14px}
 .win{text-align:center;padding-top:6vh}
 .win .big{font-size:84px;line-height:1;animation:pop .6s}
 .win h2{font-family:Fraunces,serif;font-size:30px;margin:12px 0 4px}
@@ -174,6 +177,7 @@ footer{color:var(--soft);font-size:12px;text-align:center;padding:24px 0 40px;li
 <main class="wrap">
   <div class="status" id="status"></div>
   <div class="homeac"><span>Recitation</span><div id="hac"></div></div>
+  <button class="keep" id="keepCode" hidden>☁️ Your progress now saves to the cloud. <b>Tap to keep your code</b> so a new phone can bring it all back.</button>
 
   <section class="path" hidden><!-- reading path paused 22 Dec 2026: Nafeezie reads in other apps. Remove hidden to bring it back. -->
     <div class="k">Path 1 · Read the whole Quran</div>
@@ -195,7 +199,7 @@ footer{color:var(--soft);font-size:12px;text-align:center;padding:24px 0 40px;li
 </main>
 
 <footer class="wrap">
-  Progress is saved on this phone. <button class="link" id="exp">Download a backup</button> · <button class="link" id="imp">Restore</button><input type="file" id="impf" accept="application/json" hidden><br>
+  <button class="link" id="cloud" style="font-size:13px">☁️ Cloud save</button><br>Or keep a file: <button class="link" id="exp">Download a backup</button> · <button class="link" id="imp">Restore</button><input type="file" id="impf" accept="application/json" hidden><br>
   Arabic: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation: Mishary Alafasy and Abdur-Rahman As-Sudais (EveryAyah).
 </footer>
 
@@ -225,7 +229,48 @@ let st={reflections:[],streak:0,best:0,last:null,shields:0,days:{},shieldDays:{}
 try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 /* bring over what was marked on the earlier hifz page */
 try{if(!localStorage.getItem(KEY)){const h=JSON.parse(localStorage.getItem('hifz.v1'));if(h&&h.s)for(const n in h.s)if(h.s[n].k>0)st.mem[n]={k:h.s[n].k,r:h.s[n].r||null,p:0}}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}cloudSoon()}
+
+/* ---------- cloud save (supabase/quran_saves.sql): progress is copied to the cloud under a private code ---------- */
+const SB_URL='https://mydzixaknqldrcfakirn.supabase.co',SB_KEY='sb_publishable_lCKhdnVQ7-z5mv1iC565ow_EQr3H2Mk';
+const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>{const r=crypto.getRandomValues(new Uint8Array(12));return[...r].map(x=>ABC[x%32]).join('')};
+const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const showCode=c=>c.replace(/(.{4})(.{4})(.{4})/,'$1-$2-$3');
+let cloud={state:'idle',timer:null};
+if(!st.sync||!/^[A-HJ-NP-Z2-9]{12}$/.test(st.sync.code))st.sync={code:newCode(),last:null,kept:false};
+async function rpc(fn,body,keepalive){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',keepalive:!!keepalive,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.status===404)throw Object.assign(new Error('off'),{off:1});if(!r.ok)throw new Error('http '+r.status);return r.json()}
+function cloudSoon(){clearTimeout(cloud.timer);cloud.timer=setTimeout(cloudNow,3000)}
+async function cloudNow(keepalive){clearTimeout(cloud.timer);if(!navigator.onLine){cloud.state='offline';cloudLine();return}
+  try{cloud.state='saving';cloudLine();await rpc('quran_save',{p_code:st.sync.code,p_data:st},keepalive);st.sync.last=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}cloud.state='ok'}
+  catch(e){cloud.state=e.off?'off':'error'}cloudLine()}
+function ago(iso){if(!iso)return'';const m=Math.round((Date.now()-new Date(iso))/6e4);return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`}
+function cloudLine(){const el=$('#cloud');if(!el)return;
+  const t={ok:`☁️ Saved to the cloud ${ago(st.sync.last)}`,saving:'☁️ Saving…',offline:'☁️ Offline. It will save when you are back online.',off:'☁️ Cloud save is not switched on yet.',error:'☁️ Could not reach the cloud. It will try again.',idle:st.sync.last?`☁️ Saved to the cloud ${ago(st.sync.last)}`:'☁️ Cloud save'}[cloud.state];
+  el.textContent=t;$('#keepCode').hidden=!!st.sync.kept||cloud.state==='off'}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloud.timer)cloudNow(true)});
+addEventListener('online',()=>cloudNow());
+function cloudSheet(){
+  const sh=document.createElement('div');sh.className='sheet';
+  sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Cloud save</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
+   <p class="hint">Your progress, streak and reflections are saved to the cloud automatically. This is your private code. Keep it in your Notes: on a new phone, it brings everything back.</p>
+   <div class="code">${showCode(st.sync.code)}</div>
+   <div style="display:flex;gap:8px;margin:10px 0 18px"><button class="ghost" id="cShare" style="flex:1">📝 Save my code to Notes</button><button class="ghost" id="cCopy" style="flex:1">Copy</button></div>
+   <h3 style="font-size:18px">On a new phone?</h3><p class="hint">Type the code from your old phone to bring your progress here. This replaces what is on this phone.</p>
+   <div style="display:flex;gap:8px"><input id="cIn" class="cin" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button class="go" id="cGo" style="min-height:44px;padding:8px 16px">Restore</button></div></div>`;
+  document.body.append(sh);
+  const kept=()=>{st.sync.kept=true;save();cloudLine()};
+  sh.onclick=e=>{if(e.target===sh||e.target.id==='shx')sh.remove()};
+  $('#cShare').onclick=async()=>{const t=`My Quran cloud code: ${showCode(st.sync.code)}\nnowyouhavelanded.com/quran`;if(navigator.share){try{await navigator.share({title:'My Quran cloud code',text:t});kept()}catch(e){}}else{try{await navigator.clipboard.writeText(t);kept();toast('Copied. Paste it into your Notes.')}catch(e){}}};
+  $('#cCopy').onclick=async()=>{try{await navigator.clipboard.writeText(showCode(st.sync.code));kept();toast('Code copied.')}catch(e){toast('Write it down: '+showCode(st.sync.code))}};
+  $('#cGo').onclick=async()=>{const c=cleanCode($('#cIn').value);if(!/^[A-HJ-NP-Z2-9]{12}$/.test(c)){toast('That code should have 12 letters and numbers.');return}
+    try{$('#cGo').disabled=true;const d=await rpc('quran_load',{p_code:c});if(!d||typeof d.mem!=='object'){toast('No save found for that code.');$('#cGo').disabled=false;return}
+      if(!confirm('Bring that progress to this phone? It replaces what is here now.')){$('#cGo').disabled=false;return}
+      st=Object.assign({reflections:[],streak:0,best:0,last:null,shields:0,days:{},shieldDays:{},read:0,mem:{},cur:null,lessonsDone:0},d);st.sync={code:c,last:new Date().toISOString(),kept:true};
+      try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}sh.remove();drawHome();cloud.state='ok';cloudLine();toast('Welcome back. Everything is restored.')}
+    catch(e){$('#cGo').disabled=false;toast(e.off?'Cloud save is not switched on yet.':'Could not reach the cloud. Check your connection.')}};
+}
 const known=n=>(st.mem[n]&&st.mem[n].k)||0;
 const full=n=>known(n)>=M(n)[4];
 function toast(m){$$('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)}
@@ -502,7 +547,8 @@ $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObje
 $('#imp').onclick=()=>$('#impf').click();
 $('#impf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j||typeof j.mem!=='object')throw 0;if(!confirm('Replace the progress on this phone with the backup?'))return;st=Object.assign({},st,j);save();drawHome();toast('Backup restored.')}catch(err){toast('That file is not a My Quran backup.')}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!L)drawHome()});
-drawHome();lessonsP.then(drawHome);
+$('#cloud').onclick=cloudSheet;$('#keepCode').onclick=cloudSheet;
+drawHome();lessonsP.then(drawHome);cloudLine();cloudNow();
 </script>
 <script src="/install.js"></script>
 <script data-goatcounter="https://nowyouhavelanded.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
