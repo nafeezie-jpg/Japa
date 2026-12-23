@@ -212,27 +212,31 @@ const words=t=>t.split(/\s+/).filter(Boolean);
 const bare=w=>w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[ٱأإآ]/g,'ا');
 
 /* ---------- audio ---------- */
-let audio=null;
+/* one shared audio element: iPhones only let a page keep playing on an element the reader already started with a tap */
+const player=new Audio();player.preload='auto';
+let audio=null,listToken=0,watch=null;
 const pad=n=>String(n).padStart(3,'0');
-function play(s,a,btn){
-  if(audio){audio.pause();audio=null}
-  const id=pad(s)+pad(a),srcs=[`https://everyayah.com/data/Alafasy_128kbps/${id}.mp3`,`https://verses.quran.com/Alafasy/mp3/${id}.mp3`];
-  let i=0;audio=new Audio(srcs[0]);
-  audio.onerror=()=>{if(++i<srcs.length){audio.src=srcs[i];audio.play().catch(()=>{})}else if(btn)btn.textContent='Audio unavailable'};
-  if(btn){btn.textContent='🔊 Playing';audio.onended=()=>btn.textContent='▶ Listen again'}
-  audio.play().catch(()=>{});
+const srcsFor=(s,a)=>{const id=pad(s)+pad(a);return[`https://everyayah.com/data/Alafasy_128kbps/${id}.mp3`,`https://verses.quran.com/Alafasy/mp3/${id}.mp3`]};
+function clearPlayer(){clearInterval(watch);watch=null;player.onended=player.onerror=player.ontimeupdate=null;try{player.pause()}catch(e){}}
+function load(s,a,onEnd,onFail){/* play one ayah on the shared element, trying the backup source, and give up if it stalls */
+  const srcs=srcsFor(s,a);let i=0,last=Date.now();
+  player.onended=onEnd;player.ontimeupdate=()=>{last=Date.now()};
+  player.onerror=()=>{if(++i<srcs.length){player.src=srcs[i];last=Date.now();player.play().catch(()=>{})}else onFail()};
+  clearInterval(watch);watch=setInterval(()=>{if(Date.now()-last>15000){clearInterval(watch);onFail()}},1000);
+  player.src=srcs[0];player.play().catch(err=>{if(err&&err.name==='NotAllowedError')onFail()});
 }
-let listToken=0;
+function play(s,a,btn){
+  listToken++;clearPlayer();
+  if(btn)btn.textContent='🔊 Playing';
+  load(s,a,()=>{clearPlayer();if(btn)btn.textContent='▶ Listen again'},()=>{clearPlayer();if(btn)btn.textContent='Audio unavailable'});
+}
 function playList(items,onAyah,onDone){/* plays ayat one after another; onDone(true) when all played, onDone(false) if audio fails */
-  if(audio){audio.pause();audio=null}const tok=++listToken;let j=0;
-  const nextOne=()=>{if(tok!==listToken)return;if(j>=items.length){audio=null;onDone(true);return}
-    const{s,a}=items[j];onAyah(j);const id=pad(s)+pad(a),srcs=[`https://everyayah.com/data/Alafasy_128kbps/${id}.mp3`,`https://verses.quran.com/Alafasy/mp3/${id}.mp3`];let i=0;
-    audio=new Audio(srcs[0]);audio.onended=()=>{j++;nextOne()};
-    audio.onerror=()=>{if(tok!==listToken)return;if(++i<srcs.length){audio.src=srcs[i];audio.play().catch(()=>{})}else onDone(false)};
-    audio.play().catch(()=>{if(tok===listToken)onDone(false)})};
+  clearPlayer();const tok=++listToken;let j=0;
+  const nextOne=()=>{if(tok!==listToken)return;if(j>=items.length){clearPlayer();onDone(true);return}
+    onAyah(j);load(items[j].s,items[j].a,()=>{if(tok!==listToken)return;j++;nextOne()},()=>{if(tok!==listToken)return;clearPlayer();onDone(false)})};
   nextOne();
 }
-function stopList(){listToken++;if(audio){audio.pause();audio=null}}
+function stopList(){listToken++;clearPlayer()}
 let actx=null;
 function tone(freqs,len=.18,vol=.15){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*len*.8;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len*2.5);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+len*3)})}catch(e){}}
 const sfx={right:()=>tone([660,990],.12),wrong:()=>tone([220,180],.16,.1),win:()=>tone([523,659,784,1047],.16)};
@@ -348,11 +352,13 @@ function render(){
         $('#fin').onclick=()=>{stopList();nextStep()};
         $('#tst').onclick=()=>{stopList();L.steps.splice(L.i+1,0,{type:'reciteAll',s:s.s,ayat:s.ayat});L.total++;nextStep()};return}
       foot(`<button class="go" id="pr">▶ Play round ${round+1} of 3</button>`);$('#pr').onclick=go};
-    const go=()=>{if(playing){stopList();playing=false;mark(-1);after();return}playing=true;
-      foot(`<button class="go" id="pr">⏸ Round ${round+1} playing… recite along</button>`);$('#pr').onclick=go;
-      playList(all.map(x=>({s:s.s,a:x.a})),i=>{mark(i);const e=$$('.pa')[i];if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})},ok=>{playing=false;
+    const count=()=>{stopList();playing=false;round++;s.round=round;after()};
+    const go=()=>{if(playing)return;playing=true;
+      foot(`<button class="go" id="pr" disabled>Round ${round+1} of 3 · recite along</button><div style="display:flex;gap:10px;margin-top:10px"><button class="ghost" id="pz" style="flex:1">⏸ Pause</button><button class="ghost" id="cnt" style="flex:1">I finished this round</button></div>`);
+      $('#pz').onclick=()=>{stopList();playing=false;mark(-1);after()};$('#cnt').onclick=count;
+      playList(all.map(x=>({s:s.s,a:x.a})),i=>{mark(i);const e=$$('.pa')[i];if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});const b=$('#pr');if(b)b.textContent=`Round ${round+1} of 3 · ayah ${i+1} of ${all.length}`},ok=>{playing=false;
         if(ok){round++;s.round=round;after()}
-        else{mark(-1);foot(`<div class="msg" style="color:var(--ink)">The recitation could not play.<small>Recite the portion out loud yourself, then tap below.</small></div><button class="go" id="pr">I recited it (round ${round+1} of 3)</button>`);$('#pr').onclick=()=>{round++;s.round=round;after()}}})};
+        else{mark(-1);foot(`<div class="msg" style="color:var(--ink)">The recitation could not play.<small>Recite the portion out loud yourself, then tap below.</small></div><button class="go" id="pr">I recited it (round ${round+1} of 3)</button>`);$('#pr').onclick=count}})};
     after();
   }else if(s.type==='reciteAll'){
     $('#lb').innerHTML=`<div class="q">Now recite it from memory</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div><div id="hidp">${s.ayat.map(x=>`<div class="ayah qr hid">${esc(x.ar)} <span class="an">﴿${x.a}﴾</span></div>`).join('')}</div><p class="ref" style="text-align:center">It starts: ${esc(words(s.ayat[0].ar).slice(0,2).join(' '))} …</p>`;
