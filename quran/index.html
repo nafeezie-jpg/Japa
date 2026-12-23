@@ -48,6 +48,9 @@ header{background:var(--night);color:var(--paper);padding:14px 0 18px}
 .path .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
 .path h2{font-family:Fraunces,serif;font-weight:600;font-size:22px;margin:2px 0 2px}
 .path .sub{color:var(--soft);font-size:14px}
+.tiles{display:flex;gap:8px;margin:10px 0 8px}
+.tiles div{flex:1;border:1px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center;font-size:13px;color:var(--soft);line-height:1.3;background:#fff}
+.tiles b{display:block;font-family:Fraunces,serif;font-size:26px;color:var(--green);line-height:1.2}
 .pbar{height:12px;background:var(--line);border-radius:7px;overflow:hidden;margin:12px 0 6px}
 .pbar i{display:block;height:100%;background:var(--gold);border-radius:7px}
 .next{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
@@ -260,7 +263,8 @@ function drawHome(){
     $('#rGo').disabled=i>=LESSONS.length;}
   let a=0,sur=0;for(let n=1;n<=114;n++){a+=Math.min(known(n),M(n)[4]);if(full(n))sur++}
   $('#mBar').style.width=(a/6236*100)+'%';
-  $('#mSub').textContent=`${a.toLocaleString()} of 6,236 ayat · ${sur} whole surahs`;
+  const part=Object.keys(st.mem).filter(n=>known(n)>0&&!full(+n)).length;
+  $('#mSub').innerHTML=`<div class="tiles"><div><b>${sur}</b>surahs memorized</div><div><b>${part}</b>in progress</div><div><b>${(a/6236*100).toFixed(a&&a<62?1:0)}%</b>of the Quran</div></div>${a.toLocaleString()} of 6,236 ayat in your heart`;
   const c=curMem();
   if(c){const k=known(c),b=Math.min(M(c)[4],k+memStep(c));$('#mNext').innerHTML=`${esc(M(c)[1])} <span class="qr" style="font-size:20px">${esc(M(c)[3])}</span><small>Ayat ${k+1}${b>k+1?' to '+b:''} of ${M(c)[4]}</small>`;$('#mGo').disabled=false}
   else{$('#mNext').textContent='The whole Quran is in your heart. Alhamdulillah.';$('#mGo').disabled=true}
