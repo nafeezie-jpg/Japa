@@ -240,7 +240,8 @@ function bumpStreak(){
 
 /* ---------- home ---------- */
 const QUEUE=(()=>{const q=[1];for(let n=114;n>=78;n--)q.push(n);for(let n=77;n>=67;n--)q.push(n);[18,36,55,56].forEach(n=>q.push(n));for(let n=66;n>=2;n--)if(!q.includes(n))q.push(n);return q})();
-function curMem(){if(st.cur&&!full(st.cur))return st.cur;st.cur=QUEUE.find(n=>!full(n))||null;save();return st.cur}
+const partials=()=>QUEUE.filter(n=>known(n)>0&&!full(n));
+function curMem(){if(st.cur&&!full(st.cur))return st.cur;st.cur=partials()[0]||QUEUE.find(n=>!full(n))||null;save();return st.cur}
 const memStep=n=>M(n)[7]>=29?3:Math.max(1,Math.min(3,Math.round(M(n)[4]/(M(n)[6]-M(n)[5]+1)/6)));
 function reviewPick(){const c=Object.keys(st.mem).map(Number).filter(n=>known(n)>0&&n!==curMem());if(!c.length)return null;
   c.sort((a,b)=>(st.mem[a].r||'')<(st.mem[b].r||'')?-1:(st.mem[a].r||'')>(st.mem[b].r||'')?1:a-b);return c[0]}
@@ -266,7 +267,7 @@ function drawHome(){
   const part=Object.keys(st.mem).filter(n=>known(n)>0&&!full(+n)).length;
   $('#mSub').innerHTML=`<div class="tiles"><div><b>${sur}</b>surahs memorized</div><div><b>${part}</b>in progress</div><div><b>${(a/6236*100).toFixed(a&&a<62?1:0)}%</b>of the Quran</div></div>${a.toLocaleString()} of 6,236 ayat in your heart`;
   const c=curMem();
-  if(c){const k=known(c),b=Math.min(M(c)[4],k+memStep(c));$('#mNext').innerHTML=`${esc(M(c)[1])} <span class="qr" style="font-size:20px">${esc(M(c)[3])}</span><small>Ayat ${k+1}${b>k+1?' to '+b:''} of ${M(c)[4]}</small>`;$('#mGo').disabled=false}
+  if(c){const k=known(c),b=Math.min(M(c)[4],k+memStep(c));$('#mNext').innerHTML=`${esc(M(c)[1])} <span class="qr" style="font-size:20px">${esc(M(c)[3])}</span><small>Ayat ${k+1}${b>k+1?' to '+b:''} of ${M(c)[4]}${partials().length?` · finishing what you started: ${partials().length} surah${partials().length>1?'s':''} left`:''}</small>`;$('#mGo').disabled=false}
   else{$('#mNext').textContent='The whole Quran is in your heart. Alhamdulillah.';$('#mGo').disabled=true}
   const r=reviewPick();$('#wRow').hidden=!r;
   if(r){const d=st.mem[r].r?gap(st.mem[r].r,t):null;$('#wNext').innerHTML=`Keep it warm: ${esc(M(r)[1])}<small>${d===null?'Not reviewed yet':d===0?'Reviewed today':`Last reviewed ${d} day${d>1?'s':''} ago`}</small>`;$('#wGo').dataset.n=r}
