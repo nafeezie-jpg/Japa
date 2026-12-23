@@ -484,8 +484,11 @@ $('#wGo').onclick=e=>reviewLesson(+e.target.dataset.n).catch(()=>toast('Could no
 $('#mySurahs').onclick=surahSheet;
 $('#myRef').onclick=()=>{const sh=document.createElement('div');sh.className='sheet';const R=[...(st.reflections||[])].reverse();
   sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My reflections</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
-   ${R.length?R.map(r=>`<div class="refl"><div class="ref">${esc(M(r.s)[1])} ${r.s}:${r.a}${r.b>r.a?'-'+r.b:''} · ${r.d}</div><p class="rq">${esc(r.q)}</p><p>${esc(r.x)}</p></div>`).join(''):'<p class="hint">After each memorizing lesson there is a quiet moment. What you write there will gather here.</p>'}</div>`;
-  document.body.append(sh);sh.onclick=e=>{if(e.target===sh||e.target.id==='shx')sh.remove()}};
+   ${R.length?`<div style="display:flex;gap:8px;margin:6px 0 10px"><button class="ghost" id="rShare" style="flex:1">📝 Save to Notes or send</button><button class="ghost" id="rFile" style="flex:1">⬇️ Download a file</button></div>`:''}${R.length?R.map(r=>`<div class="refl"><div class="ref">${esc(M(r.s)[1])} ${r.s}:${r.a}${r.b>r.a?'-'+r.b:''} · ${r.d}</div><p class="rq">${esc(r.q)}</p><p>${esc(r.x)}</p></div>`).join(''):'<p class="hint">After each memorizing lesson there is a quiet moment. What you write there will gather here.</p>'}</div>`;
+  document.body.append(sh);sh.onclick=e=>{if(e.target===sh||e.target.id==='shx')sh.remove()};
+  const txt=()=>'My Quran reflections\n\n'+(st.reflections||[]).map(r=>`${M(r.s)[1]} ${r.s}:${r.a}${r.b>r.a?'-'+r.b:''}  (${r.d})\n${r.q}\n\n${r.x}`).join('\n\n~\n\n')+'\n';
+  if($('#rShare'))$('#rShare').onclick=async()=>{const t=txt();if(navigator.share){try{await navigator.share({title:'My Quran reflections',text:t})}catch(e){}}else{try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into your notes.')}catch(e){toast('Use Download a file instead.')}}};
+  if($('#rFile'))$('#rFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt()],{type:'text/plain'}));a.download='My Quran reflections '+today()+'.txt';a.click()};};
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'}));a.download='my-quran-backup-'+today()+'.json';a.click()};
 $('#imp').onclick=()=>$('#impf').click();
 $('#impf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j||typeof j.mem!=='object')throw 0;if(!confirm('Replace the progress on this phone with the backup?'))return;st=Object.assign({},st,j);save();drawHome();toast('Backup restored.')}catch(err){toast('That file is not a My Quran backup.')}};
