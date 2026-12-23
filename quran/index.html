@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Quran</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A few minutes with the Quran every day. Read the whole Quran with its meaning and memorize it surah by surah, one small lesson and one day of your streak at a time.">
+<meta name="theme-color" content="#0b2a26">
+<link rel="icon" href="/hub-icon-192.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/hub-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Quran">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Rubik:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, never preachy. A friend who meets you with the Quran every day.
+   IDEA: Duolingo for the Quran. A streak, a daily lesson and two paths: read the whole Quran with its meaning, and memorize it surah by surah.
+   COLOUR and TYPE: the Lantern's family. Deep green, lantern gold, cream. Amiri Quran for the mushaf text, Fraunces for titles, Rubik for text.
+   DATA: quran/data/{1..114}.json is [[arabic, english], ...] (Uthmani text from QuranEnc, Saheeh International from Tanzil, via the quran-json package).
+   quran/data/lessons.json is the reading path: 900 lessons, each a list of [surah, fromAyah, toAyah]. Progress lives in localStorage 'quran.v1'. */
+:root{--night:#0b2a26;--night2:#123b34;--gold:#e8b64c;--gold2:#f6d98f;--paper:#fbf6ea;--card:#fffdf7;--ink:#1d2a26;--soft:#5d6b65;--line:#e7dcc4;--green:#0d5a46;--ok:#2f8a5f;--okbg:#dff0e6;--bad:#c0563b;--badbg:#f8e1da;--fire:#f08a24}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:600px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.qr{font-family:"Amiri Quran",Amiri,serif;direction:rtl;line-height:2.2}
+[hidden]{display:none!important}
+header{background:var(--night);color:var(--paper);padding:14px 0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.top a{color:var(--gold2);text-decoration:none}
+.hero{display:flex;align-items:center;gap:16px;margin-top:14px}
+.flame{font-size:52px;line-height:1;filter:grayscale(1);opacity:.5;transition:.3s}
+.flame.on{filter:none;opacity:1}
+.hero h1{font-family:Fraunces,serif;font-weight:600;font-size:34px;margin:0;line-height:1}
+.hero p{margin:4px 0 0;color:#cfe0d9;font-size:15px}
+.week{display:flex;gap:6px;margin-top:16px}
+.week div{flex:1;text-align:center;font-size:12px;color:#9fbab0}
+.week b{display:block;margin:4px auto 0;width:30px;height:30px;border-radius:50%;background:#ffffff14;line-height:30px;font-size:15px}
+.week .lit b{background:var(--fire);color:#fff}
+.week .shield b{background:#5a7d9a;color:#fff}
+.week .now b{outline:2px solid var(--gold2)}
+.status{margin:16px 0 4px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.status.done{background:var(--okbg);border-color:#b9d8c6;color:var(--green)}
+.path{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+.path .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
+.path h2{font-family:Fraunces,serif;font-weight:600;font-size:22px;margin:2px 0 2px}
+.path .sub{color:var(--soft);font-size:14px}
+.pbar{height:12px;background:var(--line);border-radius:7px;overflow:hidden;margin:12px 0 6px}
+.pbar i{display:block;height:100%;background:var(--gold);border-radius:7px}
+.next{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.next .nm{font-weight:500}
+.next .nm small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+.go{border:0;border-radius:14px;padding:12px 20px;min-height:48px;font-weight:700;background:var(--gold);color:#2a1c03;box-shadow:0 4px 0 #b98a2a;flex:none}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b98a2a}
+.go:disabled{background:#ddd5c4;box-shadow:0 4px 0 #bfb6a4;color:#7a7364;cursor:default}
+.go.green{background:var(--ok);color:#fff;box-shadow:0 4px 0 #1f6443}
+.go.red{background:var(--bad);color:#fff;box-shadow:0 4px 0 #8e3c27}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 14px;font-size:14px}
+.link{border:0;background:none;color:var(--green);text-decoration:underline;padding:0;font-size:14px}
+.list{list-style:none;margin:0;padding:0}
+.s{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.s .n{width:26px;color:var(--soft);font-size:13px;text-align:right;flex:none}
+.s .nm{flex:1}
+.s .nm small{display:block;color:var(--soft);font-size:13px}
+.s .st{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;font-size:13px;min-width:86px;flex:none}
+.st.k1{background:#fbefd3;border-color:#ecd39a;color:#7a560f;font-weight:700}
+.st.k2{background:var(--okbg);border-color:#b9d8c6;color:var(--green);font-weight:700}
+.sheet{position:fixed;inset:0;background:#0007;z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--paper);width:100%;max-width:600px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 30px}
+.sheet h3{font-family:Fraunces,serif;font-size:22px;margin:0 0 4px}
+.sheet .hint{color:var(--soft);font-size:14px;margin:0 0 8px}
+.partial{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--soft);padding:0 0 10px 36px}
+.partial input{width:70px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:#fff;font:inherit}
+/* lesson */
+#lesson{position:fixed;inset:0;background:var(--paper);z-index:20;display:flex;flex-direction:column}
+.lt{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px) 6px;max-width:600px;width:100%;margin:0 auto}
+.lt button{border:0;background:none;font-size:26px;color:var(--soft);padding:0 4px}
+.lt .pbar{flex:1;margin:0}
+.lt .pbar i{background:var(--ok);transition:width .35s}
+.lb{flex:1;overflow:auto;padding:10px max(4vw,16px) 20px;max-width:600px;width:100%;margin:0 auto}
+.lf{border-top:1px solid var(--line);padding:14px max(4vw,16px) calc(16px + env(safe-area-inset-bottom));max-width:600px;width:100%;margin:0 auto}
+.lf.ok{background:var(--okbg);border-color:#b9d8c6}
+.lf.bad{background:var(--badbg);border-color:#efc4b7}
+.lf .msg{font-weight:700;margin-bottom:10px}
+.lf.ok .msg{color:var(--green)}.lf.bad .msg{color:var(--bad)}
+.lf .msg small{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.lf .go{width:100%}
+.q{font-family:Fraunces,serif;font-size:20px;font-weight:600;margin:6px 0 12px}
+.ref{color:var(--soft);font-size:14px;margin-bottom:6px}
+.ayah{font-size:30px;text-align:center;margin:8px 0 6px;word-spacing:3px}
+.ayah .w{transition:.2s}
+.ayah .blank{display:inline-block;min-width:60px;border-bottom:3px solid var(--gold);margin:0 4px}
+.ayah .hid{filter:blur(9px);user-select:none}
+.ayah .new{color:var(--green)}
+.en{font-size:17px;text-align:center;color:var(--ink);margin:10px 0}
+.play{display:flex;justify-content:center;margin:10px 0}
+.play button{border:0;background:var(--night);color:var(--paper);border-radius:999px;padding:10px 18px;font-weight:500}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;text-align:start;font-size:16px;box-shadow:0 3px 0 var(--line)}
+.opt.qr{font-size:24px;text-align:center;line-height:1.8}
+.opt.pick{border-color:var(--gold);background:#fdf3dc}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.wopts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.wopts .opt{font-size:26px;padding:6px 18px;font-family:"Amiri Quran",Amiri,serif;line-height:1.9}
+.reps{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.reps i{width:18px;height:18px;border-radius:50%;background:var(--line)}
+.reps i.on{background:var(--ok)}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.win{text-align:center;padding-top:6vh}
+.win .big{font-size:84px;line-height:1;animation:pop .6s}
+.win h2{font-family:Fraunces,serif;font-size:30px;margin:12px 0 4px}
+.win p{color:var(--soft);margin:4px 0}
+.win .stats{display:flex;gap:10px;justify-content:center;margin:20px 0}
+.win .stats div{border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-width:96px}
+.win .stats b{display:block;font-size:22px;font-family:Fraunces,serif}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.spark{position:fixed;font-size:24px;pointer-events:none;z-index:40;animation:fly 1.2s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+footer{color:var(--soft);font-size:12px;text-align:center;padding:24px 0 40px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--night);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:15px;z-index:50;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><a href="/">← Now You Have Landed</a><a href="/lantern/">🏮 Lantern</a></div>
+  <div class="hero"><div class="flame" id="flame">🔥</div><div><h1 id="streakN">0 days</h1><p id="streakTxt">Do one lesson to light your streak.</p></div></div>
+  <div class="week" id="week"></div>
+</div></header>
+
+<main class="wrap">
+  <div class="status" id="status"></div>
+
+  <section class="path">
+    <div class="k">Path 1 · Read the whole Quran</div>
+    <h2>With its meaning</h2>
+    <div class="sub" id="rSub"></div>
+    <div class="pbar"><i id="rBar"></i></div>
+    <div class="next"><div class="nm" id="rNext"></div><button class="go" id="rGo">Start</button></div>
+  </section>
+
+  <section class="path">
+    <div class="k">Path 2 · Memorize</div>
+    <h2>Surah by surah</h2>
+    <div class="sub" id="mSub"></div>
+    <div class="pbar"><i id="mBar"></i></div>
+    <div class="next"><div class="nm" id="mNext"></div><button class="go" id="mGo">Start</button></div>
+    <div class="next" id="wRow" hidden><div class="nm" id="wNext"></div><button class="go green" id="wGo">Review</button></div>
+    <div style="margin-top:12px"><button class="ghost" id="mySurahs">My surahs: mark what I already know</button></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  Progress is saved on this phone. <button class="link" id="exp">Download a backup</button> · <button class="link" id="imp">Restore</button><input type="file" id="impf" accept="application/json" hidden><br>
+  Arabic: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation: Mishary Alafasy (EveryAyah).
+</footer>
+
+<div id="lesson" hidden>
+  <div class="lt"><button id="lx" aria-label="Close lesson">✕</button><div class="pbar"><i id="lbar"></i></div></div>
+  <div class="lb" id="lb"></div>
+  <div class="lf" id="lf"></div>
+</div>
+
+<script>
+/* [n, name, meaning, arabic name, ayat, firstPage, lastPage, juz, meccan] */
+const META=[[1,"Al-Faatiha","The Opening","الفَاتِحة",7,1,1,1,1],[2,"Al-Baqara","The Cow","البَقَرَة",286,2,49,1,0],[3,"Aal-i-Imraan","The Family of Imraan","آل عِمران",200,50,76,3,0],[4,"An-Nisaa","The Women","النِّسَاء",176,77,106,4,0],[5,"Al-Maaida","The Table","المَائدة",120,106,127,6,0],[6,"Al-An'aam","The Cattle","الأنعَام",165,128,150,7,1],[7,"Al-A'raaf","The Heights","الأعرَاف",206,151,176,8,1],[8,"Al-Anfaal","The Spoils of War","الأنفَال",75,177,186,9,0],[9,"At-Tawba","The Repentance","التوبَة",129,187,207,10,0],[10,"Yunus","Jonas","يُونس",109,208,221,11,1],[11,"Hud","Hud","هُود",123,221,235,11,1],[12,"Yusuf","Joseph","يُوسُف",111,235,248,12,1],[13,"Ar-Ra'd","The Thunder","الرَّعد",43,249,255,13,0],[14,"Ibrahim","Abraham","إبراهِيم",52,255,261,13,1],[15,"Al-Hijr","The Rock","الحِجر",99,262,267,14,1],[16,"An-Nahl","The Bee","النَّحل",128,267,281,14,1],[17,"Al-Israa","The Night Journey","الإسرَاء",111,282,293,15,1],[18,"Al-Kahf","The Cave","الكَهف",110,293,304,15,1],[19,"Maryam","Mary","مَريَم",98,305,312,16,1],[20,"Taa-Haa","Taa-Haa","طه",135,312,321,16,1],[21,"Al-Anbiyaa","The Prophets","الأنبيَاء",112,322,331,17,1],[22,"Al-Hajj","The Pilgrimage","الحج",78,332,341,17,0],[23,"Al-Muminoon","The Believers","المؤمنُون",118,342,349,18,1],[24,"An-Noor","The Light","النور",64,350,359,18,0],[25,"Al-Furqaan","The Criterion","الفُرقَان",77,359,366,18,1],[26,"Ash-Shu'araa","The Poets","الشعراء",227,367,376,19,1],[27,"An-Naml","The Ant","النَّمل",93,377,385,19,1],[28,"Al-Qasas","The Stories","القَصَص",88,385,396,20,1],[29,"Al-Ankaboot","The Spider","العَنكبُوت",69,396,404,20,1],[30,"Ar-Room","The Romans","الرُّوم",60,404,410,21,1],[31,"Luqman","Luqman","لُقمَان",34,411,414,21,1],[32,"As-Sajda","The Prostration","السَّجدة",30,415,417,21,1],[33,"Al-Ahzaab","The Clans","الأحزَاب",73,418,427,21,0],[34,"Saba","Sheba","سَبإ",54,428,434,22,1],[35,"Faatir","The Originator","فَاطِر",45,434,440,22,1],[36,"Yaseen","Yaseen","يسٓ",83,440,445,22,1],[37,"As-Saaffaat","Those drawn up in Ranks","الصَّافَات",182,446,452,23,1],[38,"Saad","The letter Saad","صٓ",88,453,458,23,1],[39,"Az-Zumar","The Groups","الزُّمَر",75,458,467,23,1],[40,"Al-Ghaafir","The Forgiver","غَافِر",85,467,476,24,1],[41,"Fussilat","Explained in detail","فُصِّلَت",54,477,482,24,1],[42,"Ash-Shura","Consultation","الشُّورى",53,483,489,25,1],[43,"Az-Zukhruf","Ornaments of gold","الزُّخرُف",89,489,495,25,1],[44,"Ad-Dukhaan","The Smoke","الدُّخان",59,496,498,25,1],[45,"Al-Jaathiya","Crouching","الجاثِية",37,499,502,25,1],[46,"Al-Ahqaf","The Dunes","الأحقَاف",35,502,506,26,1],[47,"Muhammad","Muhammad","مُحمد",38,507,510,26,0],[48,"Al-Fath","The Victory","الفَتح",29,511,515,26,0],[49,"Al-Hujuraat","The Inner Apartments","الحُجُرَات",18,515,517,26,0],[50,"Qaaf","The letter Qaaf","قٓ",45,518,520,26,1],[51,"Adh-Dhaariyat","The Winnowing Winds","الذَّاريَات",60,520,523,26,1],[52,"At-Tur","The Mount","الطُّور",49,523,525,27,1],[53,"An-Najm","The Star","النَّجم",62,526,528,27,1],[54,"Al-Qamar","The Moon","القَمَر",55,528,531,27,1],[55,"Ar-Rahmaan","The Beneficent","الرَّحمٰن",78,531,534,27,0],[56,"Al-Waaqia","The Inevitable","الوَاقِعة",96,534,537,27,1],[57,"Al-Hadid","The Iron","الحدِيد",29,537,541,27,0],[58,"Al-Mujaadila","The Pleading Woman","المُجَادلة",22,542,545,28,0],[59,"Al-Hashr","The Exile","الحَشر",24,545,548,28,0],[60,"Al-Mumtahana","She that is to be examined","المُمتَحنَة",13,549,551,28,0],[61,"As-Saff","The Ranks","الصَّف",14,551,552,28,0],[62,"Al-Jumu'a","Friday","الجُمعَة",11,553,554,28,0],[63,"Al-Munaafiqoon","The Hypocrites","المُنَافِقُونَ",11,554,555,28,0],[64,"At-Taghaabun","Mutual Disillusion","التغَابُن",18,556,557,28,0],[65,"At-Talaaq","Divorce","الطَّلَاق",12,558,559,28,0],[66,"At-Tahrim","The Prohibition","التَّحرِيم",12,560,561,28,0],[67,"Al-Mulk","The Sovereignty","المُلك",30,562,564,29,1],[68,"Al-Qalam","The Pen","القَلَم",52,564,566,29,1],[69,"Al-Haaqqa","The Reality","الحَاقة",52,566,568,29,1],[70,"Al-Ma'aarij","The Ascending Stairways","المَعَارج",44,568,570,29,1],[71,"Nooh","Noah","نُوح",28,570,571,29,1],[72,"Al-Jinn","The Jinn","الجِن",28,572,573,29,1],[73,"Al-Muzzammil","The Enshrouded One","المُزمل",20,574,575,29,1],[74,"Al-Muddaththir","The Cloaked One","المُدثر",56,575,577,29,1],[75,"Al-Qiyaama","The Resurrection","القِيَامة",40,577,578,29,1],[76,"Al-Insaan","Man","الإنسَان",31,578,580,29,0],[77,"Al-Mursalaat","The Emissaries","المُرسَلات",50,580,581,29,1],[78,"An-Naba","The Announcement","النَّبَإ",40,582,583,30,1],[79,"An-Naazi'aat","Those who drag forth","النَّازعَات",46,583,584,30,1],[80,"Abasa","He frowned","عَبَسَ",42,585,585,30,1],[81,"At-Takwir","The Overthrowing","التَّكوير",29,586,586,30,1],[82,"Al-Infitaar","The Cleaving","الانفِطَار",19,587,587,30,1],[83,"Al-Mutaffifin","Defrauding","المُطَففين",36,587,589,30,1],[84,"Al-Inshiqaaq","The Splitting Open","الانشِقَاق",25,589,589,30,1],[85,"Al-Burooj","The Constellations","البُرُوج",22,590,590,30,1],[86,"At-Taariq","The Morning Star","الطَّارق",17,591,591,30,1],[87,"Al-A'laa","The Most High","الأعلى",19,591,592,30,1],[88,"Al-Ghaashiya","The Overwhelming","الغَاشِية",26,592,592,30,1],[89,"Al-Fajr","The Dawn","الفَجر",30,593,594,30,1],[90,"Al-Balad","The City","البَلَد",20,594,594,30,1],[91,"Ash-Shams","The Sun","الشَّمس",15,595,595,30,1],[92,"Al-Lail","The Night","اللَّيل",21,595,596,30,1],[93,"Ad-Dhuhaa","The Morning Hours","الضُّحى",11,596,596,30,1],[94,"Ash-Sharh","The Consolation","الشَّرح",8,596,596,30,1],[95,"At-Tin","The Fig","التِّين",8,597,597,30,1],[96,"Al-Alaq","The Clot","العَلَق",19,597,597,30,1],[97,"Al-Qadr","The Power, Fate","القَدر",5,598,598,30,1],[98,"Al-Bayyina","The Evidence","البَينَة",8,598,599,30,0],[99,"Az-Zalzala","The Earthquake","الزَّلزَلة",8,599,599,30,0],[100,"Al-Aadiyaat","The Chargers","العَاديَات",11,599,600,30,1],[101,"Al-Qaari'a","The Calamity","القَارعَة",11,600,600,30,1],[102,"At-Takaathur","Competition","التَّكاثُر",8,600,600,30,1],[103,"Al-Asr","The Declining Day, Epoch","العَصر",3,601,601,30,1],[104,"Al-Humaza","The Traducer","الهُمَزة",9,601,601,30,1],[105,"Al-Fil","The Elephant","الفِيل",5,601,601,30,1],[106,"Quraish","Quraysh","قُرَيش",4,602,602,30,1],[107,"Al-Maa'un","Almsgiving","المَاعُون",7,602,602,30,1],[108,"Al-Kawthar","Abundance","الكَوثر",3,602,602,30,1],[109,"Al-Kaafiroon","The Disbelievers","الكافِرون",6,603,603,30,1],[110,"An-Nasr","Divine Support","النَّصر",3,603,603,30,0],[111,"Al-Masad","The Palm Fibre","المَسَد",5,603,603,30,1],[112,"Al-Ikhlaas","Sincerity","الإخلَاص",4,604,604,30,1],[113,"Al-Falaq","The Dawn","الفَلَق",5,604,604,30,1],[114,"An-Naas","Mankind","النَّاس",6,604,604,30,1]];
+const M=n=>META[n-1];
+const KEY='quran.v1';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dstr(new Date());
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return dstr(d)};
+const gap=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+
+let st={streak:0,best:0,last:null,shields:0,days:{},shieldDays:{},read:0,mem:{},cur:null,lessonsDone:0};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+/* bring over what was marked on the earlier hifz page */
+try{if(!localStorage.getItem(KEY)){const h=JSON.parse(localStorage.getItem('hifz.v1'));if(h&&h.s)for(const n in h.s)if(h.s[n].k>0)st.mem[n]={k:h.s[n].k,r:h.s[n].r||null,p:0}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const known=n=>(st.mem[n]&&st.mem[n].k)||0;
+const full=n=>known(n)>=M(n)[4];
+function toast(m){$$('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)}
+
+/* ---------- data ---------- */
+const cache={};
+async function surah(n){if(!cache[n])cache[n]=fetch(`data/${n}.json`).then(r=>{if(!r.ok)throw 0;return r.json()});return cache[n]}
+let LESSONS=null;
+const lessonsP=fetch('data/lessons.json').then(r=>r.json()).then(j=>LESSONS=j);
+const words=t=>t.split(/\s+/).filter(Boolean);
+const bare=w=>w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[ٱأإآ]/g,'ا');
+
+/* ---------- audio ---------- */
+let audio=null;
+const pad=n=>String(n).padStart(3,'0');
+function play(s,a,btn){
+  if(audio){audio.pause();audio=null}
+  const id=pad(s)+pad(a),srcs=[`https://everyayah.com/data/Alafasy_128kbps/${id}.mp3`,`https://verses.quran.com/Alafasy/mp3/${id}.mp3`];
+  let i=0;audio=new Audio(srcs[0]);
+  audio.onerror=()=>{if(++i<srcs.length){audio.src=srcs[i];audio.play().catch(()=>{})}else if(btn)btn.textContent='Audio unavailable'};
+  if(btn){btn.textContent='🔊 Playing';audio.onended=()=>btn.textContent='▶ Listen again'}
+  audio.play().catch(()=>{});
+}
+let actx=null;
+function tone(freqs,len=.18,vol=.15){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*len*.8;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len*2.5);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+len*3)})}catch(e){}}
+const sfx={right:()=>tone([660,990],.12),wrong:()=>tone([220,180],.16,.1),win:()=>tone([523,659,784,1047],.16)};
+function sparks(x,y,emo='✨'){for(let i=0;i<14;i++){const s=document.createElement('span');s.className='spark';s.textContent=pick([emo,'⭐','✨']);s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--x',(Math.random()*240-120)+'px');s.style.setProperty('--y',(Math.random()*-220-40)+'px');document.body.append(s);setTimeout(()=>s.remove(),1300)}}
+
+/* ---------- streak ---------- */
+function liveStreak(){/* what the streak is right now, before today's lesson */
+  if(!st.last)return 0;const g=gap(st.last,today());
+  if(g<=1)return st.streak;
+  return g-1<=st.shields?st.streak:0;
+}
+function bumpStreak(){
+  const t=today();if(st.days[t])return false;
+  if(!st.last)st.streak=1;
+  else{const g=gap(st.last,t);
+    if(g===1)st.streak++;
+    else if(g>1&&g-1<=st.shields){for(let i=1;i<g;i++)st.shieldDays[addDays(st.last,i)]=1;st.shields-=g-1;st.streak++}
+    else if(g>1)st.streak=1}
+  st.last=t;st.best=Math.max(st.best,st.streak);
+  if(st.streak%7===0&&st.shields<2){st.shields++;st._newShield=1}
+  return true;
+}
+
+/* ---------- home ---------- */
+const QUEUE=(()=>{const q=[1];for(let n=114;n>=78;n--)q.push(n);for(let n=77;n>=67;n--)q.push(n);[18,36,55,56].forEach(n=>q.push(n));for(let n=66;n>=2;n--)if(!q.includes(n))q.push(n);return q})();
+function curMem(){if(st.cur&&!full(st.cur))return st.cur;st.cur=QUEUE.find(n=>!full(n))||null;save();return st.cur}
+const memStep=n=>M(n)[7]>=29?3:Math.max(1,Math.min(3,Math.round(M(n)[4]/(M(n)[6]-M(n)[5]+1)/6)));
+function reviewPick(){const c=Object.keys(st.mem).map(Number).filter(n=>known(n)>0&&n!==curMem());if(!c.length)return null;
+  c.sort((a,b)=>(st.mem[a].r||'')<(st.mem[b].r||'')?-1:(st.mem[a].r||'')>(st.mem[b].r||'')?1:a-b);return c[0]}
+const segTxt=seg=>seg.map(([s,a,b])=>`${M(s)[1]} ${a===1&&b===M(s)[4]?'(whole surah)':a===b?a:a+' to '+b}`).join(', ');
+
+function drawHome(){
+  const s=liveStreak(),t=today(),doneToday=!!st.days[t];
+  $('#flame').classList.toggle('on',doneToday);
+  $('#streakN').textContent=s+(s===1?' day':' days');
+  $('#streakTxt').textContent=doneToday?(st.shields?`Streak safe for today. 🛡 ${st.shields} rest day${st.shields>1?'s':''} saved.`:'Streak safe for today. Every 7 days earns a rest day.')
+    :s?`Do one lesson today to keep it going.${st.shields?` 🛡 ${st.shields} rest day${st.shields>1?'s':''} saved.`:''}`:'Do one lesson to light your streak.';
+  const days=[];for(let i=6;i>=0;i--){const d=addDays(t,-i),dt=new Date(d+'T12:00:00');days.push(`<div class="${st.days[d]?'lit':st.shieldDays[d]?'shield':''} ${i===0?'now':''}">${'SMTWTFS'[dt.getDay()]}<b>${st.days[d]?'🔥':st.shieldDays[d]?'🛡':''}</b></div>`)}
+  $('#week').innerHTML=days.join('');
+  $('#status').className='status'+(doneToday?' done':'');
+  $('#status').textContent=doneToday?`Today: ${st.days[t]} lesson${st.days[t]>1?'s':''} done. Mashallah. Have time for one more?`:'Today: one lesson keeps your streak. It takes about five minutes.';
+  if(LESSONS){const i=Math.min(st.read,LESSONS.length);
+    $('#rBar').style.width=(i/LESSONS.length*100)+'%';
+    $('#rSub').textContent=`${i} of ${LESSONS.length} lessons · ${i>=LESSONS.length?'Khatam, alhamdulillah!':`one a day finishes in about ${Math.ceil((LESSONS.length-i)/30.4)} months`}`;
+    $('#rNext').innerHTML=i<LESSONS.length?`Lesson ${i+1}<small>${esc(segTxt(LESSONS[i]))}</small>`:'You have read the whole Quran.';
+    $('#rGo').disabled=i>=LESSONS.length;}
+  let a=0,sur=0;for(let n=1;n<=114;n++){a+=Math.min(known(n),M(n)[4]);if(full(n))sur++}
+  $('#mBar').style.width=(a/6236*100)+'%';
+  $('#mSub').textContent=`${a.toLocaleString()} of 6,236 ayat · ${sur} whole surahs`;
+  const c=curMem();
+  if(c){const k=known(c),b=Math.min(M(c)[4],k+memStep(c));$('#mNext').innerHTML=`${esc(M(c)[1])} <span class="qr" style="font-size:20px">${esc(M(c)[3])}</span><small>Ayat ${k+1}${b>k+1?' to '+b:''} of ${M(c)[4]}</small>`;$('#mGo').disabled=false}
+  else{$('#mNext').textContent='The whole Quran is in your heart. Alhamdulillah.';$('#mGo').disabled=true}
+  const r=reviewPick();$('#wRow').hidden=!r;
+  if(r){const d=st.mem[r].r?gap(st.mem[r].r,t):null;$('#wNext').innerHTML=`Keep it warm: ${esc(M(r)[1])}<small>${d===null?'Not reviewed yet':d===0?'Reviewed today':`Last reviewed ${d} day${d>1?'s':''} ago`}</small>`;$('#wGo').dataset.n=r}
+}
+
+/* ---------- lessons ---------- */
+let L=null; /* {kind, steps, i, mistakes, title, onDone} */
+function optionsFrom(pool,right,n=3){const seen=new Set([bare(right)]),out=[right];for(const w of shuffle(pool)){if(out.length>=n)break;const b=bare(w);if(!seen.has(b)&&b.length>1){seen.add(b);out.push(w)}}return shuffle(out)}
+function nextWordSteps(s,a,text,pool,max){/* ask for some words of the ayah, one at a time */
+  const w=words(text),idx=[];for(let i=1;i<w.length;i++)idx.push(i);
+  const ask=idx.length<=max?idx:idx.filter((_,j)=>j%Math.ceil(idx.length/max)===0).slice(0,max);
+  return [{type:'words',s,a,w,ask,pool}];
+}
+async function readLesson(){
+  await lessonsP;const seg=LESSONS[st.read];if(!seg)return;
+  const steps=[],ay=[];
+  for(const[s,a,b]of seg){const d=await surah(s);for(let i=a;i<=b;i++)ay.push({s,a:i,ar:d[i-1][0],en:d[i-1][1],d})}
+  ay.forEach(x=>steps.push({type:'read',...x}));
+  const q=shuffle(ay).slice(0,Math.min(3,ay.length));
+  for(const x of q){const others=[...ay.filter(y=>y!==x).map(y=>y.en),...x.d.filter((_,j)=>Math.abs(j-(x.a-1))<12&&j!==x.a-1).map(r=>r[1])];
+    steps.push({type:'mean',...x,opts:shuffle([x.en,...shuffle([...new Set(others)].filter(e=>e!==x.en)).slice(0,2)])})}
+  const short=ay.filter(x=>words(x.ar).length>=3).sort((p,q)=>words(p.ar).length-words(q.ar).length)[0];
+  if(short){const pool=[...new Set(ay.flatMap(x=>words(x.ar)))];steps.push(...nextWordSteps(short.s,short.a,short.ar,pool,4))}
+  start('read',steps,`Lesson ${st.read+1}`,()=>{st.read++});
+}
+async function memLesson(){
+  const n=curMem();if(!n)return;const d=await surah(n),k=known(n),b=Math.min(M(n)[4],k+memStep(n));
+  const pool=[...new Set(d.flatMap(r=>words(r[0])))],steps=[];
+  for(let a=k+1;a<=b;a++){const[ar,en]=d[a-1];steps.push({type:'repeat',s:n,a,ar,en},...nextWordSteps(n,a,ar,pool,6))}
+  for(let a=k+1;a<=b;a++)steps.push({type:'recite',s:n,a,ar:d[a-1][0]});
+  if(k>0)steps.push({type:'recite',s:n,a:k,ar:d[k-1][0],link:true});
+  start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};r.k=Math.max(r.k,b);r.r=today();if(full(n)){st._finished=n;st.cur=null}});
+}
+async function reviewLesson(n){
+  const d=await surah(n),r=st.mem[n],k=known(n),size=Math.min(5,k);let a=(r.p||0)+1;if(a>k)a=1;const b=Math.min(k,a+size-1);
+  const pool=[...new Set(d.flatMap(x=>words(x[0])))],steps=[];
+  for(let i=a;i<=b;i++)steps.push({type:'recite',s:n,a:i,ar:d[i-1][0]});
+  const t=pick([...Array(b-a+1)].map((_,j)=>a+j));steps.push(...nextWordSteps(n,t,d[t-1][0],pool,5));
+  start('rev',steps,M(n)[1],()=>{r.r=today();r.p=b>=k?0:b});
+}
+function start(kind,steps,title,onDone){L={kind,steps,i:0,mistakes:0,title,onDone,total:steps.length};$('#lesson').hidden=false;document.body.style.overflow='hidden';render()}
+function close(){if(audio)audio.pause();$('#lesson').hidden=true;document.body.style.overflow='';L=null;drawHome()}
+$('#lx').onclick=()=>{if(!L||L.i>=L.steps.length||confirm('Leave this lesson? Your streak only counts finished lessons.'))close()};
+const foot=(html,cls='')=>{$('#lf').className='lf '+cls;$('#lf').innerHTML=html};
+function nextStep(){L.i++;render()}
+function ayahHtml(w,shown,hidAll){return w.map((x,i)=>i<shown?`<span class="w">${esc(x)}</span>`:i===shown&&!hidAll?`<span class="blank"></span>`:'').join(' ')}
+
+function render(){
+  const s=L.steps[L.i];$('#lbar').style.width=(L.i/L.total*100)+'%';$('#lb').scrollTop=0;
+  if(!s)return finish();
+  const ref=`<div class="ref">${esc(M(s.s)[1])} · ayah ${s.a}</div>`;
+  if(s.type==='read'){
+    $('#lb').innerHTML=`<div class="q">Read and listen</div>${ref}<div class="ayah qr">${esc(s.ar)}</div><div class="play"><button id="pl">▶ Listen</button></div><div class="en">${esc(s.en)}</div>`;
+    $('#pl').onclick=e=>play(s.s,s.a,e.target);foot(`<button class="go" id="c">Continue</button>`);$('#c').onclick=nextStep;
+  }else if(s.type==='mean'){
+    $('#lb').innerHTML=`<div class="q">What does this ayah mean?</div>${ref}<div class="ayah qr">${esc(s.ar)}</div><div class="opts">${s.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+    let chosen=null;foot(`<button class="go" id="c" disabled>Check</button>`);
+    $$('.opt').forEach(b=>b.onclick=()=>{$$('.opt').forEach(x=>x.classList.remove('pick'));b.classList.add('pick');chosen=+b.dataset.i;$('#c').disabled=false});
+    $('#c').onclick=()=>{const ok=s.opts[chosen]===s.en;$$('.opt').forEach(x=>{x.disabled=true;if(s.opts[+x.dataset.i]===s.en)x.classList.add('right');else if(+x.dataset.i===chosen)x.classList.add('wrong')});
+      if(ok){sfx.right();foot(`<div class="msg">${pick(['Beautiful!','Exactly right.','Mashallah!','You understood it.'])}</div><button class="go green" id="c2">Continue</button>`,'ok')}
+      else{sfx.wrong();L.mistakes++;foot(`<div class="msg">Not quite.<small>${esc(s.en)}</small></div><button class="go red" id="c2">Got it</button>`,'bad')}
+      $('#c2').onclick=nextStep};
+  }else if(s.type==='repeat'){
+    let n=0;$('#lb').innerHTML=`<div class="q">Listen, then say it out loud three times</div>${ref}<div class="ayah qr">${esc(s.ar)}</div><div class="play"><button id="pl">▶ Listen</button></div><div class="en">${esc(s.en)}</div><div class="reps"><i></i><i></i><i></i></div>`;
+    $('#pl').onclick=e=>play(s.s,s.a,e.target);setTimeout(()=>$('#pl')&&play(s.s,s.a,$('#pl')),250);
+    foot(`<button class="go" id="c">I said it (1 of 3)</button>`);
+    $('#c').onclick=()=>{n++;$$('.reps i').forEach((x,i)=>x.classList.toggle('on',i<n));sfx.right();if(n>=3){$('#c').textContent='Continue';$('#c').onclick=nextStep}else{$('#c').textContent=`I said it (${n+1} of 3)`;play(s.s,s.a,$('#pl'))}};
+  }else if(s.type==='words'){
+    let k=0,shown=s.ask[0];const total=s.ask.length;
+    const draw=()=>{if(k>=total){$('#lb').innerHTML=`<div class="q">Complete the ayah</div>${ref}<div class="ayah qr">${ayahHtml(s.w,s.w.length)}</div>`;foot(`<div class="msg">The whole ayah, in your own hands.</div><button class="go green" id="c">Continue</button>`,'ok');$('#c').onclick=nextStep;return}
+      shown=s.ask[k];const right=s.w[shown],opts=optionsFrom(s.pool,right);
+      $('#lb').innerHTML=`<div class="q">Which word comes next?</div>${ref}<div class="ayah qr">${ayahHtml(s.w,shown)}</div><div class="wopts">${opts.map(o=>`<button class="opt" data-w="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="ref" style="text-align:center;margin-top:14px">Word ${k+1} of ${total}</div>`;
+      foot(`<button class="ghost" id="hint" style="width:100%">🔊 Hear the ayah</button>`);$('#hint').onclick=()=>play(s.s,s.a);
+      $$('.wopts .opt').forEach(b=>b.onclick=()=>{if(bare(b.dataset.w)===bare(right)){b.classList.add('right');sfx.right();$$('.wopts .opt').forEach(x=>x.disabled=true);setTimeout(()=>{k++;draw()},450)}
+        else{b.classList.add('wrong','shake');b.disabled=true;sfx.wrong();L.mistakes++}})};
+    draw();
+  }else if(s.type==='recite'){
+    $('#lb').innerHTML=`<div class="q">${s.link?'Now join it to what you learned before':'Say it from memory'}</div>${ref}<div class="ayah qr hid" id="ay">${esc(s.ar)}</div><p class="ref" style="text-align:center">${esc(words(s.ar).slice(0,1).join(' '))} …</p>`;
+    foot(`<button class="go" id="c">Reveal and check</button>`);
+    $('#c').onclick=()=>{$('#ay').classList.remove('hid');play(s.s,s.a);foot(`<div class="msg" style="color:var(--ink)">Did you get it right?</div><div style="display:flex;gap:10px"><button class="go red" id="no" style="flex:1">Not yet</button><button class="go green" id="yes" style="flex:1">I got it</button></div>`);
+      $('#yes').onclick=()=>{sfx.right();nextStep()};
+      $('#no').onclick=()=>{L.mistakes++;if(!s.again){L.steps.push({...s,again:1,link:false});L.total++}nextStep()}};
+  }
+}
+function finish(){
+  const first=bumpStreak(),t=today();st.days[t]=(st.days[t]||0)+1;st.lessonsDone++;L.onDone();
+  const fin=st._finished,shield=st._newShield;delete st._finished;delete st._newShield;save();
+  $('#lbar').style.width='100%';sfx.win();
+  const title=fin?`You memorized ${esc(M(fin)[1])}!`:first?`${st.streak} day streak!`:pick(['Mashallah!','Beautifully done.','One more step closer.']);
+  $('#lb').innerHTML=`<div class="win"><div class="big">${fin?'🌟':first?'🔥':'✨'}</div><h2>${title}</h2>
+   <p>${fin?'A whole surah, carried in your heart for life.':first?(st.streak===1?'Your streak starts today. See you tomorrow, in sha Allah.':'You showed up again. That is how the whole Quran gets done.'):'Extra lessons bring the finish line closer.'}</p>
+   ${shield?'<p><b>🛡 You earned a rest day.</b> If you miss a day, it keeps your streak safe.</p>':''}
+   <div class="stats"><div><b>🔥 ${st.streak}</b>day streak</div><div><b>${st.days[t]}</b>today</div><div><b>${Math.max(0,Math.round(100*(1-L.mistakes/L.total)))}%</b>accuracy</div></div></div>`;
+  foot(`<div style="display:flex;gap:10px"><button class="go" id="more" style="flex:1;background:var(--card);box-shadow:0 4px 0 var(--line)">One more</button><button class="go green" id="c" style="flex:1">Done for today</button></div>`);
+  setTimeout(()=>sparks(innerWidth/2,innerHeight/3,first?'🔥':'🌟'),150);
+  const kind=L.kind;$('#c').onclick=close;$('#more').onclick=()=>{close();(kind==='read'?readLesson():memLesson())};
+}
+
+/* ---------- my surahs ---------- */
+function surahSheet(){
+  const row=n=>{const x=M(n),k=known(n),lv=k>=x[4]?2:k>0?1:0;return `<li class="s"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${x[4]} ayat${n===curMem()?' · learning now':lv<2?` · <button class="link" data-learn="${n}">learn this next</button>`:''}</small></span><span class="qr" style="font-size:19px;line-height:1.6">${esc(x[3])}</span><button class="st k${lv}" data-cy="${n}">${['Not yet','Some','All of it'][lv]}</button></li>`+(lv===1?`<li class="partial">I know up to ayah <input type="number" min="1" max="${x[4]-1}" value="${k}" data-k="${n}" inputmode="numeric"> of ${x[4]}</li>`:'')};
+  const grp=(t,a)=>`<h3 style="font-size:17px;margin:16px 0 2px">${t}</h3><ul class="list">${a.map(row).join('')}</ul>`;
+  const r=(a,b,step=1)=>{const o=[];for(let n=a;step>0?n<=b:n>=b;n+=step)o.push(n);return o};
+  const sh=document.createElement('div');sh.className='sheet';
+  sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My surahs</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div><p class="hint">Tap a surah once for "Some" and again for "All of it". Surahs you know go into your review lessons, so they stay strong.</p>${grp('Juz Amma, 78 to 114',r(78,114))}${grp('Juz Tabarak, 67 to 77',r(67,77))}${grp('Everything else',r(1,66))}</div>`;
+  document.body.append(sh);
+  const redraw=()=>{const y=sh.firstChild.scrollTop;sh.remove();surahSheet();$('.sheet>div').scrollTop=y};
+  sh.onclick=e=>{const c=e.target.closest('[data-cy]'),l=e.target.closest('[data-learn]');
+    if(e.target===sh||e.target.id==='shx'){sh.remove();save();drawHome();return}
+    if(c){const n=+c.dataset.cy,x=M(n),r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0},lv=r.k>=x[4]?2:r.k>0?1:0;r.k=lv===0?Math.max(1,Math.floor(x[4]/3)):lv===1?x[4]:0;save();redraw()}
+    if(l){st.cur=+l.dataset.learn;save();toast(`${M(st.cur)[1]} is next on your path.`);redraw()}};
+  sh.onchange=e=>{const i=e.target.closest('[data-k]');if(!i)return;const n=+i.dataset.k;st.mem[n].k=Math.max(1,Math.min(M(n)[4],parseInt(i.value)||1));save();redraw()};
+}
+
+$('#rGo').onclick=()=>readLesson().catch(()=>toast('Could not load the lesson. Check your connection.'));
+$('#mGo').onclick=()=>memLesson().catch(()=>toast('Could not load the lesson. Check your connection.'));
+$('#wGo').onclick=e=>reviewLesson(+e.target.dataset.n).catch(()=>toast('Could not load the lesson. Check your connection.'));
+$('#mySurahs').onclick=surahSheet;
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'}));a.download='my-quran-backup-'+today()+'.json';a.click()};
+$('#imp').onclick=()=>$('#impf').click();
+$('#impf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j||typeof j.mem!=='object')throw 0;if(!confirm('Replace the progress on this phone with the backup?'))return;st=Object.assign({},st,j);save();drawHome();toast('Backup restored.')}catch(err){toast('That file is not a My Quran backup.')}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!L)drawHome()});
+drawHome();lessonsP.then(drawHome);
+</script>
+<script src="/install.js"></script>
+<script data-goatcounter="https://nowyouhavelanded.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
