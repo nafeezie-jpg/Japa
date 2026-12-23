@@ -159,7 +159,7 @@ footer{color:var(--soft);font-size:12px;text-align:center;padding:24px 0 40px;li
   <div class="status" id="status"></div>
   <div class="homeac"><span>Recitation</span><div id="hac"></div></div>
 
-  <section class="path">
+  <section class="path" hidden><!-- reading path paused 22 Dec 2026: Nafeezie reads in other apps. Remove hidden to bring it back. -->
     <div class="k">Path 1 · Read the whole Quran</div>
     <h2>With its meaning</h2>
     <div class="sub" id="rSub"></div>
@@ -168,7 +168,7 @@ footer{color:var(--soft);font-size:12px;text-align:center;padding:24px 0 40px;li
   </section>
 
   <section class="path">
-    <div class="k">Path 2 · Memorize</div>
+    <div class="k">Memorize</div>
     <h2>Surah by surah</h2>
     <div class="sub" id="mSub"></div>
     <div class="pbar"><i id="mBar"></i></div>
@@ -431,7 +431,7 @@ function finish(){
    <div class="stats"><div><b>🔥 ${st.streak}</b>day streak</div><div><b>${st.days[t]}</b>today</div><div><b>${Math.max(0,Math.round(100*(1-L.mistakes/L.total)))}%</b>accuracy</div></div></div>`;
   foot(`<div style="display:flex;gap:10px"><button class="go" id="more" style="flex:1;background:var(--card);box-shadow:0 4px 0 var(--line)">One more</button><button class="go green" id="c" style="flex:1">Done for today</button></div>`);
   setTimeout(()=>sparks(innerWidth/2,innerHeight/3,first?'🔥':'🌟'),150);
-  const kind=L.kind;$('#c').onclick=close;$('#more').onclick=()=>{close();(kind==='read'?readLesson():memLesson())};
+  const kind=L.kind;$('#c').onclick=close;$('#more').onclick=()=>{close();(kind==='rev'?(reviewPick()?reviewLesson(reviewPick()):memLesson()):memLesson())};
 }
 
 /* ---------- my surahs ---------- */
