@@ -125,6 +125,8 @@ header{background:var(--night);color:var(--paper);padding:14px 0 18px}
 .an{font-size:.7em;color:var(--gold)}
 .pe{font-size:15px;margin:0 0 8px;color:var(--soft)}
 .noen .pe{display:none}
+.hidetext .ayah{filter:blur(9px);user-select:none}
+.hidetext .pa.on .ayah{filter:blur(6px)}
 .win{text-align:center;padding-top:6vh}
 .win .big{font-size:84px;line-height:1;animation:pop .6s}
 .win h2{font-family:Fraunces,serif;font-size:30px;margin:12px 0 4px}
@@ -322,11 +324,9 @@ async function memLesson(){
   start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};if(!L.shaky)r.k=Math.max(r.k,b);r.r=today();if(full(n)){st._finished=n;st.cur=null}});
 }
 async function reviewLesson(n){
-  const d=await surah(n),r=st.mem[n],k=known(n),size=Math.min(5,k);let a=(r.p||0)+1;if(a>k)a=1;const b=Math.min(k,a+size-1);
-  const pool=[...new Set(d.flatMap(x=>words(x[0])))],steps=[];
-  for(let i=a;i<=b;i++)steps.push({type:'recite',s:n,a:i,ar:d[i-1][0]});
-  const t=pick([...Array(b-a+1)].map((_,j)=>a+j));steps.push(...nextWordSteps(n,t,d[t-1][0],pool,5));
-  start('rev',steps,M(n)[1],()=>{r.r=today();r.p=b>=k?0:b});
+  const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=Math.min(k,a+size-1);if(k-b<=2)b=k;
+  const ayat=[];for(let i=a;i<=b;i++)ayat.push({a:i,ar:d[i-1][0],en:d[i-1][1]});
+  start('rev',[{type:'portion',s:n,ayat,join:null,rounds:1,review:true}],M(n)[1],()=>{r.r=today();r.p=b>=k?0:b});
 }
 function start(kind,steps,title,onDone){L={kind,steps,i:0,mistakes:0,title,onDone,total:steps.length};$('#lesson').hidden=false;document.body.style.overflow='hidden';render()}
 function close(){stopList();$('#lesson').hidden=true;document.body.style.overflow='';L=null;drawHome()}
@@ -340,25 +340,26 @@ function render(){
   if(!s)return finish();
   const ref=`<div class="ref">${esc(M(s.s)[1])} · ayah ${s.a}</div>`;
   if(s.type==='portion'){
-    let round=s.round||0,playing=false;const all=[...(s.join?[{...s.join,j:1}]:[]),...s.ayat];
-    $('#lb').innerHTML=`<div class="q">Today's portion: recite along, three times</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}${s.join?` · starting from ayah ${s.join.a} so it joins on`:''}</div>
-      <div class="reps" id="rounds">${[0,1,2].map(i=>`<i class="${i<round?'on':''}"></i>`).join('')}</div>
-      <div id="por">${all.map((x,i)=>`<div class="pa${x.j?' pj':''}" data-i="${i}"><div class="ayah qr">${esc(x.ar)} <span class="an">﴿${x.a}﴾</span></div>${x.j?'':`<div class="en pe">${esc(x.en)}</div>`}</div>`).join('')}</div>
-      <div style="text-align:center"><button class="link" id="tm">Hide the meaning</button></div>`;
-    $('#tm').onclick=()=>{const h=$('#por').classList.toggle('noen');$('#tm').textContent=h?'Show the meaning':'Hide the meaning'};
+    const R=s.rounds||3;let round=s.round||0,playing=false;const all=[...(s.join?[{...s.join,j:1}]:[]),...s.ayat];
+    $('#lb').innerHTML=`<div class="q">${s.review?'Keep it warm: recite along from memory':"Today's portion: recite along, three times"}</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}${s.join?` · starting from ayah ${s.join.a} so it joins on`:''}</div>
+      <div class="reps" id="rounds">${[...Array(R).keys()].map(i=>`<i class="${i<round?'on':''}"></i>`).join('')}</div>
+      ${s.review?'<div style="text-align:center;margin-bottom:6px"><button class="ghost" id="tx">👁 Show the text</button></div>':''}<div id="por" class="${s.review?'noen hidetext':''}">${all.map((x,i)=>`<div class="pa${x.j?' pj':''}" data-i="${i}"><div class="ayah qr">${esc(x.ar)} <span class="an">﴿${x.a}﴾</span></div>${x.j?'':`<div class="en pe">${esc(x.en)}</div>`}</div>`).join('')}</div>
+      <div style="text-align:center">${s.review?'':'<button class="link" id="tm">Hide the meaning</button>'}</div>`;
+    if($('#tx'))$('#tx').onclick=()=>{const h=$('#por').classList.toggle('hidetext');$('#tx').textContent=h?'👁 Show the text':'🙈 Hide the text'};
+    if($('#tm'))$('#tm').onclick=()=>{const h=$('#por').classList.toggle('noen');$('#tm').textContent=h?'Show the meaning':'Hide the meaning'};
     const mark=i=>$$('.pa').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
     const after=()=>{$$('#rounds i').forEach((x,i)=>x.classList.toggle('on',i<round));
-      if(round>=3){mark(-1);sfx.right();foot(`<div class="msg">Three times through. Mashallah!</div><div style="display:flex;gap:10px"><button class="go" id="tst" style="flex:1;background:var(--card);box-shadow:0 4px 0 var(--line)">Test myself</button><button class="go green" id="fin" style="flex:1">Finish</button></div>`,'ok');
+      if(round>=R){mark(-1);sfx.right();foot(s.review?`<div class="msg">Kept warm. Mashallah!</div><button class="go green" id="fin">Finish</button>`:`<div class="msg">Three times through. Mashallah!</div><div style="display:flex;gap:10px"><button class="go" id="tst" style="flex:1;background:var(--card);box-shadow:0 4px 0 var(--line)">Test myself</button><button class="go green" id="fin" style="flex:1">Finish</button></div>`,'ok');
         $('#fin').onclick=()=>{stopList();nextStep()};
-        $('#tst').onclick=()=>{stopList();L.steps.splice(L.i+1,0,{type:'reciteAll',s:s.s,ayat:s.ayat});L.total++;nextStep()};return}
-      foot(`<button class="go" id="pr">▶ Play round ${round+1} of 3</button>`);$('#pr').onclick=go};
+        if($('#tst'))$('#tst').onclick=()=>{stopList();L.steps.splice(L.i+1,0,{type:'reciteAll',s:s.s,ayat:s.ayat});L.total++;nextStep()};return}
+      foot(`<button class="go" id="pr">▶ ${R>1?`Play round ${round+1} of ${R}`:'Play and recite along'}</button>`);$('#pr').onclick=go};
     const count=()=>{stopList();playing=false;round++;s.round=round;after()};
     const go=()=>{if(playing)return;playing=true;
-      foot(`<button class="go" id="pr" disabled>Round ${round+1} of 3 · recite along</button><div style="display:flex;gap:10px;margin-top:10px"><button class="ghost" id="pz" style="flex:1">⏸ Pause</button><button class="ghost" id="cnt" style="flex:1">I finished this round</button></div>`);
+      foot(`<button class="go" id="pr" disabled>${R>1?`Round ${round+1} of ${R}`:'Playing'} · recite along</button><div style="display:flex;gap:10px;margin-top:10px"><button class="ghost" id="pz" style="flex:1">⏸ Pause</button><button class="ghost" id="cnt" style="flex:1">${R>1?'I finished this round':'I recited it all'}</button></div>`);
       $('#pz').onclick=()=>{stopList();playing=false;mark(-1);after()};$('#cnt').onclick=count;
-      playList(all.map(x=>({s:s.s,a:x.a})),i=>{mark(i);const e=$$('.pa')[i];if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});const b=$('#pr');if(b)b.textContent=`Round ${round+1} of 3 · ayah ${i+1} of ${all.length}`},ok=>{playing=false;
+      playList(all.map(x=>({s:s.s,a:x.a})),i=>{mark(i);const e=$$('.pa')[i];if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});const b=$('#pr');if(b)b.textContent=`${R>1?`Round ${round+1} of ${R}`:'Playing'} · ayah ${i+1} of ${all.length}`},ok=>{playing=false;
         if(ok){round++;s.round=round;after()}
-        else{mark(-1);foot(`<div class="msg" style="color:var(--ink)">The recitation could not play.<small>Recite the portion out loud yourself, then tap below.</small></div><button class="go" id="pr">I recited it (round ${round+1} of 3)</button>`);$('#pr').onclick=count}})};
+        else{mark(-1);foot(`<div class="msg" style="color:var(--ink)">The recitation could not play.<small>Recite the portion out loud yourself, then tap below.</small></div><button class="go" id="pr">I recited it${R>1?` (round ${round+1} of ${R})`:''}</button>`);$('#pr').onclick=count}})};
     after();
   }else if(s.type==='reciteAll'){
     $('#lb').innerHTML=`<div class="q">Now recite it from memory</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div><div id="hidp">${s.ayat.map(x=>`<div class="ayah qr hid">${esc(x.ar)} <span class="an">﴿${x.a}﴾</span></div>`).join('')}</div><p class="ref" style="text-align:center">It starts: ${esc(words(s.ayat[0].ar).slice(0,2).join(' '))} …</p>`;
