@@ -153,6 +153,8 @@ header{background:var(--night);color:var(--paper);padding:14px 0 18px}
 .code{font:700 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:2px;text-align:center;background:#fff;border:2px dashed var(--gold);border-radius:14px;padding:14px 8px;color:var(--green)}
 .cin{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:600 18px ui-monospace,Menlo,monospace;letter-spacing:1px;text-transform:uppercase;background:#fff}
 .keep{display:block;width:100%;margin:12px 0 0;text-align:start;border:1px solid #b9d8c6;background:var(--okbg);color:var(--green);border-radius:14px;padding:10px 14px;font-size:14px}
+.ac .rp{width:100%;justify-content:space-between;align-items:center}
+.ac .rp em{font-style:normal;font-size:13px;color:var(--soft);padding:0 6px 0 10px}
 .win{text-align:center;padding-top:6vh}
 .win .big{font-size:84px;line-height:1;animation:pop .6s}
 .win h2{font-family:Fraunces,serif;font-size:30px;margin:12px 0 4px}
@@ -297,8 +299,10 @@ const speed=()=>SPEEDS.includes(st.speed)?st.speed:1;
 const srcsFor=(s,a)=>reciter().src(pad(s)+pad(a));
 const applySpeed=()=>{try{player.defaultPlaybackRate=speed();player.playbackRate=speed();player.preservesPitch=true}catch(e){}};
 player.onplaying=applySpeed;player.onloadedmetadata=applySpeed;
-function audioControls(){return `<div class="ac"><span>${Object.entries(RECITERS).map(([k,r])=>`<button data-rec="${k}" aria-pressed="${reciter()===r}">${r.name}</button>`).join('')}</span><span>${SPEEDS.map(v=>`<button data-spd="${v}" aria-pressed="${speed()===v}">${v}x</button>`).join('')}</span></div>`}
-document.addEventListener('click',e=>{const r=e.target.closest('[data-rec]'),v=e.target.closest('[data-spd]');if(!r&&!v)return;
+const REPEATS=[1,3,5,7,10];const reps=()=>REPEATS.includes(st.reps)?st.reps:3;let portionPlaying=false;
+function audioControls(){return `<div class="ac"><span>${Object.entries(RECITERS).map(([k,r])=>`<button data-rec="${k}" aria-pressed="${reciter()===r}">${r.name}</button>`).join('')}</span><span>${SPEEDS.map(v=>`<button data-spd="${v}" aria-pressed="${speed()===v}">${v}x</button>`).join('')}</span><span class="rp"><em>Repeat</em>${REPEATS.map(v=>`<button data-rep="${v}" aria-pressed="${reps()===v}">${v}x</button>`).join('')}</span></div>`}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-rec]'),v=e.target.closest('[data-spd]'),w=e.target.closest('[data-rep]');if(!r&&!v&&!w)return;
+  if(w){st.reps=+w.dataset.rep;save();$$('.ac').forEach(x=>x.outerHTML=audioControls());if(L&&L.steps[L.i]&&L.steps[L.i].type==='portion'&&!L.steps[L.i].review&&!portionPlaying)render();return}
   if(r){st.reciter=r.dataset.rec;toast(`${reciter().full} will recite from the next ayah.`)}if(v){st.speed=+v.dataset.spd;applySpeed()}
   save();$$('.ac').forEach(x=>x.outerHTML=audioControls())});
 function clearPlayer(){clearInterval(watch);watch=null;player.onended=player.onerror=player.ontimeupdate=null;try{player.pause()}catch(e){}}
@@ -433,8 +437,9 @@ function render(){
   if(!s)return finish();
   const ref=`<div class="ref">${esc(M(s.s)[1])} · ayah ${s.a}</div>`;
   if(s.type==='portion'){
-    const R=s.rounds||3;let round=s.round||0,playing=false;const all=[...(s.join?[{...s.join,j:1}]:[]),...s.ayat];
-    $('#lb').innerHTML=`<div class="q">${s.review?'Keep it warm: recite along from memory':"Today's portion: recite along, three times"}</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}${s.join?` · starting from ayah ${s.join.a} so it joins on`:''}</div>
+    const R=s.review?1:(s.rounds||reps());let round=s.round||0,playing=false;portionPlaying=false;
+    const lbl=()=>round>=R?'Extra round':R>1?`Round ${round+1} of ${R}`:'Playing';const all=[...(s.join?[{...s.join,j:1}]:[]),...s.ayat];
+    $('#lb').innerHTML=`<div class="q">${s.review?'Keep it warm: recite along from memory':`Today's portion: recite along, ${R===1?'once':R+' times'}`}</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}${s.join?` · starting from ayah ${s.join.a} so it joins on`:''}</div>
       <div class="reps" id="rounds">${[...Array(R).keys()].map(i=>`<i class="${i<round?'on':''}"></i>`).join('')}</div>
       ${s.review?'<div style="text-align:center;margin-bottom:6px"><button class="ghost" id="tx">👁 Show the text</button></div>':''}<div id="por" class="${s.review?'noen hidetext':''}">${all.map((x,i)=>`<div class="pa${x.j?' pj':''}" data-i="${i}"><div class="ayah qr">${esc(x.ar)} <span class="an">﴿${x.a}﴾</span></div>${x.j?'':`<div class="en pe">${esc(x.en)}</div>`}</div>`).join('')}</div>
       <div style="text-align:center">${s.review?'':'<button class="link" id="tm">Hide the meaning</button>'}</div>`;
@@ -442,15 +447,15 @@ function render(){
     if($('#tm'))$('#tm').onclick=()=>{const h=$('#por').classList.toggle('noen');$('#tm').textContent=h?'Show the meaning':'Hide the meaning'};
     const mark=i=>$$('.pa').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
     const after=()=>{$$('#rounds i').forEach((x,i)=>x.classList.toggle('on',i<round));
-      if(round>=R){mark(-1);sfx.right();foot(s.review?`<div class="msg">Kept warm. Mashallah!</div><button class="go green" id="fin">Finish</button>`:`<div class="msg">Three times through. Mashallah!</div><div style="display:flex;gap:10px"><button class="go" id="tst" style="flex:1;background:var(--card);box-shadow:0 4px 0 var(--line)">Test myself</button><button class="go green" id="fin" style="flex:1">Finish</button></div>`,'ok');
-        $('#fin').onclick=()=>{stopList();nextStep()};
+      if(round>=R){mark(-1);sfx.right();foot(s.review?`<div class="msg">Kept warm. Mashallah!</div><button class="go green" id="fin">Finish</button>`:`<div class="msg">${round>R?'Extra rounds done':R===1?'Recited through':R+' times through'}. Mashallah!</div><button class="ghost" id="again" style="width:100%;margin-bottom:10px">▶ Play once more</button><div style="display:flex;gap:10px"><button class="go" id="tst" style="flex:1;background:var(--card);box-shadow:0 4px 0 var(--line)">Test myself</button><button class="go green" id="fin" style="flex:1">Finish</button></div>`,'ok');
+        $('#fin').onclick=()=>{stopList();nextStep()};if($('#again'))$('#again').onclick=go;
         if($('#tst'))$('#tst').onclick=()=>{stopList();L.steps.splice(L.i+1,0,{type:'reciteAll',s:s.s,ayat:s.ayat});L.total++;nextStep()};return}
       foot(`<button class="go" id="pr">▶ ${R>1?`Play round ${round+1} of ${R}`:'Play and recite along'}</button>`);$('#pr').onclick=go};
-    const count=()=>{stopList();playing=false;round++;s.round=round;after()};
-    const go=()=>{if(playing)return;playing=true;
-      foot(`<button class="go" id="pr" disabled>${R>1?`Round ${round+1} of ${R}`:'Playing'} · recite along</button><div style="display:flex;gap:10px;margin-top:10px"><button class="ghost" id="pz" style="flex:1">⏸ Pause</button><button class="ghost" id="cnt" style="flex:1">${R>1?'I finished this round':'I recited it all'}</button></div>`);
-      $('#pz').onclick=()=>{stopList();playing=false;mark(-1);after()};$('#cnt').onclick=count;
-      playList(all.map(x=>({s:s.s,a:x.a})),i=>{mark(i);const e=$$('.pa')[i];if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});const b=$('#pr');if(b)b.textContent=`${R>1?`Round ${round+1} of ${R}`:'Playing'} · ayah ${i+1} of ${all.length}`},ok=>{playing=false;
+    const count=()=>{stopList();playing=false;portionPlaying=false;round++;s.round=round;after()};
+    const go=()=>{if(playing)return;playing=true;portionPlaying=true;
+      foot(`<button class="go" id="pr" disabled>${lbl()} · recite along</button><div style="display:flex;gap:10px;margin-top:10px"><button class="ghost" id="pz" style="flex:1">⏸ Pause</button><button class="ghost" id="cnt" style="flex:1">${R>1?'I finished this round':'I recited it all'}</button></div>`);
+      $('#pz').onclick=()=>{stopList();playing=false;portionPlaying=false;mark(-1);after()};$('#cnt').onclick=count;
+      playList(all.map(x=>({s:s.s,a:x.a})),i=>{mark(i);const e=$$('.pa')[i];if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});const b=$('#pr');if(b)b.textContent=`${lbl()} · ayah ${i+1} of ${all.length}`},ok=>{playing=false;portionPlaying=false;
         if(ok){round++;s.round=round;after()}
         else{mark(-1);foot(`<div class="msg" style="color:var(--ink)">The recitation could not play.<small>Recite the portion out loud yourself, then tap below.</small></div><button class="go" id="pr">I recited it${R>1?` (round ${round+1} of ${R})`:''}</button>`);$('#pr').onclick=count}})};
     after();
