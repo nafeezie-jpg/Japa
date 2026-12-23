@@ -127,6 +127,13 @@ header{background:var(--night);color:var(--paper);padding:14px 0 18px}
 .noen .pe{display:none}
 .hidetext .ayah{filter:blur(9px);user-select:none}
 .hidetext .pa.on .ayah{filter:blur(6px)}
+.ac{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.ac span{display:flex;background:#efe7d4;border-radius:999px;padding:3px}
+.ac button{border:0;background:none;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:500;color:var(--soft)}
+.ac button[aria-pressed=true]{background:var(--night);color:var(--paper)}
+.lac{max-width:600px;width:100%;margin:0 auto;padding:4px max(4vw,16px) 0}
+.homeac{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;font-size:14px;color:var(--soft)}
+.homeac>div{flex:1}
 .win{text-align:center;padding-top:6vh}
 .win .big{font-size:84px;line-height:1;animation:pop .6s}
 .win h2{font-family:Fraunces,serif;font-size:30px;margin:12px 0 4px}
@@ -150,6 +157,7 @@ footer{color:var(--soft);font-size:12px;text-align:center;padding:24px 0 40px;li
 
 <main class="wrap">
   <div class="status" id="status"></div>
+  <div class="homeac"><span>Recitation</span><div id="hac"></div></div>
 
   <section class="path">
     <div class="k">Path 1 · Read the whole Quran</div>
@@ -172,11 +180,12 @@ footer{color:var(--soft);font-size:12px;text-align:center;padding:24px 0 40px;li
 
 <footer class="wrap">
   Progress is saved on this phone. <button class="link" id="exp">Download a backup</button> · <button class="link" id="imp">Restore</button><input type="file" id="impf" accept="application/json" hidden><br>
-  Arabic: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation: Mishary Alafasy (EveryAyah).
+  Arabic: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation: Mishary Alafasy and Abdur-Rahman As-Sudais (EveryAyah).
 </footer>
 
 <div id="lesson" hidden>
   <div class="lt"><button id="lx" aria-label="Close lesson">✕</button><div class="pbar"><i id="lbar"></i></div></div>
+  <div class="lac" id="lac"></div>
   <div class="lb" id="lb"></div>
   <div class="lf" id="lf"></div>
 </div>
@@ -218,14 +227,26 @@ const bare=w=>w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g
 const player=new Audio();player.preload='auto';
 let audio=null,listToken=0,watch=null;
 const pad=n=>String(n).padStart(3,'0');
-const srcsFor=(s,a)=>{const id=pad(s)+pad(a);return[`https://everyayah.com/data/Alafasy_128kbps/${id}.mp3`,`https://verses.quran.com/Alafasy/mp3/${id}.mp3`]};
+const RECITERS={
+  alafasy:{name:'Alafasy',full:'Mishary Alafasy',src:id=>[`https://everyayah.com/data/Alafasy_128kbps/${id}.mp3`,`https://verses.quran.com/Alafasy/mp3/${id}.mp3`]},
+  sudais:{name:'Sudais',full:'Abdur-Rahman As-Sudais',src:id=>[`https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/${id}.mp3`,`https://everyayah.com/data/Abdurrahmaan_As-Sudais_64kbps/${id}.mp3`]}};
+const SPEEDS=[1,1.5,2];
+const reciter=()=>RECITERS[st.reciter]||RECITERS.alafasy;
+const speed=()=>SPEEDS.includes(st.speed)?st.speed:1;
+const srcsFor=(s,a)=>reciter().src(pad(s)+pad(a));
+const applySpeed=()=>{try{player.defaultPlaybackRate=speed();player.playbackRate=speed();player.preservesPitch=true}catch(e){}};
+player.onplaying=applySpeed;player.onloadedmetadata=applySpeed;
+function audioControls(){return `<div class="ac"><span>${Object.entries(RECITERS).map(([k,r])=>`<button data-rec="${k}" aria-pressed="${reciter()===r}">${r.name}</button>`).join('')}</span><span>${SPEEDS.map(v=>`<button data-spd="${v}" aria-pressed="${speed()===v}">${v}x</button>`).join('')}</span></div>`}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-rec]'),v=e.target.closest('[data-spd]');if(!r&&!v)return;
+  if(r){st.reciter=r.dataset.rec;toast(`${reciter().full} will recite from the next ayah.`)}if(v){st.speed=+v.dataset.spd;applySpeed()}
+  save();$$('.ac').forEach(x=>x.outerHTML=audioControls())});
 function clearPlayer(){clearInterval(watch);watch=null;player.onended=player.onerror=player.ontimeupdate=null;try{player.pause()}catch(e){}}
 function load(s,a,onEnd,onFail){/* play one ayah on the shared element, trying the backup source, and give up if it stalls */
   const srcs=srcsFor(s,a);let i=0,last=Date.now();
   player.onended=onEnd;player.ontimeupdate=()=>{last=Date.now()};
-  player.onerror=()=>{if(++i<srcs.length){player.src=srcs[i];last=Date.now();player.play().catch(()=>{})}else onFail()};
+  player.onerror=()=>{if(++i<srcs.length){player.src=srcs[i];applySpeed();last=Date.now();player.play().catch(()=>{})}else onFail()};
   clearInterval(watch);watch=setInterval(()=>{if(Date.now()-last>15000){clearInterval(watch);onFail()}},1000);
-  player.src=srcs[0];player.play().catch(err=>{if(err&&err.name==='NotAllowedError')onFail()});
+  player.src=srcs[0];applySpeed();player.play().catch(err=>{if(err&&err.name==='NotAllowedError')onFail()});
 }
 function play(s,a,btn){
   listToken++;clearPlayer();
@@ -271,7 +292,7 @@ function reviewPick(){const c=Object.keys(st.mem).map(Number).filter(n=>known(n)
   c.sort((a,b)=>(st.mem[a].r||'')<(st.mem[b].r||'')?-1:(st.mem[a].r||'')>(st.mem[b].r||'')?1:a-b);return c[0]}
 const segTxt=seg=>seg.map(([s,a,b])=>`${M(s)[1]} ${a===1&&b===M(s)[4]?'(whole surah)':a===b?a:a+' to '+b}`).join(', ');
 
-function drawHome(){
+function drawHome(){$('#hac').innerHTML=audioControls();
   const s=liveStreak(),t=today(),doneToday=!!st.days[t];
   $('#flame').classList.toggle('on',doneToday);
   $('#streakN').textContent=s+(s===1?' day':' days');
@@ -328,7 +349,7 @@ async function reviewLesson(n){
   const ayat=[];for(let i=a;i<=b;i++)ayat.push({a:i,ar:d[i-1][0],en:d[i-1][1]});
   start('rev',[{type:'portion',s:n,ayat,join:null,rounds:1,review:true}],M(n)[1],()=>{r.r=today();r.p=b>=k?0:b});
 }
-function start(kind,steps,title,onDone){L={kind,steps,i:0,mistakes:0,title,onDone,total:steps.length};$('#lesson').hidden=false;document.body.style.overflow='hidden';render()}
+function start(kind,steps,title,onDone){$('#lac').innerHTML=audioControls();L={kind,steps,i:0,mistakes:0,title,onDone,total:steps.length};$('#lesson').hidden=false;document.body.style.overflow='hidden';render()}
 function close(){stopList();$('#lesson').hidden=true;document.body.style.overflow='';L=null;drawHome()}
 $('#lx').onclick=()=>{if(!L||L.i>=L.steps.length||confirm('Leave this lesson? Your streak only counts finished lessons.'))close()};
 const foot=(html,cls='')=>{$('#lf').className='lf '+cls;$('#lf').innerHTML=html};
