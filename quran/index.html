@@ -371,10 +371,11 @@ function surahSheet(){
   document.body.append(sh);
   const redraw=()=>{const y=sh.firstChild.scrollTop;sh.remove();surahSheet();$('.sheet>div').scrollTop=y};
   sh.onclick=e=>{const c=e.target.closest('[data-set]'),l=e.target.closest('[data-learn]');
-    if(e.target===sh||e.target.id==='shx'){sh.remove();save();drawHome();return}
+    if(e.target===sh||e.target.id==='shx'){sh.querySelectorAll('[data-k]').forEach(i=>{if(i.value)keep(i)});sh.remove();save();drawHome();toast('Saved. Your surahs are marked.');return}
     if(c){const n=+c.dataset.set,x=M(n),r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0},v=+c.dataset.lv,lv=r.k>=x[4]?2:r.k>0?1:0;if(v!==lv){r.k=v===0?0:v===2?x[4]:Math.max(1,Math.floor(x[4]/3))}save();redraw()}
     if(l){st.cur=+l.dataset.learn;save();toast(`${M(st.cur)[1]} is next on your path.`);redraw()}};
-  sh.onchange=e=>{const i=e.target.closest('[data-k]');if(!i)return;const n=+i.dataset.k;st.mem[n].k=Math.max(1,Math.min(M(n)[4],parseInt(i.value)||1));save();redraw()};
+  const keep=i=>{const n=+i.dataset.k;st.mem[n].k=Math.max(1,Math.min(M(n)[4]-1,parseInt(i.value)||1));save()};
+  sh.onchange=sh.oninput=e=>{const i=e.target.closest('[data-k]');if(i&&i.value)keep(i)};
 }
 
 $('#rGo').onclick=()=>readLesson().catch(()=>toast('Could not load the lesson. Check your connection.'));
