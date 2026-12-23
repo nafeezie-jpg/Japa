@@ -134,6 +134,13 @@ header{background:var(--night);color:var(--paper);padding:14px 0 18px}
 .lac{max-width:600px;width:100%;margin:0 auto;padding:4px max(4vw,16px) 0}
 .homeac{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;font-size:14px;color:var(--soft)}
 .homeac>div{flex:1}
+.pause .pm{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:8px 0 14px}
+.pause .pm p{margin:6px 0;font-size:16px}
+.pq{font-family:Fraunces,serif;font-size:20px;line-height:1.4;text-align:center;color:var(--green);margin:16px 4px}
+#rx{width:100%;min-height:96px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;background:#fff;resize:vertical}
+.refl{border-top:1px solid var(--line);padding:10px 0}
+.refl p{margin:4px 0;white-space:pre-wrap}
+.refl .rq{color:var(--green);font-style:italic;font-size:14px}
 .win{text-align:center;padding-top:6vh}
 .win .big{font-size:84px;line-height:1;animation:pop .6s}
 .win h2{font-family:Fraunces,serif;font-size:30px;margin:12px 0 4px}
@@ -174,7 +181,7 @@ footer{color:var(--soft);font-size:12px;text-align:center;padding:24px 0 40px;li
     <div class="pbar"><i id="mBar"></i></div>
     <div class="next"><div class="nm" id="mNext"></div><button class="go" id="mGo">Start</button></div>
     <div class="next" id="wRow" hidden><div class="nm" id="wNext"></div><button class="go green" id="wGo">Review</button></div>
-    <div style="margin-top:12px"><button class="ghost" id="mySurahs">My surahs: mark what I already know</button></div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="mySurahs">My surahs: mark what I already know</button><button class="ghost" id="myRef">🤍 My reflections</button></div>
   </section>
 </main>
 
@@ -205,7 +212,7 @@ const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+
 const gap=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 
-let st={streak:0,best:0,last:null,shields:0,days:{},shieldDays:{},read:0,mem:{},cur:null,lessonsDone:0};
+let st={reflections:[],streak:0,best:0,last:null,shields:0,days:{},shieldDays:{},read:0,mem:{},cur:null,lessonsDone:0};
 try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 /* bring over what was marked on the earlier hifz page */
 try{if(!localStorage.getItem(KEY)){const h=JSON.parse(localStorage.getItem('hifz.v1'));if(h&&h.s)for(const n in h.s)if(h.s[n].k>0)st.mem[n]={k:h.s[n].k,r:h.s[n].r||null,p:0}}}catch(e){}
@@ -284,6 +291,17 @@ function bumpStreak(){
 }
 
 /* ---------- home ---------- */
+const PROMPTS=[
+  "Read these words as if Allah is saying them to you alone, right now. Which word lands in your heart?",
+  "Whose words are these? Sit for a moment with the greatness of the One who is speaking.",
+  "What is Allah showing you about Himself in these ayat?",
+  "Is there a mercy, a promise or a warning here? Which one is meant for you today?",
+  "Where in your life today do these words meet you?",
+  "If these ayat were the only message you received today, what would you carry from them?",
+  "What would change in you if you truly lived what you just recited?",
+  "Recite one of these ayat again, slowly, and notice what moves in your heart.",
+  "What veil between you and Allah do these words ask you to set down?",
+  "Turn these ayat into a du'a of your own. What do they make you want to ask for?"];
 const QUEUE=(()=>{const q=[1];for(let n=114;n>=78;n--)q.push(n);for(let n=77;n>=67;n--)q.push(n);[18,36,55,56].forEach(n=>q.push(n));for(let n=66;n>=2;n--)if(!q.includes(n))q.push(n);return q})();
 const partials=()=>QUEUE.filter(n=>known(n)>0&&!full(n));
 function curMem(){if(st.cur&&!full(st.cur))return st.cur;st.cur=partials()[0]||QUEUE.find(n=>!full(n))||null;save();return st.cur}
@@ -341,7 +359,7 @@ async function readLesson(){
 async function memLesson(){
   const n=curMem();if(!n)return;const d=await surah(n),k=known(n);let b=Math.min(M(n)[4],k+memStep(n));if(M(n)[4]-b<=2)b=M(n)[4];
   const ayat=[];for(let a=k+1;a<=b;a++)ayat.push({a,ar:d[a-1][0],en:d[a-1][1]});
-  const steps=[{type:'portion',s:n,a:k+1,ayat,join:k>0?{a:k,ar:d[k-1][0]}:null}];
+  const steps=[{type:'portion',s:n,a:k+1,ayat,join:k>0?{a:k,ar:d[k-1][0]}:null},{type:'pause',s:n,ayat}];
   start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};if(!L.shaky)r.k=Math.max(r.k,b);r.r=today();if(full(n)){st._finished=n;st.cur=null}});
 }
 async function reviewLesson(n){
@@ -382,6 +400,15 @@ function render(){
         if(ok){round++;s.round=round;after()}
         else{mark(-1);foot(`<div class="msg" style="color:var(--ink)">The recitation could not play.<small>Recite the portion out loud yourself, then tap below.</small></div><button class="go" id="pr">I recited it${R>1?` (round ${round+1} of ${R})`:''}</button>`);$('#pr').onclick=count}})};
     after();
+  }else if(s.type==='pause'){
+    const q=PROMPTS[(st.lessonsDone||0)%PROMPTS.length];
+    $('#lb').innerHTML=`<div class="pause"><div class="q">A quiet moment</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div>
+      <div class="pm">${s.ayat.map(x=>`<p><span class="an">﴿${x.a}﴾</span> ${esc(x.en)}</p>`).join('')}</div>
+      <div class="pq">${esc(q)}</div>
+      <textarea id="rx" placeholder="Write what comes to you, if you like. It stays on this phone."></textarea>
+      <p class="ref" style="text-align:center;margin-top:10px">In the spirit of Imam al-Ghazali's inner acts of recitation.</p></div>`;
+    foot(`<button class="go green" id="c">Alhamdulillah</button>`);
+    $('#c').onclick=()=>{const x=$('#rx').value.trim();if(x){st.reflections.push({s:s.s,a:s.ayat[0].a,b:s.ayat[s.ayat.length-1].a,q,x,d:today()});save()}nextStep()};
   }else if(s.type==='reciteAll'){
     $('#lb').innerHTML=`<div class="q">Now recite it from memory</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div><div id="hidp">${s.ayat.map(x=>`<div class="ayah qr hid">${esc(x.ar)} <span class="an">﴿${x.a}﴾</span></div>`).join('')}</div><p class="ref" style="text-align:center">It starts: ${esc(words(s.ayat[0].ar).slice(0,2).join(' '))} …</p>`;
     foot(`<button class="go" id="c">Reveal and check</button>`);
@@ -455,6 +482,10 @@ $('#rGo').onclick=()=>readLesson().catch(()=>toast('Could not load the lesson. C
 $('#mGo').onclick=()=>memLesson().catch(()=>toast('Could not load the lesson. Check your connection.'));
 $('#wGo').onclick=e=>reviewLesson(+e.target.dataset.n).catch(()=>toast('Could not load the lesson. Check your connection.'));
 $('#mySurahs').onclick=surahSheet;
+$('#myRef').onclick=()=>{const sh=document.createElement('div');sh.className='sheet';const R=[...(st.reflections||[])].reverse();
+  sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My reflections</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
+   ${R.length?R.map(r=>`<div class="refl"><div class="ref">${esc(M(r.s)[1])} ${r.s}:${r.a}${r.b>r.a?'-'+r.b:''} · ${r.d}</div><p class="rq">${esc(r.q)}</p><p>${esc(r.x)}</p></div>`).join(''):'<p class="hint">After each memorizing lesson there is a quiet moment. What you write there will gather here.</p>'}</div>`;
+  document.body.append(sh);sh.onclick=e=>{if(e.target===sh||e.target.id==='shx')sh.remove()}};
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'}));a.download='my-quran-backup-'+today()+'.json';a.click()};
 $('#imp').onclick=()=>$('#impf').click();
 $('#impf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j||typeof j.mem!=='object')throw 0;if(!confirm('Replace the progress on this phone with the backup?'))return;st=Object.assign({},st,j);save();drawHome();toast('Backup restored.')}catch(err){toast('That file is not a My Quran backup.')}};
