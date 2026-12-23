@@ -1,0 +1,15 @@
+{
+  "id": "/quran/",
+  "name": "My Quran",
+  "short_name": "My Quran",
+  "description": "A few minutes with the Quran every day: read it all with its meaning and memorize it surah by surah.",
+  "start_url": "/quran/",
+  "scope": "/quran/",
+  "display": "standalone",
+  "background_color": "#0b2a26",
+  "theme_color": "#0b2a26",
+  "icons": [
+    {"src": "/hub-icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/hub-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
