@@ -118,6 +118,13 @@ header{background:var(--night);color:var(--paper);padding:14px 0 18px}
 .reps i.on{background:var(--ok)}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pa{border-radius:14px;padding:2px 8px;margin:4px 0;transition:background .3s}
+.pa.on{background:#fdf3dc}
+.pa.pj{opacity:.5}
+.pa .ayah{font-size:27px;margin:4px 0}
+.an{font-size:.7em;color:var(--gold)}
+.pe{font-size:15px;margin:0 0 8px;color:var(--soft)}
+.noen .pe{display:none}
 .win{text-align:center;padding-top:6vh}
 .win .big{font-size:84px;line-height:1;animation:pop .6s}
 .win h2{font-family:Fraunces,serif;font-size:30px;margin:12px 0 4px}
@@ -215,6 +222,17 @@ function play(s,a,btn){
   if(btn){btn.textContent='🔊 Playing';audio.onended=()=>btn.textContent='▶ Listen again'}
   audio.play().catch(()=>{});
 }
+let listToken=0;
+function playList(items,onAyah,onDone){/* plays ayat one after another; onDone(true) when all played, onDone(false) if audio fails */
+  if(audio){audio.pause();audio=null}const tok=++listToken;let j=0;
+  const nextOne=()=>{if(tok!==listToken)return;if(j>=items.length){audio=null;onDone(true);return}
+    const{s,a}=items[j];onAyah(j);const id=pad(s)+pad(a),srcs=[`https://everyayah.com/data/Alafasy_128kbps/${id}.mp3`,`https://verses.quran.com/Alafasy/mp3/${id}.mp3`];let i=0;
+    audio=new Audio(srcs[0]);audio.onended=()=>{j++;nextOne()};
+    audio.onerror=()=>{if(tok!==listToken)return;if(++i<srcs.length){audio.src=srcs[i];audio.play().catch(()=>{})}else onDone(false)};
+    audio.play().catch(()=>{if(tok===listToken)onDone(false)})};
+  nextOne();
+}
+function stopList(){listToken++;if(audio){audio.pause();audio=null}}
 let actx=null;
 function tone(freqs,len=.18,vol=.15){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*len*.8;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len*2.5);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+len*3)})}catch(e){}}
 const sfx={right:()=>tone([660,990],.12),wrong:()=>tone([220,180],.16,.1),win:()=>tone([523,659,784,1047],.16)};
@@ -242,7 +260,7 @@ function bumpStreak(){
 const QUEUE=(()=>{const q=[1];for(let n=114;n>=78;n--)q.push(n);for(let n=77;n>=67;n--)q.push(n);[18,36,55,56].forEach(n=>q.push(n));for(let n=66;n>=2;n--)if(!q.includes(n))q.push(n);return q})();
 const partials=()=>QUEUE.filter(n=>known(n)>0&&!full(n));
 function curMem(){if(st.cur&&!full(st.cur))return st.cur;st.cur=partials()[0]||QUEUE.find(n=>!full(n))||null;save();return st.cur}
-const memStep=n=>M(n)[7]>=29?3:Math.max(1,Math.min(3,Math.round(M(n)[4]/(M(n)[6]-M(n)[5]+1)/6)));
+const memStep=n=>M(n)[7]>=29?5:Math.max(2,Math.min(5,Math.round(M(n)[4]/(M(n)[6]-M(n)[5]+1)/4)));
 function reviewPick(){const c=Object.keys(st.mem).map(Number).filter(n=>known(n)>0&&n!==curMem());if(!c.length)return null;
   c.sort((a,b)=>(st.mem[a].r||'')<(st.mem[b].r||'')?-1:(st.mem[a].r||'')>(st.mem[b].r||'')?1:a-b);return c[0]}
 const segTxt=seg=>seg.map(([s,a,b])=>`${M(s)[1]} ${a===1&&b===M(s)[4]?'(whole surah)':a===b?a:a+' to '+b}`).join(', ');
@@ -267,7 +285,7 @@ function drawHome(){
   const part=Object.keys(st.mem).filter(n=>known(n)>0&&!full(+n)).length;
   $('#mSub').innerHTML=`<div class="tiles"><div><b>${sur}</b>surahs memorized</div><div><b>${part}</b>in progress</div><div><b>${(a/6236*100).toFixed(a&&a<62?1:0)}%</b>of the Quran</div></div>${a.toLocaleString()} of 6,236 ayat in your heart`;
   const c=curMem();
-  if(c){const k=known(c),b=Math.min(M(c)[4],k+memStep(c));$('#mNext').innerHTML=`${esc(M(c)[1])} <span class="qr" style="font-size:20px">${esc(M(c)[3])}</span><small>Ayat ${k+1}${b>k+1?' to '+b:''} of ${M(c)[4]}${partials().length?` · finishing what you started: ${partials().length} surah${partials().length>1?'s':''} left`:''}</small>`;$('#mGo').disabled=false}
+  if(c){const k=known(c);let b=Math.min(M(c)[4],k+memStep(c));if(M(c)[4]-b<=2)b=M(c)[4];$('#mNext').innerHTML=`${esc(M(c)[1])} <span class="qr" style="font-size:20px">${esc(M(c)[3])}</span><small>Ayat ${k+1}${b>k+1?' to '+b:''} of ${M(c)[4]}${partials().length?` · finishing what you started: ${partials().length} surah${partials().length>1?'s':''} left`:''}</small>`;$('#mGo').disabled=false}
   else{$('#mNext').textContent='The whole Quran is in your heart. Alhamdulillah.';$('#mGo').disabled=true}
   const r=reviewPick();$('#wRow').hidden=!r;
   if(r){const d=st.mem[r].r?gap(st.mem[r].r,t):null;$('#wNext').innerHTML=`Keep it warm: ${esc(M(r)[1])}<small>${d===null?'Not reviewed yet':d===0?'Reviewed today':`Last reviewed ${d} day${d>1?'s':''} ago`}</small>`;$('#wGo').dataset.n=r}
@@ -294,12 +312,10 @@ async function readLesson(){
   start('read',steps,`Lesson ${st.read+1}`,()=>{st.read++});
 }
 async function memLesson(){
-  const n=curMem();if(!n)return;const d=await surah(n),k=known(n),b=Math.min(M(n)[4],k+memStep(n));
-  const pool=[...new Set(d.flatMap(r=>words(r[0])))],steps=[];
-  for(let a=k+1;a<=b;a++){const[ar,en]=d[a-1];steps.push({type:'repeat',s:n,a,ar,en},...nextWordSteps(n,a,ar,pool,6))}
-  for(let a=k+1;a<=b;a++)steps.push({type:'recite',s:n,a,ar:d[a-1][0]});
-  if(k>0)steps.push({type:'recite',s:n,a:k,ar:d[k-1][0],link:true});
-  start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};r.k=Math.max(r.k,b);r.r=today();if(full(n)){st._finished=n;st.cur=null}});
+  const n=curMem();if(!n)return;const d=await surah(n),k=known(n);let b=Math.min(M(n)[4],k+memStep(n));if(M(n)[4]-b<=2)b=M(n)[4];
+  const ayat=[];for(let a=k+1;a<=b;a++)ayat.push({a,ar:d[a-1][0],en:d[a-1][1]});
+  const steps=[{type:'portion',s:n,a:k+1,ayat,join:k>0?{a:k,ar:d[k-1][0]}:null}];
+  start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};if(!L.shaky)r.k=Math.max(r.k,b);r.r=today();if(full(n)){st._finished=n;st.cur=null}});
 }
 async function reviewLesson(n){
   const d=await surah(n),r=st.mem[n],k=known(n),size=Math.min(5,k);let a=(r.p||0)+1;if(a>k)a=1;const b=Math.min(k,a+size-1);
@@ -309,7 +325,7 @@ async function reviewLesson(n){
   start('rev',steps,M(n)[1],()=>{r.r=today();r.p=b>=k?0:b});
 }
 function start(kind,steps,title,onDone){L={kind,steps,i:0,mistakes:0,title,onDone,total:steps.length};$('#lesson').hidden=false;document.body.style.overflow='hidden';render()}
-function close(){if(audio)audio.pause();$('#lesson').hidden=true;document.body.style.overflow='';L=null;drawHome()}
+function close(){stopList();$('#lesson').hidden=true;document.body.style.overflow='';L=null;drawHome()}
 $('#lx').onclick=()=>{if(!L||L.i>=L.steps.length||confirm('Leave this lesson? Your streak only counts finished lessons.'))close()};
 const foot=(html,cls='')=>{$('#lf').className='lf '+cls;$('#lf').innerHTML=html};
 function nextStep(){L.i++;render()}
@@ -319,7 +335,31 @@ function render(){
   const s=L.steps[L.i];$('#lbar').style.width=(L.i/L.total*100)+'%';$('#lb').scrollTop=0;
   if(!s)return finish();
   const ref=`<div class="ref">${esc(M(s.s)[1])} · ayah ${s.a}</div>`;
-  if(s.type==='read'){
+  if(s.type==='portion'){
+    let round=s.round||0,playing=false;const all=[...(s.join?[{...s.join,j:1}]:[]),...s.ayat];
+    $('#lb').innerHTML=`<div class="q">Today's portion: recite along, three times</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}${s.join?` · starting from ayah ${s.join.a} so it joins on`:''}</div>
+      <div class="reps" id="rounds">${[0,1,2].map(i=>`<i class="${i<round?'on':''}"></i>`).join('')}</div>
+      <div id="por">${all.map((x,i)=>`<div class="pa${x.j?' pj':''}" data-i="${i}"><div class="ayah qr">${esc(x.ar)} <span class="an">﴿${x.a}﴾</span></div>${x.j?'':`<div class="en pe">${esc(x.en)}</div>`}</div>`).join('')}</div>
+      <div style="text-align:center"><button class="link" id="tm">Hide the meaning</button></div>`;
+    $('#tm').onclick=()=>{const h=$('#por').classList.toggle('noen');$('#tm').textContent=h?'Show the meaning':'Hide the meaning'};
+    const mark=i=>$$('.pa').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
+    const after=()=>{$$('#rounds i').forEach((x,i)=>x.classList.toggle('on',i<round));
+      if(round>=3){mark(-1);sfx.right();foot(`<div class="msg">Three times through. Mashallah!</div><div style="display:flex;gap:10px"><button class="go" id="tst" style="flex:1;background:var(--card);box-shadow:0 4px 0 var(--line)">Test myself</button><button class="go green" id="fin" style="flex:1">Finish</button></div>`,'ok');
+        $('#fin').onclick=()=>{stopList();nextStep()};
+        $('#tst').onclick=()=>{stopList();L.steps.splice(L.i+1,0,{type:'reciteAll',s:s.s,ayat:s.ayat});L.total++;nextStep()};return}
+      foot(`<button class="go" id="pr">▶ Play round ${round+1} of 3</button>`);$('#pr').onclick=go};
+    const go=()=>{if(playing){stopList();playing=false;mark(-1);after();return}playing=true;
+      foot(`<button class="go" id="pr">⏸ Round ${round+1} playing… recite along</button>`);$('#pr').onclick=go;
+      playList(all.map(x=>({s:s.s,a:x.a})),i=>{mark(i);const e=$$('.pa')[i];if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})},ok=>{playing=false;
+        if(ok){round++;s.round=round;after()}
+        else{mark(-1);foot(`<div class="msg" style="color:var(--ink)">The recitation could not play.<small>Recite the portion out loud yourself, then tap below.</small></div><button class="go" id="pr">I recited it (round ${round+1} of 3)</button>`);$('#pr').onclick=()=>{round++;s.round=round;after()}}})};
+    after();
+  }else if(s.type==='reciteAll'){
+    $('#lb').innerHTML=`<div class="q">Now recite it from memory</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div><div id="hidp">${s.ayat.map(x=>`<div class="ayah qr hid">${esc(x.ar)} <span class="an">﴿${x.a}﴾</span></div>`).join('')}</div><p class="ref" style="text-align:center">It starts: ${esc(words(s.ayat[0].ar).slice(0,2).join(' '))} …</p>`;
+    foot(`<button class="go" id="c">Reveal and check</button>`);
+    $('#c').onclick=()=>{$$('#hidp .ayah').forEach(e=>e.classList.remove('hid'));foot(`<div class="msg" style="color:var(--ink)">How did it go?</div><div style="display:flex;gap:10px"><button class="go red" id="no" style="flex:1">Still shaky</button><button class="go green" id="yes" style="flex:1">I got it</button></div>`);
+      $('#yes').onclick=()=>{sfx.right();nextStep()};$('#no').onclick=()=>{L.mistakes++;toast('No problem. Tomorrow starts with it again.');L.shaky=1;nextStep()}};
+  }else if(s.type==='read'){
     $('#lb').innerHTML=`<div class="q">Read and listen</div>${ref}<div class="ayah qr">${esc(s.ar)}</div><div class="play"><button id="pl">▶ Listen</button></div><div class="en">${esc(s.en)}</div>`;
     $('#pl').onclick=e=>play(s.s,s.a,e.target);foot(`<button class="go" id="c">Continue</button>`);$('#c').onclick=nextStep;
   }else if(s.type==='mean'){
