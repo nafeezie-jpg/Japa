@@ -157,6 +157,7 @@ header{background:var(--night);color:var(--paper);padding:14px 0 18px}
 .ac .rp em{font-style:normal;font-size:13px;color:var(--soft);padding:0 6px 0 10px}
 .num{display:inline-block;min-width:22px;height:22px;line-height:22px;border-radius:11px;background:#fbefd3;color:#7a560f;font-size:12px;font-weight:700;text-align:center;margin-right:6px;vertical-align:2px}
 .more{border-top:1px dashed var(--line);margin-top:8px;padding-top:4px;opacity:.75}
+.amode{text-align:center;font-size:13px;color:var(--soft);min-height:18px}
 .win{text-align:center;padding-top:6vh}
 .win .big{font-size:84px;line-height:1;animation:pop .6s}
 .win h2{font-family:Fraunces,serif;font-size:30px;margin:12px 0 4px}
@@ -343,28 +344,38 @@ function play(s,a,btn){
    so a portion plays exactly as he recited it in one breath. If it cannot load, playListAyat (one file per ayah) takes over. */
 const QDC={alafasy:7,sudais:3},tfetch={},tdata={};
 const tkey=n=>(QDC[st.reciter]||7)+':'+n;
+let audioWhy='';
+function timingFrom(url){return fetch(url,url.includes('supabase')?{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}:{}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+  const f=j&&j.audio_files&&j.audio_files[0];if(!f||!f.audio_url||!Array.isArray(f.verse_timings)||!f.verse_timings.length)throw 0;const t={};
+  f.verse_timings.forEach(v=>{const a=+String(v.verse_key).split(':')[1];if(a&&v.timestamp_to>v.timestamp_from)t[a]=[v.timestamp_from/1000,v.timestamp_to/1000]});
+  return{url:f.audio_url,t}})}
 function surahAudio(n){const id=QDC[st.reciter]||7,k=id+':'+n;if(tdata[k])return Promise.resolve(tdata[k]);
-  if(!tfetch[k])tfetch[k]=fetch(`https://api.qurancdn.com/api/qdc/audio/reciters/${id}/audio_files?chapter=${n}&segments=false`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
-    const f=j&&j.audio_files&&j.audio_files[0];if(!f||!f.audio_url||!Array.isArray(f.verse_timings))throw 0;const t={};
-    f.verse_timings.forEach(v=>{const a=+String(v.verse_key).split(':')[1];if(a&&v.timestamp_to>v.timestamp_from)t[a]=[v.timestamp_from/1000,v.timestamp_to/1000]});
-    return tdata[k]={url:f.audio_url,t}}).catch(e=>{delete tfetch[k];throw e});
+  /* first Quran.com directly, then the same answer relayed through our own Supabase function (supabase/functions/quran-timing) */
+  if(!tfetch[k])tfetch[k]=timingFrom(`https://api.qurancdn.com/api/qdc/audio/reciters/${id}/audio_files?chapter=${n}&segments=false`)
+    .catch(()=>timingFrom(`${SB_URL}/functions/v1/quran-timing?reciter=${id}&chapter=${n}`))
+    .then(d=>{audioWhy='';return tdata[k]=d}).catch(e=>{audioWhy='the timing could not load';delete tfetch[k];throw e});
   return tfetch[k]}
+function showMode(){const el=$('#amode');if(!el)return;el.textContent=audioMode==='continuous'?'🎧 Continuous recitation':audioMode==='ayah'?`🎧 Ayah by ayah${audioWhy?' ('+audioWhy+')':''}`:''}
 let audioMode='';
-function playList(items,onAyah,onDone){
+function playList(items,onAyah,onDone,waited){
   const s=items[0]&&items[0].s,d=tdata[tkey(s)];
   const ok=d&&items.every((x,i)=>x.s===s&&x.a===items[0].a+i&&d.t[x.a]);
-  if(!ok){audioMode='ayah';if(s)surahAudio(s).catch(()=>{});return playListAyat(items,onAyah,onDone)}
-  audioMode='continuous';clearPlayer();const tok=++listToken,x=P[act];
+  if(!ok&&!waited&&s){/* the timing is still on its way: unlock both players during this tap, then wait up to 4 seconds for it */
+    unlock(P[0]);unlock(P[1]);const tok=++listToken;
+    Promise.race([surahAudio(s),new Promise((_,no)=>setTimeout(()=>no(0),4000))]).catch(()=>{if(!audioWhy)audioWhy='the timing was slow to load'})
+      .then(()=>{if(tok===listToken)playList(items,onAyah,onDone,true)});return}
+  if(!ok){audioMode='ayah';showMode();if(s)surahAudio(s).catch(()=>{});return playListAyat(items,onAyah,onDone)}
+  audioMode='continuous';audioWhy='';showMode();clearPlayer();const tok=++listToken,x=P[act];
   const from=d.t[items[0].a][0],to=d.t[items[items.length-1].a][1]+0.25;let cur=-1,done=false,last=Date.now(),lastT=-1;
   const finish=good=>{if(done||tok!==listToken)return;done=true;clearInterval(watch);x.onended=x.onerror=null;try{x.pause()}catch(e){}
-    if(good)onDone(true);else{tdata[tkey(s)]=null;audioMode='ayah';playListAyat(items,onAyah,onDone)}};
-  x.onerror=()=>finish(false);x.onended=()=>finish(true);
+    if(good)onDone(true);else{tdata[tkey(s)]=null;audioMode='ayah';audioWhy=audioWhy||'the recording could not play';showMode();playListAyat(items,onAyah,onDone)}};
+  x.onerror=()=>{audioWhy='the recording could not load';finish(false)};x.onended=()=>finish(true);
   const seek=()=>{try{x.currentTime=from}catch(e){}};
   x.muted=true;const unmute=()=>{x.muted=false};x.addEventListener('seeked',unmute,{once:true});setTimeout(unmute,1500);
   if(x._key!==d.url){x._key=d.url;x._srcs=null;x.src=d.url;x.addEventListener('loadedmetadata',seek,{once:true})}else seek();
   applySpeed();x.play().catch(err=>{if(err&&err.name==='NotAllowedError')finish(false)});
   clearInterval(watch);watch=setInterval(()=>{if(tok!==listToken||done)return clearInterval(watch);const t=x.currentTime;
-    if(t!==lastT){lastT=t;last=Date.now()}else if(Date.now()-last>15000)return finish(false);
+    if(t!==lastT){lastT=t;last=Date.now()}else if(Date.now()-last>15000){audioWhy='the recording stalled';return finish(false)}
     if(x.muted||t<from-0.5)return;
     if(t>=to)return finish(true);
     const j=items.findIndex(it=>t>=d.t[it.a][0]-0.05&&t<d.t[it.a][1]);if(j>=0&&j!==cur){cur=j;onAyah(j)}},80);
@@ -495,12 +506,12 @@ function render(){
     surahAudio(s.s).catch(()=>{});const R=s.review?1:(s.rounds||reps());let round=s.round||0,playing=false;portionPlaying=false;
     const lbl=()=>round>=R?'Extra round':R>1?`Round ${round+1} of ${R}`:'Playing';const all=[...(s.join?[{...s.join,j:1}]:[]),...s.ayat];
     $('#lb').innerHTML=`<div class="q">${s.review?'Keep it warm: recite along from memory':`Today's portion: recite along, ${R===1?'once':R+' times'}`}</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}${s.join?` · starting from ayah ${s.join.a} so it joins on`:''}</div>
-      <div class="reps" id="rounds">${[...Array(R).keys()].map(i=>`<i class="${i<round?'on':''}"></i>`).join('')}</div>
+      <div class="amode" id="amode"></div><div class="reps" id="rounds">${[...Array(R).keys()].map(i=>`<i class="${i<round?'on':''}"></i>`).join('')}</div>
       ${s.review?'<div style="text-align:center;margin-bottom:6px"><button class="ghost" id="tx">👁 Show the text</button></div>':''}<div id="por" class="${s.review?'noen hidetext':''}">${all.map((x,i)=>`<div class="pa${x.j?' pj':''}" data-i="${i}"><div class="ayah qr">${esc(x.ar)} <span class="an">﴿${x.a}﴾</span></div>${x.j?'':`<div class="en pe">${esc(x.en)}</div>`}</div>`).join('')}</div>
       <div style="text-align:center">${s.review?'':'<button class="link" id="tm">Hide the meaning</button>'}</div>`;
     if($('#tx'))$('#tx').onclick=()=>{const h=$('#por').classList.toggle('hidetext');$('#tx').textContent=h?'👁 Show the text':'🙈 Hide the text'};
     if($('#tm'))$('#tm').onclick=()=>{const h=$('#por').classList.toggle('noen');$('#tm').textContent=h?'Show the meaning':'Hide the meaning'};
-    const mark=i=>$$('.pa').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
+    showMode();const mark=i=>$$('.pa').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
     const after=()=>{$$('#rounds i').forEach((x,i)=>x.classList.toggle('on',i<round));
       if(round>=R){mark(-1);sfx.right();foot(s.review?`<div class="msg">Kept warm. Mashallah!</div><button class="go green" id="fin">Finish</button>`:`<div class="msg">${round>R?'Extra rounds done':R===1?'Recited through':R+' times through'}. Mashallah!</div><button class="ghost" id="again" style="width:100%;margin-bottom:10px">▶ Play once more</button><div style="display:flex;gap:10px"><button class="go" id="tst" style="flex:1;background:var(--card);box-shadow:0 4px 0 var(--line)">Test myself</button><button class="go green" id="fin" style="flex:1">Finish</button></div>`,'ok');
         $('#fin').onclick=()=>{stopList();nextStep()};if($('#again'))$('#again').onclick=go;
