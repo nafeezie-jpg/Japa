@@ -9,6 +9,8 @@
 // Calls:
 //   /functions/v1/quran-timing?reciters=1                       the reciters below that have ayah timings
 //   /functions/v1/quran-timing?reciter=alafasy&chapter=1..114   one surah's recording and timings ("7" and "3" also work)
+//   /functions/v1/quran-timing?tajweed=1&chapter=1..114         one surah's Uthmani text with tajweed markup
+// Quran Foundation terms: content may be kept at most 1 week, so responses are cached for 6 days at most.
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "apikey, authorization, content-type" };
 const UA = "MyQuran/1.0 (+https://nowyouhavelanded.com/quran/)";
@@ -32,7 +34,7 @@ const RECITERS: { key: string; name: string; match: RegExp }[] = [
 const LEGACY: Record<string, string> = { "7": "alafasy", "3": "sudais" };
 
 const json = (body: unknown, status = 200, cache = false) =>
-  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json", ...(cache ? { "Cache-Control": "public, max-age=604800" } : {}) } });
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json", ...(cache ? { "Cache-Control": "public, max-age=518400" } : {}) } });
 
 // the access token lasts an hour; keep it and fetch a new one a minute before it ends
 let token = "", tokenUntil = 0;
@@ -92,12 +94,30 @@ async function availableReciters() {
   return out;
 }
 
+// a surah's verses with tajweed markup, 50 per page (the API maximum)
+async function tajweed(n: number) {
+  const out: [number, string][] = [];
+  for (let page = 1; page <= 10; page++) {
+    const j = await qf(`/verses/by_chapter/${n}?fields=text_uthmani_tajweed&words=false&per_page=50&page=${page}`);
+    for (const v of j.verses ?? []) out.push([v.verse_number, v.text_uthmani_tajweed ?? ""]);
+    if (!j.pagination?.next_page) break;
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (!ID || !SECRET) return json({ error: "QF_CLIENT_ID and QF_CLIENT_SECRET are not set" }, 500);
   const u = new URL(req.url);
   try {
     if (u.searchParams.get("reciters")) return json({ env: ENV, reciters: await availableReciters() }, 200, true);
+    if (u.searchParams.get("tajweed")) {
+      const n = Number(u.searchParams.get("chapter"));
+      if (!Number.isInteger(n) || n < 1 || n > 114) return json({ error: "bad request" }, 400);
+      const verses = await tajweed(n);
+      if (!verses.length) return json({ error: "no text" }, 404);
+      return json({ env: ENV, chapter: n, verses }, 200, true);
+    }
     let key = (u.searchParams.get("reciter") ?? "").toLowerCase();
     key = LEGACY[key] ?? key;
     const n = Number(u.searchParams.get("chapter"));

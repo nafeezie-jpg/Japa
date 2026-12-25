@@ -191,6 +191,10 @@ footer .link{font-size:12px;color:var(--soft)}
 .mg{border-top:1px solid var(--line);padding:6px 0 12px}
 .mge{margin:2px 0 4px;font-size:15px}
 .mgr{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
+.tj-madd{color:#3d6ce0}.tj-ghunnah{color:#e8741a}.tj-ikhfa{color:#9b2fae}.tj-idgham{color:#1f9a3a}.tj-iqlab{color:#1ea7e0}.tj-qalqalah{color:#d4202a}.tj-silent{color:#a3a3a3}
+.t-a .sheet .tj-silent,.t-a .mg .tj-silent{color:#c9c9c9}
+.tjk{font-size:13px;color:var(--soft);margin:10px 2px 0}.tjk summary{cursor:pointer;color:var(--acc);text-align:center;list-style:none}.tjk summary::-webkit-details-marker{display:none}
+.tjk div{margin:4px 0}.tjk i{font-style:normal;font-size:16px;margin-right:6px}.tjk.open{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:10px}
 .win{text-align:center;padding-top:6vh}
 .win .big{font-size:84px;line-height:1;animation:pop .6s}
 .win h2{font-family:var(--title);font-weight:var(--tw);font-size:32px;margin:12px 0 4px}
@@ -236,7 +240,7 @@ footer .link{font-size:12px;color:var(--soft)}
 
 <footer class="wrap">
   <button class="link" id="cloud">☁️ Cloud save</button> · <button class="link" id="exp">Backup file</button> · <button class="link" id="imp">Restore</button><input type="file" id="impf" accept="application/json" hidden><br>
-  Arabic: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation through the Quran Foundation and EveryAyah. <a href="/quran/privacy/" style="color:inherit">Privacy</a> · <a href="/" style="color:inherit">Now You Have Landed</a>
+  Arabic: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation and tajweed text: Quran data provided by Quran Foundation, and EveryAyah. <a href="/quran/privacy/" style="color:inherit">Privacy</a> · <a href="/quran/terms/" style="color:inherit">Terms</a> · <a href="/" style="color:inherit">Now You Have Landed</a>
 </footer>
 
 <div id="lesson" hidden>
@@ -535,13 +539,13 @@ async function readLesson(){
   start('read',steps,`Lesson ${st.read+1}`,()=>{st.read++});
 }
 async function memLesson(){
-  const n=curMem();if(!n)return;await endsP;await halvesP;const d=await surah(n),k=known(n);const b=portionEnd(n,k);
+  const n=curMem();if(!n)return;await endsP;await halvesP;await tjWait(n);const d=await surah(n),k=known(n);const b=portionEnd(n,k);
   const ayat=[];for(let a=k+1;a<=b;a++)ayat.push({a,ar:d[a-1][0],en:d[a-1][1]});
   const steps=[{type:'portion',s:n,a:k+1,ayat,join:k>0?{a:k,ar:d[k-1][0]}:null},{type:'pause',s:n,ayat,more:(()=>{if(isEnd(n,b))return[];const m=[];for(let a=b+1;a<=M(n)[4];a++){m.push({a,en:d[a-1][1]});if(isEnd(n,a)||m.length>=4)break}return m})()}];
   start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};if(!L.shaky)r.k=Math.max(r.k,b);r.r=today();if(full(n)){st._finished=n;st.cur=null}});
 }
 async function reviewLesson(n,fa,fb){/* fa/fb: a chosen range; otherwise the next chunk of the rotation */
-  await endsP;const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=snapEnd(n,a-1,size,k);if(k-b<=2)b=k;if(fa){a=fa;b=Math.min(fb,k)}
+  await endsP;await tjWait(n);const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=snapEnd(n,a-1,size,k);if(k-b<=2)b=k;if(fa){a=fa;b=Math.min(fb,k)}
   const ayat=[];for(let i=a;i<=b;i++)ayat.push({a:i,ar:d[i-1][0],en:d[i-1][1]});
   start('rev',[{type:'portion',s:n,ayat,join:null,rounds:1,review:true}],M(n)[1],()=>{r.r=today();if(!fa)r.p=b>=k?0:b});
 }
@@ -561,8 +565,8 @@ function render(){
     const lbl=()=>round>=R?'Extra round':R>1?`Round ${round+1} of ${R}`:'Playing';const all=[...(s.join?[{...s.join,j:1}]:[]),...s.ayat];
     $('#lb').innerHTML=`<div class="q">${s.review?'Keep it warm: recite along from memory':`Today's portion: recite along, ${R===1?'once':R+' times'}`}</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}${s.join?` · starting from ayah ${s.join.a} so it joins on`:''}</div>
       <div class="amode" id="amode"></div><div class="reps" id="rounds">${[...Array(R).keys()].map(i=>`<i class="${i<round?'on':''}"></i>`).join('')}</div>
-      ${s.review?'<div style="text-align:center;margin-bottom:6px"><button class="ghost" id="tx">👁 Show the text</button></div>':''}<div id="por" class="${s.review?'noen hidetext':''}">${all.map((x,i)=>`<div class="pa${x.j?' pj':''}" data-i="${i}"><div class="ayah qr">${esc(x.ar)} <span class="an">﴿${x.a}﴾</span></div>${x.j?'':`<div class="en pe">${esc(x.en)}</div>`}</div>`).join('')}</div>
-      <div style="text-align:center">${s.review?'':'<button class="link" id="tm">Hide the meaning</button>'}</div>`;
+      ${s.review?'<div style="text-align:center;margin-bottom:6px"><button class="ghost" id="tx">👁 Show the text</button></div>':''}<div id="por" class="${s.review?'noen hidetext':''}">${all.map((x,i)=>`<div class="pa${x.j?' pj':''}" data-i="${i}"><div class="ayah qr">${arOf(s.s,x.a,x.ar)} <span class="an">﴿${x.a}﴾</span></div>${x.j?'':`<div class="en pe">${esc(x.en)}</div>`}</div>`).join('')}</div>
+      <div style="text-align:center">${s.review?'':'<button class="link" id="tm">Hide the meaning</button>'}</div>${tjKeyHtml()}`;
     if($('#tx'))$('#tx').onclick=()=>{const h=$('#por').classList.toggle('hidetext');$('#tx').textContent=h?'👁 Show the text':'🙈 Hide the text'};
     if($('#tm'))$('#tm').onclick=()=>{const h=$('#por').classList.toggle('noen');$('#tm').textContent=h?'Show the meaning':'Hide the meaning'};
     showMode();const mark=i=>$$('.pa').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
@@ -589,7 +593,7 @@ function render(){
         foot(`<button class="go green" id="c">Alhamdulillah</button>`);
     $('#c').onclick=()=>{const x=$('#rx').value.trim();if(x){st.reflections.push({s:s.s,a:s.ayat[0].a,b:s.ayat[s.ayat.length-1].a,q,x,d:today()});save()}nextStep()};
   }else if(s.type==='reciteAll'){
-    $('#lb').innerHTML=`<div class="q">Now recite it from memory</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div><div id="hidp">${s.ayat.map(x=>`<div class="ayah qr hid">${esc(x.ar)} <span class="an">﴿${x.a}﴾</span></div>`).join('')}</div><p class="ref" style="text-align:center">It starts: ${esc(words(s.ayat[0].ar).slice(0,2).join(' '))} …</p>`;
+    $('#lb').innerHTML=`<div class="q">Now recite it from memory</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div><div id="hidp">${s.ayat.map(x=>`<div class="ayah qr hid">${arOf(s.s,x.a,x.ar)} <span class="an">﴿${x.a}﴾</span></div>`).join('')}</div><p class="ref" style="text-align:center">It starts: ${esc(words(s.ayat[0].ar).slice(0,2).join(' '))} …</p>`;
     foot(`<button class="go" id="c">Reveal and check</button>`);
     $('#c').onclick=()=>{$$('#hidp .ayah').forEach(e=>e.classList.remove('hid'));foot(`<div class="msg" style="color:var(--ink)">How did it go?</div><div style="display:flex;gap:10px"><button class="go red" id="no" style="flex:1">Still shaky</button><button class="go green" id="yes" style="flex:1">I got it</button></div>`);
       $('#yes').onclick=()=>{sfx.right();nextStep()};$('#no').onclick=()=>{L.mistakes++;toast('No problem. Tomorrow starts with it again.');L.shaky=1;nextStep()}};
@@ -673,7 +677,7 @@ function memList(){
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}const o=e.target.closest('[data-open]');if(o){sh.remove();memRead(+o.dataset.open)}};
 }
 async function memRead(n){
-  await endsP;let d;try{d=await surah(n)}catch(e){toast('Could not load the surah. Check your connection.');return}
+  await endsP;await tjWait(n);let d;try{d=await surah(n)}catch(e){toast('Could not load the surah. Check your connection.');return}
   const k=known(n),E=[...(ENDS&&ENDS[n]||[]).filter(e=>e<k),k],groups=[];
   /* reflection passages: complete thoughts joined until a passage is long enough for the point to unfold (4 to 10 ayat, more ayat per passage in longer surahs, or about a page of text) */
   const minA=Math.max(4,Math.min(10,Math.round(M(n)[4]/7)));const letters=t=>t.replace(/[^\u0621-\u064A\u0671]/g,'').length;let a=1,len=0;
@@ -686,7 +690,7 @@ async function memRead(n){
   const sh=document.createElement('div');sh.className='sheet';
   const refl=(g)=>(st.reflections||[]).filter(r=>r.s===n&&r.a<=g[1]&&(r.b||r.a)>=g[0]);
   const draw=()=>{sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h3 style="margin:0">${esc(M(n)[1])} <span class="qr" style="font-size:22px">${esc(M(n)[3])}</span></h3><div class="hint" style="margin:0">${k>=M(n)[4]?'All '+k+' ayat':'Ayat 1 to '+k}</div></div><div style="display:flex;gap:6px"><button class="ghost" id="rvw">↺ Review</button><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div></div>
-    ${groups.map((g,gi)=>`<div class="mg">${d.slice(g[0]-1,g[1]).map((r,i)=>`<div class="ayah qr" style="font-size:25px;margin:6px 0 0">${esc(r[0])} <span class="an">﴿${g[0]+i}﴾</span></div><p class="mge"><span class="num">${g[0]+i}</span> ${esc(r[1])}</p>`).join('')}
+    ${groups.map((g,gi)=>`<div class="mg">${d.slice(g[0]-1,g[1]).map((r,i)=>`<div class="ayah qr" style="font-size:25px;margin:6px 0 0">${arOf(n,g[0]+i,r[0])} <span class="an">﴿${g[0]+i}﴾</span></div><p class="mge"><span class="num">${g[0]+i}</span> ${esc(r[1])}</p>`).join('')}
       ${refl(g).map(r=>`<div class="mgr"><div class="rq">${esc(r.q)}</div><p>${esc(r.x)}</p><div class="ref" style="margin:0">${esc(r.d)}</div></div>`).join('')}
       <div class="mgf" data-g="${gi}"><button class="link" data-reflect="${gi}">🤍 Reflect on ${g[1]>g[0]?'these ayat':'this ayah'}</button></div></div>`).join('')}</div>`};
   draw();document.body.append(sh);
@@ -701,6 +705,29 @@ async function memRead(n){
       st.reflections.push({s:n,a:g[0],b:g[1],q:box.dataset.q,x,d:today()});save();toast('Saved to your reflections.');const y=sh.firstChild.scrollTop;draw();sh.firstChild.scrollTop=y}};
 }
 /* the memorized tiles open the list of surahs you carry, each with Read & reflect and Review */
+/* ---------- tajweed colours ----------
+   Text with tajweed markup comes from the Quran Foundation through our helper (supabase/functions/quran-timing?tajweed=1).
+   Their terms allow keeping it at most a week, so the phone keeps each surah for 6 days, then asks again. Only the colours change; the text is shown as given. */
+const TJ_KEY=[['madd','Madd: stretch the sound','#3d6ce0'],['ghunnah','Ghunnah: nasal sound','#e8741a'],['ikhfa','Ikhfa: hidden noon or meem','#9b2fae'],['idgham','Idgham: merge into the next letter','#1f9a3a'],['iqlab','Iqlab: noon becomes meem','#1ea7e0'],['qalqalah','Qalqalah: a light echo','#d4202a'],['silent','Written, not pronounced','#a3a3a3']];
+const TJ_CLASS={madda_normal:'madd',madda_permissible:'madd',madda_necessary:'madd',madda_obligatory:'madd',madda_obligatory_mottasel:'madd',madda_obligatory_monfasel:'madd',ghunnah:'ghunnah',ikhafa:'ikhfa',ikhafa_shafawi:'ikhfa',idgham_ghunnah:'idgham',idgham_wo_ghunnah:'idgham',idgham_shafawi:'idgham',idgham_mutajanisayn:'silent',idgham_mutaqaribayn:'silent',iqlab:'iqlab',qalaqah:'qalqalah',ham_wasl:'silent',slnt:'silent',laam_shamsiyah:'silent'};
+const tjOn=()=>st.tajweed!==false;const TJ={};const TJ_DAYS=6;
+function tjClean(html){/* keep the text exactly, turn known tajweed tags into coloured spans, drop the verse number and anything else */
+  const doc=new DOMParser().parseFromString(`<div>${html}</div>`,'text/html'),out=[];
+  const walk=(node,cls)=>{for(const c of node.childNodes){if(c.nodeType===3){const t=esc(c.textContent);out.push(cls?`<span class="tj-${cls}">${t}</span>`:t)}
+    else if(c.nodeType===1){const tag=c.tagName.toLowerCase(),k=(c.getAttribute('class')||'').trim();if(tag==='span'&&k==='end')continue;walk(c,TJ_CLASS[k]||cls)}}};
+  walk(doc.body.firstChild,null);return out.join('').trim()}
+function tjLoad(n){
+  if(TJ[n])return Promise.resolve(TJ[n]);
+  try{const c=JSON.parse(localStorage.getItem('quran.tj.'+n));if(c&&Date.now()-c.t<TJ_DAYS*864e5&&c.v){TJ[n]=c.v;return Promise.resolve(c.v)}else localStorage.removeItem('quran.tj.'+n)}catch(e){}
+  return fetch(`${SB_URL}/functions/v1/quran-timing?tajweed=1&chapter=${n}`,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+    const v={};(j.verses||[]).forEach(([a,h])=>{const c=tjClean(h);if(c)v[a]=c});if(!Object.keys(v).length)throw 0;TJ[n]=v;
+    try{localStorage.setItem('quran.tj.'+n,JSON.stringify({t:Date.now(),v}))}catch(e){}return v})}
+const tjWait=n=>tjOn()?Promise.race([tjLoad(n).catch(()=>null),new Promise(z=>setTimeout(z,2500))]):Promise.resolve();
+/* the Arabic of one ayah: coloured when tajweed is on and loaded, otherwise the plain text */
+const arOf=(s,a,plain)=>tjOn()&&TJ[s]&&TJ[s][a]?TJ[s][a]:esc(plain);
+const tjKeyHtml=()=>tjOn()?`<details class="tjk"><summary>Tajweed colour key</summary>${TJ_KEY.map(([k,l])=>`<div><i class="tj-${k}">●</i> ${l}</div>`).join('')}</details>`:'';
+/* expired copies are cleared so nothing is kept longer than the terms allow */
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('quran.tj.')){const c=JSON.parse(localStorage.getItem(k));if(!c||Date.now()-c.t>=TJ_DAYS*864e5)localStorage.removeItem(k)}}}catch(e){}
 /* looks: A Night mushaf, B Dawn, C Ink and paper */
 const LOOKS={a:{name:'Night mushaf',bar:'#0b2a26'},b:{name:'Dawn',bar:'#fbf8f2'},c:{name:'Ink and paper',bar:'#f3ece0'}};
 function applyLook(){const t=LOOKS[st.theme]?st.theme:'a',h=document.documentElement;h.classList.remove('t-a','t-b','t-c');h.classList.add('t-'+t);
@@ -710,10 +737,13 @@ function settingsSheet(){
   const draw=()=>{const t=LOOKS[st.theme]?st.theme:'a';sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Settings</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
    <h4>Look</h4><div class="looks">${Object.entries(LOOKS).map(([k,l])=>`<button data-look="${k}" aria-pressed="${t===k}"><span class="sw ${k}"></span>${l.name}</button>`).join('')}</div>
    <h4>Recitation</h4>${audioControls()}
+   <h4>Tajweed colours</h4><div class="ac"><span><button data-tj="1" aria-pressed="${tjOn()}">On</button><button data-tj="0" aria-pressed="${!tjOn()}">Off</button></span></div><div class="tjk open">${TJ_KEY.map(([k,l])=>`<div><i class="tj-${k}">●</i> ${l}</div>`).join('')}</div>
    <h4>Your progress</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sCloud">☁️ Cloud save and code</button><button class="ghost" id="sSur">My surahs</button></div>
+   <p class="hint" style="margin-top:18px">Quran data provided by Quran Foundation. Arabic text also from the King Fahd Complex (QuranEnc); English by Saheeh International (Tanzil).</p>
    <h4>More from Nafeezie</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="ghost" href="/lantern/" style="text-decoration:none">🏮 Jamila's Lantern</a><a class="ghost" href="/" style="text-decoration:none">Now You Have Landed</a></div></div>`};
   draw();document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}
+    const tj=e.target.closest('[data-tj]');if(tj){st.tajweed=tj.dataset.tj==='1';save();draw();toast(st.tajweed?'Tajweed colours on.':'Tajweed colours off.');return}
     const l=e.target.closest('[data-look]');if(l){st.theme=l.dataset.look;save();applyLook();draw();return}
     if(e.target.id==='sCloud'){sh.remove();cloudSheet();return}
     if(e.target.id==='sSur'){sh.remove();surahSheet();return}
