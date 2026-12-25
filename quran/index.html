@@ -155,6 +155,8 @@ header{background:var(--night);color:var(--paper);padding:14px 0 18px}
 .keep{display:block;width:100%;margin:12px 0 0;text-align:start;border:1px solid #b9d8c6;background:var(--okbg);color:var(--green);border-radius:14px;padding:10px 14px;font-size:14px}
 .ac .rp{width:100%;justify-content:space-between;align-items:center}
 .ac .rp em{font-style:normal;font-size:13px;color:var(--soft);padding:0 6px 0 10px}
+.num{display:inline-block;min-width:22px;height:22px;line-height:22px;border-radius:11px;background:#fbefd3;color:#7a560f;font-size:12px;font-weight:700;text-align:center;margin-right:6px;vertical-align:2px}
+.more{border-top:1px dashed var(--line);margin-top:8px;padding-top:4px;opacity:.75}
 .win{text-align:center;padding-top:6vh}
 .win .big{font-size:84px;line-height:1;animation:pop .6s}
 .win h2{font-family:Fraunces,serif;font-size:30px;margin:12px 0 4px}
@@ -281,6 +283,15 @@ function toast(m){$$('.toast').forEach(x=>x.remove());const t=document.createEle
 const cache={};
 async function surah(n){if(!cache[n])cache[n]=fetch(`data/${n}.json`).then(r=>{if(!r.ok)throw 0;return r.json()});return cache[n]}
 let LESSONS=null;
+/* where each complete thought ends, per surah (data/ends.json), so portions never stop mid-sentence */
+let ENDS=null;const endsP=fetch('data/ends.json').then(r=>r.json()).then(j=>{ENDS=j;if(typeof drawHome==='function')drawHome()}).catch(()=>{});
+function snapEnd(n,from,want,limit){/* the best stopping place after ayah `from`, near `from+want`, never past `limit` */
+  const max=limit||M(n)[4],t=Math.min(max,from+want),E=(ENDS&&ENDS[n]||[]).filter(e=>e>from&&e<=max);
+  if(!E.length)return t;
+  const up=E.find(e=>e>=Math.max(from+1,t-1));if(up&&up-from<=want+4)return up;
+  const down=E.filter(e=>e<t).pop();return down||up||t}
+const isEnd=(n,a)=>!ENDS||a===M(n)[4]||(ENDS[n]||[]).includes(a);
+const portionEnd=(n,k)=>{let b=snapEnd(n,k,memStep(n));if(M(n)[4]-b<=2)b=M(n)[4];return b};
 const lessonsP=fetch('data/lessons.json').then(r=>r.json()).then(j=>LESSONS=j);
 const words=t=>t.split(/\s+/).filter(Boolean);
 const bare=w=>w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[ٱأإآ]/g,'ا');
@@ -388,7 +399,7 @@ function drawHome(){$('#hac').innerHTML=audioControls();
   const part=Object.keys(st.mem).filter(n=>known(n)>0&&!full(+n)).length;
   $('#mSub').innerHTML=`<div class="tiles"><div><b>${sur}</b>surahs memorized</div><div><b>${part}</b>in progress</div><div><b>${(a/6236*100).toFixed(a&&a<62?1:0)}%</b>of the Quran</div></div>${a.toLocaleString()} of 6,236 ayat in your heart`;
   const c=curMem();
-  if(c){const k=known(c);let b=Math.min(M(c)[4],k+memStep(c));if(M(c)[4]-b<=2)b=M(c)[4];$('#mNext').innerHTML=`${esc(M(c)[1])} <span class="qr" style="font-size:20px">${esc(M(c)[3])}</span><small>Ayat ${k+1}${b>k+1?' to '+b:''} of ${M(c)[4]}${partials().length?` · finishing what you started: ${partials().length} surah${partials().length>1?'s':''} left`:''}</small>`;$('#mGo').disabled=false}
+  if(c){const k=known(c);const b=portionEnd(c,k);$('#mNext').innerHTML=`${esc(M(c)[1])} <span class="qr" style="font-size:20px">${esc(M(c)[3])}</span><small>Ayat ${k+1}${b>k+1?' to '+b:''} of ${M(c)[4]}${partials().length?` · finishing what you started: ${partials().length} surah${partials().length>1?'s':''} left`:''}</small>`;$('#mGo').disabled=false}
   else{$('#mNext').textContent='The whole Quran is in your heart. Alhamdulillah.';$('#mGo').disabled=true}
   const r=reviewPick();$('#wRow').hidden=!r;
   if(r){const d=st.mem[r].r?gap(st.mem[r].r,t):null;$('#wNext').innerHTML=`Keep it warm: ${esc(M(r)[1])}<small>${d===null?'Not reviewed yet':d===0?'Reviewed today':`Last reviewed ${d} day${d>1?'s':''} ago`}</small>`;$('#wGo').dataset.n=r}
@@ -415,13 +426,13 @@ async function readLesson(){
   start('read',steps,`Lesson ${st.read+1}`,()=>{st.read++});
 }
 async function memLesson(){
-  const n=curMem();if(!n)return;const d=await surah(n),k=known(n);let b=Math.min(M(n)[4],k+memStep(n));if(M(n)[4]-b<=2)b=M(n)[4];
+  const n=curMem();if(!n)return;await endsP;const d=await surah(n),k=known(n);const b=portionEnd(n,k);
   const ayat=[];for(let a=k+1;a<=b;a++)ayat.push({a,ar:d[a-1][0],en:d[a-1][1]});
-  const steps=[{type:'portion',s:n,a:k+1,ayat,join:k>0?{a:k,ar:d[k-1][0]}:null},{type:'pause',s:n,ayat}];
+  const steps=[{type:'portion',s:n,a:k+1,ayat,join:k>0?{a:k,ar:d[k-1][0]}:null},{type:'pause',s:n,ayat,more:(()=>{if(isEnd(n,b))return[];const m=[];for(let a=b+1;a<=M(n)[4];a++){m.push({a,en:d[a-1][1]});if(isEnd(n,a)||m.length>=4)break}return m})()}];
   start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};if(!L.shaky)r.k=Math.max(r.k,b);r.r=today();if(full(n)){st._finished=n;st.cur=null}});
 }
 async function reviewLesson(n){
-  const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=Math.min(k,a+size-1);if(k-b<=2)b=k;
+  await endsP;const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=snapEnd(n,a-1,size,k);if(k-b<=2)b=k;
   const ayat=[];for(let i=a;i<=b;i++)ayat.push({a:i,ar:d[i-1][0],en:d[i-1][1]});
   start('rev',[{type:'portion',s:n,ayat,join:null,rounds:1,review:true}],M(n)[1],()=>{r.r=today();r.p=b>=k?0:b});
 }
@@ -460,12 +471,13 @@ function render(){
         else{mark(-1);foot(`<div class="msg" style="color:var(--ink)">The recitation could not play.<small>Recite the portion out loud yourself, then tap below.</small></div><button class="go" id="pr">I recited it${R>1?` (round ${round+1} of ${R})`:''}</button>`);$('#pr').onclick=count}})};
     after();
   }else if(s.type==='pause'){
-    const q=PROMPTS[(st.lessonsDone||0)%PROMPTS.length];
+    let qi=(st.lessonsDone||0)%PROMPTS.length,q=PROMPTS[qi];
     $('#lb').innerHTML=`<div class="pause"><div class="q">A quiet moment</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div>
-      <div class="pm">${s.ayat.map(x=>`<p><span class="an">﴿${x.a}﴾</span> ${esc(x.en)}</p>`).join('')}</div>
-      <div class="pq">${esc(q)}</div>
+      <div class="pm">${s.ayat.map(x=>`<p><span class="num">${x.a}</span> ${esc(x.en)}</p>`).join('')}${(s.more||[]).length?`<div class="more"><div class="ref">Where the thought lands, in the next ayat:</div>${s.more.map(x=>`<p><span class="num">${x.a}</span> ${esc(x.en)}</p>`).join('')}</div>`:''}</div>
+      <div class="pq" id="pq">${esc(q)}</div><div style="text-align:center;margin:-6px 0 12px"><button class="link" id="nq">↻ A different question</button></div>
       <textarea id="rx" placeholder="Write what comes to you, if you like. It stays on this phone."></textarea>
       <p class="ref" style="text-align:center;margin-top:10px">In the spirit of Imam al-Ghazali's inner acts of recitation.</p></div>`;
+    $('#nq').onclick=()=>{qi=(qi+1)%PROMPTS.length;q=PROMPTS[qi];$('#pq').textContent=q};
     foot(`<button class="go green" id="c">Alhamdulillah</button>`);
     $('#c').onclick=()=>{const x=$('#rx').value.trim();if(x){st.reflections.push({s:s.s,a:s.ayat[0].a,b:s.ayat[s.ayat.length-1].a,q,x,d:today()});save()}nextStep()};
   }else if(s.type==='reciteAll'){
