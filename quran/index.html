@@ -625,7 +625,15 @@ function memList(){
 }
 async function memRead(n){
   await endsP;let d;try{d=await surah(n)}catch(e){toast('Could not load the surah. Check your connection.');return}
-  const k=known(n),E=[...(ENDS&&ENDS[n]||[]).filter(e=>e<k),k],groups=[];let a=1;for(const e of E){if(e>=a){groups.push([a,e]);a=e+1}}
+  const k=known(n),E=[...(ENDS&&ENDS[n]||[]).filter(e=>e<k),k],groups=[];
+  /* reflection passages: complete thoughts joined until a passage is long enough for the point to unfold (4 to 10 ayat, more ayat per passage in longer surahs, or about a page of text) */
+  const minA=Math.max(4,Math.min(10,Math.round(M(n)[4]/7)));const letters=t=>t.replace(/[^\u0621-\u064A\u0671]/g,'').length;let a=1,len=0;
+  for(const e of E){if(e<a)continue;for(let i=a+(groups.length&&groups[groups.length-1][2]?0:0);i<=e;i++);
+    const cur=groups.length&&!groups[groups.length-1][2]?groups[groups.length-1]:null;
+    let chunkLen=0;for(let i=a;i<=e;i++)chunkLen+=letters(d[i-1][0]);
+    if(cur){cur[1]=e;cur[3]+=chunkLen}else groups.push([a,e,false,chunkLen]);
+    const g=groups[groups.length-1];if(g[1]-g[0]+1>=minA||g[3]>=600)g[2]=true;a=e+1}
+  if(groups.length>1&&!groups[groups.length-1][2]){const last=groups.pop(),prev=groups[groups.length-1];if(last[1]-last[0]+1<Math.max(3,Math.ceil(minA/2))&&last[3]<300)prev[1]=last[1];else groups.push(last)}
   const sh=document.createElement('div');sh.className='sheet';
   const refl=(g)=>(st.reflections||[]).filter(r=>r.s===n&&r.a<=g[1]&&(r.b||r.a)>=g[0]);
   const draw=()=>{sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h3 style="margin:0">${esc(M(n)[1])} <span class="qr" style="font-size:22px">${esc(M(n)[3])}</span></h3><div class="hint" style="margin:0">${k>=M(n)[4]?'All '+k+' ayat':'Ayat 1 to '+k}</div></div><div style="display:flex;gap:6px"><button class="ghost" id="rvw">↺ Review</button><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div></div>
