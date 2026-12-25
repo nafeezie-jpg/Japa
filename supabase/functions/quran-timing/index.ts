@@ -37,10 +37,11 @@ const json = (body: unknown, status = 200, cache = false) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json", ...(cache ? { "Cache-Control": "public, max-age=518400" } : {}) } });
 
 // the access token lasts an hour; keep it and fetch a new one a minute before it ends
-let token = "", tokenUntil = 0;
+let token = "", tokenUntil = 0, tokenScope = "";
 async function getToken(fresh = false): Promise<string> {
   if (!fresh && token && Date.now() < tokenUntil) return token;
-  for (const scope of ["content", "content.audio.read"]) {
+  // older apps hold the broad "content" scope; newer ones hold granular scopes, so ask for text and audio together, then audio alone
+  for (const scope of ["content", "content.quran.read content.audio.read", "content.quran.read", "content.audio.read"]) {
     const r = await fetch(TOKEN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded", "Authorization": "Basic " + btoa(`${ID}:${SECRET}`), "User-Agent": UA },
@@ -49,6 +50,7 @@ async function getToken(fresh = false): Promise<string> {
     if (r.ok) {
       const j = await r.json();
       token = j.access_token;
+      tokenScope = j.scope ?? scope;
       tokenUntil = Date.now() + Math.max(60, (j.expires_in ?? 3600) - 60) * 1000;
       return token;
     }
@@ -59,7 +61,7 @@ async function qf(path: string): Promise<any> {
   for (let attempt = 0; attempt < 2; attempt++) {
     const r = await fetch(API + path, { headers: { "x-auth-token": await getToken(attempt > 0), "x-client-id": ID, "User-Agent": UA } });
     if (r.status === 401 && attempt === 0) continue;
-    if (!r.ok) throw new Error(`api ${r.status}`);
+    if (!r.ok) throw new Error(`api ${r.status} on ${path.split("?")[0]} (token scope: ${tokenScope}) ${(await r.text()).slice(0, 160)}`);
     return r.json();
   }
   throw new Error("api 401");
