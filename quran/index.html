@@ -16,9 +16,9 @@
 <meta name="twitter:image" content="https://nowyouhavelanded.com/og-quran.png">
 <meta name="description" content="A few minutes with the Quran every day. Read the whole Quran with its meaning and memorize it surah by surah, one small lesson and one day of your streak at a time.">
 <meta name="theme-color" content="#0b2a26">
-<link rel="icon" href="/hub-icon-192.png">
+<link rel="icon" href="/quran/icons/icon-192.png">
 <link rel="manifest" href="/quran/manifest.json">
-<link rel="apple-touch-icon" href="/hub-apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/quran/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My Quran">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -204,7 +204,7 @@ footer{color:var(--soft);font-size:12px;text-align:center;padding:24px 0 40px;li
 
 <footer class="wrap">
   <button class="link" id="cloud" style="font-size:13px">☁️ Cloud save</button><br>Or keep a file: <button class="link" id="exp">Download a backup</button> · <button class="link" id="imp">Restore</button><input type="file" id="impf" accept="application/json" hidden><br>
-  Arabic: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation: Mishary Alafasy and Abdur-Rahman As-Sudais (EveryAyah).
+  Arabic: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation: Mishary Alafasy and Abdur-Rahman As-Sudais (EveryAyah). <a href="/quran/privacy/" style="color:inherit">Privacy</a>
 </footer>
 
 <div id="lesson" hidden>
@@ -579,6 +579,7 @@ $('#impf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].tex
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!L)drawHome()});
 $('#cloud').onclick=cloudSheet;$('#keepCode').onclick=cloudSheet;
 drawHome();lessonsP.then(drawHome);cloudLine();cloudNow();
+try{if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('/quran/sw.js',{scope:'/quran/'}).catch(()=>{})}catch(e){}
 </script>
 <script src="/install.js"></script>
 <script data-goatcounter="https://nowyouhavelanded.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
