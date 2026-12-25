@@ -302,7 +302,9 @@ const bare=w=>w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g
 
 /* ---------- audio ---------- */
 /* one shared audio element: iPhones only let a page keep playing on an element the reader already started with a tap */
-const player=new Audio();player.preload='auto';
+/* two audio elements take turns: while one recites, the next ayah loads in the other, so there is no gap between ayat */
+const P=[new Audio(),new Audio()];P.forEach(x=>{x.preload='auto'});let act=0;const player=P[0];
+const SILENT='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
 let audio=null,listToken=0,watch=null;
 const pad=n=>String(n).padStart(3,'0');
 const RECITERS={
@@ -312,32 +314,40 @@ const SPEEDS=[1,1.5,2];
 const reciter=()=>RECITERS[st.reciter]||RECITERS.alafasy;
 const speed=()=>SPEEDS.includes(st.speed)?st.speed:1;
 const srcsFor=(s,a)=>reciter().src(pad(s)+pad(a));
-const applySpeed=()=>{try{player.defaultPlaybackRate=speed();player.playbackRate=speed();player.preservesPitch=true}catch(e){}};
-player.onplaying=applySpeed;player.onloadedmetadata=applySpeed;
+const applySpeed=()=>{P.forEach(x=>{try{x.defaultPlaybackRate=speed();x.playbackRate=speed();x.preservesPitch=true}catch(e){}})};
+P.forEach(x=>{x.addEventListener('playing',applySpeed);x.addEventListener('loadedmetadata',applySpeed)});
 const REPEATS=[1,3,5,7,10];const reps=()=>REPEATS.includes(st.reps)?st.reps:3;let portionPlaying=false;
 function audioControls(){return `<div class="ac"><span>${Object.entries(RECITERS).map(([k,r])=>`<button data-rec="${k}" aria-pressed="${reciter()===r}">${r.name}</button>`).join('')}</span><span>${SPEEDS.map(v=>`<button data-spd="${v}" aria-pressed="${speed()===v}">${v}x</button>`).join('')}</span><span class="rp"><em>Repeat</em>${REPEATS.map(v=>`<button data-rep="${v}" aria-pressed="${reps()===v}">${v}x</button>`).join('')}</span></div>`}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-rec]'),v=e.target.closest('[data-spd]'),w=e.target.closest('[data-rep]');if(!r&&!v&&!w)return;
   if(w){st.reps=+w.dataset.rep;save();$$('.ac').forEach(x=>x.outerHTML=audioControls());if(L&&L.steps[L.i]&&L.steps[L.i].type==='portion'&&!L.steps[L.i].review&&!portionPlaying)render();return}
   if(r){st.reciter=r.dataset.rec;toast(`${reciter().full} will recite from the next ayah.`)}if(v){st.speed=+v.dataset.spd;applySpeed()}
   save();$$('.ac').forEach(x=>x.outerHTML=audioControls())});
-function clearPlayer(){clearInterval(watch);watch=null;player.onended=player.onerror=player.ontimeupdate=null;try{player.pause()}catch(e){}}
-function load(s,a,onEnd,onFail){/* play one ayah on the shared element, trying the backup source, and give up if it stalls */
-  const srcs=srcsFor(s,a);let i=0,last=Date.now();
-  player.onended=onEnd;player.ontimeupdate=()=>{last=Date.now()};
-  player.onerror=()=>{if(++i<srcs.length){player.src=srcs[i];applySpeed();last=Date.now();player.play().catch(()=>{})}else onFail()};
+function clearPlayer(){clearInterval(watch);watch=null;P.forEach(x=>{x.onended=x.onerror=x.ontimeupdate=null;x._go=null;try{x.pause()}catch(e){}})}
+function unlock(x){/* iPhone only lets an element play later if it was first played during a tap */
+  if(x._unlocked)return Promise.resolve();x._unlocked=true;x.muted=true;x.src=SILENT;
+  return x.play().then(()=>{x.pause();x.muted=false}).catch(()=>{x.muted=false})}
+function prepare(x,s,a){/* point an element at an ayah and start loading it, ready to play */
+  const srcs=srcsFor(s,a);x._srcs=srcs;x._i=0;x._bad=false;x._key=s+':'+a;
+  x.onerror=()=>{if(++x._i<x._srcs.length){x.src=x._srcs[x._i];x.load();if(x._go)x.play().catch(()=>{})}else{x._bad=true;if(x._go)x._go.fail()}};
+  x.src=srcs[0];applySpeed();try{x.load()}catch(e){}}
+function begin(x,onEnd,onFail){/* play a prepared element, and give up if it stalls */
+  let last=Date.now();x._go={fail:onFail};x.onended=onEnd;x.ontimeupdate=()=>{last=Date.now()};
   clearInterval(watch);watch=setInterval(()=>{if(Date.now()-last>15000){clearInterval(watch);onFail()}},1000);
-  player.src=srcs[0];applySpeed();player.play().catch(err=>{if(err&&err.name==='NotAllowedError')onFail()});
-}
+  if(x._bad){onFail();return}applySpeed();x.play().catch(err=>{if(err&&err.name==='NotAllowedError')onFail()})}
 function play(s,a,btn){
-  listToken++;clearPlayer();
+  listToken++;clearPlayer();const x=P[act];
   if(btn)btn.textContent='🔊 Playing';
-  load(s,a,()=>{clearPlayer();if(btn)btn.textContent='▶ Listen again'},()=>{clearPlayer();if(btn)btn.textContent='Audio unavailable'});
+  prepare(x,s,a);begin(x,()=>{clearPlayer();if(btn)btn.textContent='▶ Listen again'},()=>{clearPlayer();if(btn)btn.textContent='Audio unavailable'});
 }
-function playList(items,onAyah,onDone){/* plays ayat one after another; onDone(true) when all played, onDone(false) if audio fails */
+function playList(items,onAyah,onDone){/* plays ayat back to back; onDone(true) when all played, onDone(false) if audio fails */
   clearPlayer();const tok=++listToken;let j=0;
-  const nextOne=()=>{if(tok!==listToken)return;if(j>=items.length){clearPlayer();onDone(true);return}
-    onAyah(j);load(items[j].s,items[j].a,()=>{if(tok!==listToken)return;j++;nextOne()},()=>{if(tok!==listToken)return;clearPlayer();onDone(false)})};
-  nextOne();
+  const fail=()=>{if(tok!==listToken)return;clearPlayer();onDone(false)};
+  const step=()=>{if(tok!==listToken)return;const x=P[act];
+    if(j>=items.length){clearPlayer();onDone(true);return}
+    if(x._key!==items[j].s+':'+items[j].a)prepare(x,items[j].s,items[j].a);
+    onAyah(j);begin(x,()=>{if(tok!==listToken)return;j++;act=1-act;step()},fail);
+    const nx=items[j+1],y=P[1-act];if(nx)unlock(y).then(()=>{if(tok===listToken&&P[1-act]===y)prepare(y,nx.s,nx.a)})};
+  prepare(P[act],items[0].s,items[0].a);const y=P[1-act];unlock(y);step();
 }
 function stopList(){listToken++;clearPlayer()}
 let actx=null;
