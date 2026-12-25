@@ -291,7 +291,11 @@ function snapEnd(n,from,want,limit){/* the best stopping place after ayah `from`
   const up=E.find(e=>e>=Math.max(from+1,t-1));if(up&&up-from<=want+4)return up;
   const down=E.filter(e=>e<t).pop();return down||up||t}
 const isEnd=(n,a)=>!ENDS||a===M(n)[4]||(ENDS[n]||[]).includes(a);
-const portionEnd=(n,k)=>{let b=snapEnd(n,k,memStep(n));if(M(n)[4]-b<=2)b=M(n)[4];return b};
+/* a day's portion is half a page of the Madani mushaf (data/halves.json), ending on a complete thought */
+let HALVES=null;const halvesP=fetch('data/halves.json').then(r=>r.json()).then(j=>{HALVES=j;if(typeof drawHome==='function')drawHome()}).catch(()=>{});
+function halfTarget(n,k){const H=[...(HALVES&&HALVES[n]||[]),M(n)[4]].filter(h=>h>k).sort((a,b)=>a-b);
+  if(!H.length)return M(n)[4];let h=H[0];if(h-k<2&&H[1])h=H[1];return h}
+const portionEnd=(n,k)=>{const want=HALVES?halfTarget(n,k)-k:memStep(n);let b=snapEnd(n,k,want);if(M(n)[4]-b<=2)b=M(n)[4];return b};
 const lessonsP=fetch('data/lessons.json').then(r=>r.json()).then(j=>LESSONS=j);
 const words=t=>t.split(/\s+/).filter(Boolean);
 const bare=w=>w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[ٱأإآ]/g,'ا');
@@ -426,7 +430,7 @@ async function readLesson(){
   start('read',steps,`Lesson ${st.read+1}`,()=>{st.read++});
 }
 async function memLesson(){
-  const n=curMem();if(!n)return;await endsP;const d=await surah(n),k=known(n);const b=portionEnd(n,k);
+  const n=curMem();if(!n)return;await endsP;await halvesP;const d=await surah(n),k=known(n);const b=portionEnd(n,k);
   const ayat=[];for(let a=k+1;a<=b;a++)ayat.push({a,ar:d[a-1][0],en:d[a-1][1]});
   const steps=[{type:'portion',s:n,a:k+1,ayat,join:k>0?{a:k,ar:d[k-1][0]}:null},{type:'pause',s:n,ayat,more:(()=>{if(isEnd(n,b))return[];const m=[];for(let a=b+1;a<=M(n)[4];a++){m.push({a,en:d[a-1][1]});if(isEnd(n,a)||m.length>=4)break}return m})()}];
   start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};if(!L.shaky)r.k=Math.max(r.k,b);r.r=today();if(full(n)){st._finished=n;st.cur=null}});
@@ -474,11 +478,10 @@ function render(){
     let qi=(st.lessonsDone||0)%PROMPTS.length,q=PROMPTS[qi];
     $('#lb').innerHTML=`<div class="pause"><div class="q">A quiet moment</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div>
       <div class="pm">${s.ayat.map(x=>`<p><span class="num">${x.a}</span> ${esc(x.en)}</p>`).join('')}${(s.more||[]).length?`<div class="more"><div class="ref">Where the thought lands, in the next ayat:</div>${s.more.map(x=>`<p><span class="num">${x.a}</span> ${esc(x.en)}</p>`).join('')}</div>`:''}</div>
-      <div class="pq" id="pq">${esc(q)}</div><div style="text-align:center;margin:-6px 0 12px"><button class="link" id="nq">↻ A different question</button></div>
+      <div class="pq" id="pq">${esc(q)}</div>
       <textarea id="rx" placeholder="Write what comes to you, if you like. It stays on this phone."></textarea>
       <p class="ref" style="text-align:center;margin-top:10px">In the spirit of Imam al-Ghazali's inner acts of recitation.</p></div>`;
-    $('#nq').onclick=()=>{qi=(qi+1)%PROMPTS.length;q=PROMPTS[qi];$('#pq').textContent=q};
-    foot(`<button class="go green" id="c">Alhamdulillah</button>`);
+        foot(`<button class="go green" id="c">Alhamdulillah</button>`);
     $('#c').onclick=()=>{const x=$('#rx').value.trim();if(x){st.reflections.push({s:s.s,a:s.ayat[0].a,b:s.ayat[s.ayat.length-1].a,q,x,d:today()});save()}nextStep()};
   }else if(s.type==='reciteAll'){
     $('#lb').innerHTML=`<div class="q">Now recite it from memory</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div><div id="hidp">${s.ayat.map(x=>`<div class="ayah qr hid">${esc(x.ar)} <span class="an">﴿${x.a}﴾</span></div>`).join('')}</div><p class="ref" style="text-align:center">It starts: ${esc(words(s.ayat[0].ar).slice(0,2).join(' '))} …</p>`;
