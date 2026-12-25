@@ -715,11 +715,26 @@ async function memRead(n){
 const TJ_KEY=[['madd','Madd: stretch the sound','#3d6ce0'],['ghunnah','Ghunnah: nasal sound','#e8741a'],['ikhfa','Ikhfa: hidden noon or meem','#9b2fae'],['idgham','Idgham: merge into the next letter','#1f9a3a'],['iqlab','Iqlab: noon becomes meem','#1ea7e0'],['qalqalah','Qalqalah: a light echo','#d4202a'],['silent','Written, not pronounced','#a3a3a3']];
 const TJ_CLASS={madda_normal:'madd',madda_permissible:'madd',madda_necessary:'madd',madda_obligatory:'madd',madda_obligatory_mottasel:'madd',madda_obligatory_monfasel:'madd',ghunnah:'ghunnah',ikhafa:'ikhfa',ikhafa_shafawi:'ikhfa',idgham_ghunnah:'idgham',idgham_wo_ghunnah:'idgham',idgham_shafawi:'idgham',idgham_mutajanisayn:'silent',idgham_mutaqaribayn:'silent',iqlab:'iqlab',qalaqah:'qalqalah',ham_wasl:'silent',slnt:'silent',laam_shamsiyah:'silent'};
 const tjOn=()=>st.tajweed!==false;const TJ={};const TJ_DAYS=6;
-function tjClean(html){/* keep the text exactly, turn known tajweed tags into coloured spans, drop the verse number and anything else */
-  const doc=new DOMParser().parseFromString(`<div>${html}</div>`,'text/html'),out=[];
-  const walk=(node,cls)=>{for(const c of node.childNodes){if(c.nodeType===3){const t=esc(c.textContent);out.push(cls?`<span class="tj-${cls}">${t}</span>`:t)}
+/* iPhone Safari shapes each coloured span on its own, which breaks the joins between letters. So:
+   1. a span never starts with a vowel mark: a mark is kept with its letter (the letter joins the coloured span when the mark is the rule),
+   2. where a coloured boundary falls inside a word after a letter that joins forward, an invisible ZERO WIDTH JOINER (U+200D) is
+      placed on both sides, so each piece takes its joined shape. The Quran text itself is unchanged; these are display-only characters. */
+const TJ_MARK=/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08F0-\u08F2]/;
+const TJ_DUAL='بتثجحخسشصضطظعغفقكلمنهيئىٮڡٯـ';
+function tjClean(html){
+  const doc=new DOMParser().parseFromString(`<div>${html}</div>`,'text/html'),seg=[];
+  const walk=(node,cls)=>{for(const c of node.childNodes){if(c.nodeType===3){const t=fixAr(c.textContent);if(!t)continue;const last=seg[seg.length-1];if(last&&last.c===cls)last.t+=t;else seg.push({t,c:cls})}
     else if(c.nodeType===1){const tag=c.tagName.toLowerCase(),k=(c.getAttribute('class')||'').trim();if(tag==='span'&&k==='end')continue;walk(c,TJ_CLASS[k]||cls)}}};
-  walk(doc.body.firstChild,null);return out.join('').trim()}
+  walk(doc.body.firstChild,null);
+  for(let i=1;i<seg.length;i++){/* keep marks with their letter */
+    const a=seg[i-1],b=seg[i];let m=0;while(m<b.t.length&&TJ_MARK.test(b.t[m]))m++;if(!m)continue;
+    if(!b.c){a.t+=b.t.slice(0,m);b.t=b.t.slice(m)}
+    else{let j=a.t.length-1;while(j>0&&TJ_MARK.test(a.t[j]))j--;b.t=a.t.slice(j)+b.t;a.t=a.t.slice(0,j)}}
+  const S=seg.filter(x=>x.t);
+  for(let i=1;i<S.length;i++){/* invisible joiners across a boundary inside a word */
+    const a=S[i-1],b=S[i];let j=a.t.length-1;while(j>=0&&TJ_MARK.test(a.t[j]))j--;
+    if(j>=0&&TJ_DUAL.includes(a.t[j])&&/[\u0621-\u064A\u0671-\u06D3]/.test(b.t[0])){a.t+='\u200D';b.t='\u200D'+b.t}}
+  return S.map(x=>x.c?`<span class="tj-${x.c}">${esc(x.t)}</span>`:esc(x.t)).join('').trim()}
 function tjLoad(n){
   if(TJ[n])return Promise.resolve(TJ[n]);
   try{const c=JSON.parse(localStorage.getItem('quran.tj.'+n));if(c&&Date.now()-c.t<TJ_DAYS*864e5&&c.v){TJ[n]=c.v;return Promise.resolve(c.v)}else localStorage.removeItem('quran.tj.'+n)}catch(e){}
