@@ -198,6 +198,7 @@ footer{color:var(--soft);font-size:12px;text-align:center;padding:24px 0 40px;li
     <div class="sub" id="mSub"></div>
     <div class="pbar"><i id="mBar"></i></div>
     <div class="next"><div class="nm" id="mNext"></div><button class="go" id="mGo">Start</button></div>
+    <div id="goOver" hidden style="margin-top:8px"><button class="link" id="goOverBtn"></button></div>
     <div class="next" id="wRow" hidden><div class="nm" id="wNext"></div><button class="go green" id="wGo">Review</button></div>
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="mySurahs">My surahs: mark what I already know</button><button class="ghost" id="myRef">🤍 My reflections</button></div>
   </section>
@@ -434,7 +435,7 @@ function reviewPick(){const c=Object.keys(st.mem).map(Number).filter(n=>known(n)
   c.sort((a,b)=>(st.mem[a].r||'')<(st.mem[b].r||'')?-1:(st.mem[a].r||'')>(st.mem[b].r||'')?1:a-b);return c[0]}
 const segTxt=seg=>seg.map(([s,a,b])=>`${M(s)[1]} ${a===1&&b===M(s)[4]?'(whole surah)':a===b?a:a+' to '+b}`).join(', ');
 
-function drawHome(){$('#hac').innerHTML=audioControls();
+function drawHome(){{const c=curMem(),k=c?known(c):0,g=$('#goOver');if(g){g.hidden=!k;if(k)$('#goOverBtn').textContent=`↺ Go over what you've learned: ${M(c)[1]} ${k>1?'1 to '+k:'1'}`}}$('#hac').innerHTML=audioControls();
   const s=liveStreak(),t=today(),doneToday=!!st.days[t];
   $('#flame').classList.toggle('on',doneToday);
   $('#streakN').textContent=s+(s===1?' day':' days');
@@ -486,10 +487,10 @@ async function memLesson(){
   const steps=[{type:'portion',s:n,a:k+1,ayat,join:k>0?{a:k,ar:d[k-1][0]}:null},{type:'pause',s:n,ayat,more:(()=>{if(isEnd(n,b))return[];const m=[];for(let a=b+1;a<=M(n)[4];a++){m.push({a,en:d[a-1][1]});if(isEnd(n,a)||m.length>=4)break}return m})()}];
   start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};if(!L.shaky)r.k=Math.max(r.k,b);r.r=today();if(full(n)){st._finished=n;st.cur=null}});
 }
-async function reviewLesson(n){
-  await endsP;const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=snapEnd(n,a-1,size,k);if(k-b<=2)b=k;
+async function reviewLesson(n,fa,fb){/* fa/fb: a chosen range; otherwise the next chunk of the rotation */
+  await endsP;const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=snapEnd(n,a-1,size,k);if(k-b<=2)b=k;if(fa){a=fa;b=Math.min(fb,k)}
   const ayat=[];for(let i=a;i<=b;i++)ayat.push({a:i,ar:d[i-1][0],en:d[i-1][1]});
-  start('rev',[{type:'portion',s:n,ayat,join:null,rounds:1,review:true}],M(n)[1],()=>{r.r=today();r.p=b>=k?0:b});
+  start('rev',[{type:'portion',s:n,ayat,join:null,rounds:1,review:true}],M(n)[1],()=>{r.r=today();if(!fa)r.p=b>=k?0:b});
 }
 function start(kind,steps,title,onDone){$('#lac').innerHTML=audioControls();L={kind,steps,i:0,mistakes:0,title,onDone,total:steps.length};$('#lesson').hidden=false;document.body.style.overflow='hidden';render()}
 function close(){stopList();$('#lesson').hidden=true;document.body.style.overflow='';L=null;drawHome()}
@@ -588,7 +589,7 @@ function finish(){
 
 /* ---------- my surahs ---------- */
 function surahSheet(){
-  const row=n=>{const x=M(n),k=known(n),lv=k>=x[4]?2:k>0?1:0;return `<li class="s"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${x[4]} ayat${n===curMem()?' · learning now':lv<2?` · <button class="link" data-learn="${n}">learn this next</button>`:''}</small></span><span class="qr" style="font-size:19px;line-height:1.6">${esc(x[3])}</span></li><li class="seg">${['Not yet','Some','All of it'].map((t,i)=>`<button class="l${i}" aria-pressed="${lv===i}" data-set="${n}" data-lv="${i}">${t}</button>`).join('')}</li>`+(lv===1?`<li class="partial">I know up to ayah <input type="number" min="1" max="${x[4]-1}" value="${k}" data-k="${n}" inputmode="numeric"> of ${x[4]}</li>`:'')};
+  const row=n=>{const x=M(n),k=known(n),lv=k>=x[4]?2:k>0?1:0;return `<li class="s"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${x[4]} ayat${n===curMem()?' · learning now':lv<2?` · <button class="link" data-learn="${n}">learn this next</button>`:''}${k>0?` · <button class="link" data-rev="${n}">review ${lv===2?'it':'1 to '+k}</button>`:''}</small></span><span class="qr" style="font-size:19px;line-height:1.6">${esc(x[3])}</span></li><li class="seg">${['Not yet','Some','All of it'].map((t,i)=>`<button class="l${i}" aria-pressed="${lv===i}" data-set="${n}" data-lv="${i}">${t}</button>`).join('')}</li>`+(lv===1?`<li class="partial">I know up to ayah <input type="number" min="1" max="${x[4]-1}" value="${k}" data-k="${n}" inputmode="numeric"> of ${x[4]}</li>`:'')};
   const grp=(t,a)=>`<h3 style="font-size:17px;margin:16px 0 2px">${t}</h3><ul class="list">${a.map(row).join('')}</ul>`;
   const r=(a,b,step=1)=>{const o=[];for(let n=a;step>0?n<=b:n>=b;n+=step)o.push(n);return o};
   const sh=document.createElement('div');sh.className='sheet';
@@ -598,6 +599,7 @@ function surahSheet(){
   sh.onclick=e=>{const c=e.target.closest('[data-set]'),l=e.target.closest('[data-learn]');
     if(e.target===sh||e.target.id==='shx'){sh.querySelectorAll('[data-k]').forEach(i=>{if(i.value)keep(i)});sh.remove();save();drawHome();toast('Saved. Your surahs are marked.');return}
     if(c){const n=+c.dataset.set,x=M(n),r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0},v=+c.dataset.lv,lv=r.k>=x[4]?2:r.k>0?1:0;if(v!==lv){r.k=v===0?0:v===2?x[4]:Math.max(1,Math.floor(x[4]/3))}save();redraw()}
+    const rv=e.target.closest('[data-rev]');if(rv){const n=+rv.dataset.rev;sh.remove();save();drawHome();reviewLesson(n,1,known(n)).catch(()=>toast('Could not load the lesson. Check your connection.'));return}
     if(l){st.cur=+l.dataset.learn;save();toast(`${M(st.cur)[1]} is next on your path.`);redraw()}};
   const keep=i=>{const n=+i.dataset.k;st.mem[n].k=Math.max(1,Math.min(M(n)[4]-1,parseInt(i.value)||1));save()};
   sh.onchange=sh.oninput=e=>{const i=e.target.closest('[data-k]');if(i&&i.value)keep(i)};
@@ -605,6 +607,7 @@ function surahSheet(){
 
 $('#rGo').onclick=()=>readLesson().catch(()=>toast('Could not load the lesson. Check your connection.'));
 $('#mGo').onclick=()=>memLesson().catch(()=>toast('Could not load the lesson. Check your connection.'));
+$('#goOverBtn').onclick=()=>{const c=curMem();if(c&&known(c))reviewLesson(c,1,known(c)).catch(()=>toast('Could not load the lesson. Check your connection.'))};
 $('#wGo').onclick=e=>reviewLesson(+e.target.dataset.n).catch(()=>toast('Could not load the lesson. Check your connection.'));
 $('#mySurahs').onclick=surahSheet;
 $('#myRef').onclick=()=>{const sh=document.createElement('div');sh.className='sheet';const R=[...(st.reflections||[])].reverse();
