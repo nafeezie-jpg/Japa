@@ -166,6 +166,9 @@ header{background:var(--night);color:var(--paper);padding:14px 0 18px}
 .mgr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
 .mgr p{margin:4px 0;white-space:pre-wrap}.mgr .rq{color:var(--green);font-style:italic;font-size:13px}
 .rxx{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:#fff}
+.recb{border:0;background:#efe7d4;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;color:var(--night)}
+.recb i{font-style:normal;color:var(--soft)}
+.rec.on .nm{font-weight:700;color:var(--green)}.mini-b.pick{background:var(--night);color:var(--paper);border-color:var(--night)}
 .win{text-align:center;padding-top:6vh}
 .win .big{font-size:84px;line-height:1;animation:pop .6s}
 .win h2{font-family:Fraunces,serif;font-size:30px;margin:12px 0 4px}
@@ -315,20 +318,44 @@ const P=[new Audio(),new Audio()];P.forEach(x=>{x.preload='auto'});let act=0;con
 const SILENT='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
 let audio=null,listToken=0,watch=null;
 const pad=n=>String(n).padStart(3,'0');
+const EA=f=>id=>[`https://everyayah.com/data/${f}/${id}.mp3`];
 const RECITERS={
   alafasy:{name:'Alafasy',full:'Mishary Alafasy',src:id=>[`https://everyayah.com/data/Alafasy_128kbps/${id}.mp3`,`https://verses.quran.com/Alafasy/mp3/${id}.mp3`]},
-  sudais:{name:'Sudais',full:'Abdur-Rahman As-Sudais',src:id=>[`https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/${id}.mp3`,`https://everyayah.com/data/Abdurrahmaan_As-Sudais_64kbps/${id}.mp3`]}};
+  sudais:{name:'Sudais',full:'Abdur-Rahman As-Sudais',src:id=>[`https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/${id}.mp3`,`https://everyayah.com/data/Abdurrahmaan_As-Sudais_64kbps/${id}.mp3`]},
+  abdulbasit:{name:'Abdul Basit',full:'Abdul Basit Abdus-Samad',src:EA('Abdul_Basit_Murattal_192kbps')},
+  husary:{name:'Al-Husary',full:'Mahmoud Khalil Al-Husary',src:EA('Husary_128kbps')},
+  minshawi:{name:'Al-Minshawi',full:'Mohamed Siddiq Al-Minshawi',src:EA('Minshawy_Murattal_128kbps')},
+  shuraim:{name:'Al-Shuraim',full:'Saud Al-Shuraim',src:EA('Saood_ash-Shuraym_128kbps')},
+  shatri:{name:'Al-Shatri',full:'Abu Bakr Al-Shatri',src:EA('Abu_Bakr_Ash-Shaatree_128kbps')},
+  rifai:{name:'Ar-Rifai',full:'Hani Ar-Rifai',src:EA('Hani_Rifai_192kbps')}};
+/* which reciters can play continuously: asked from our Supabase helper once, remembered on the phone */
+let AVAIL=['alafasy','sudais'];try{const a=JSON.parse(localStorage.getItem('quran.reciters'));if(Array.isArray(a)&&a.length)AVAIL=a.filter(k=>RECITERS[k])}catch(e){}
 const SPEEDS=[1,1.5,2];
 const reciter=()=>RECITERS[st.reciter]||RECITERS.alafasy;
+const recKey=()=>RECITERS[st.reciter]?st.reciter:'alafasy';
 const speed=()=>SPEEDS.includes(st.speed)?st.speed:1;
 const srcsFor=(s,a)=>reciter().src(pad(s)+pad(a));
 const applySpeed=()=>{P.forEach(x=>{try{x.defaultPlaybackRate=speed();x.playbackRate=speed();x.preservesPitch=true}catch(e){}})};
 P.forEach(x=>{x.addEventListener('playing',applySpeed);x.addEventListener('loadedmetadata',applySpeed)});
+function reciterSheet(){
+  const sh=document.createElement('div');sh.className='sheet';
+  sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Choose a reciter</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
+   <p class="hint">Each one recites continuously, the way he recited the whole surah. Tap ▶ to hear a sample.</p>
+   <ul class="list">${AVAIL.map(k=>{const r=RECITERS[k];return `<li class="s rec${recKey()===k?' on':''}"><span class="nm">${esc(r.full)}${recKey()===k?'<small>Chosen</small>':''}</span><button class="mini-b" data-sample="${k}">▶ Sample</button><button class="mini-b pick" data-rec="${k}">${recKey()===k?'✓':'Choose'}</button></li>`}).join('')}</ul></div>`;
+  document.body.append(sh);
+  sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){stopList();sh.remove();return}
+    const sm=e.target.closest('[data-sample]');if(sm){const keep=st.reciter;st.reciter=sm.dataset.sample;play(1,1,sm);st.reciter=keep;return}
+    if(e.target.closest('[data-rec]')){setTimeout(()=>{stopList();sh.remove()},150)}};
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-picker]'))reciterSheet()});
+function loadReciters(){fetch(`${SB_URL}/functions/v1/quran-timing?reciters=1`,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.ok?r.json():null).then(j=>{
+  const k=j&&Array.isArray(j.reciters)?j.reciters.map(x=>x.key).filter(x=>RECITERS[x]):[];
+  if(k.length){AVAIL=k;try{localStorage.setItem('quran.reciters',JSON.stringify(k))}catch(e){}}}).catch(()=>{})}
 const REPEATS=[1,3,5,7,10];const reps=()=>REPEATS.includes(st.reps)?st.reps:3;let portionPlaying=false;
-function audioControls(){return `<div class="ac"><span>${Object.entries(RECITERS).map(([k,r])=>`<button data-rec="${k}" aria-pressed="${reciter()===r}">${r.name}</button>`).join('')}</span><span>${SPEEDS.map(v=>`<button data-spd="${v}" aria-pressed="${speed()===v}">${v}x</button>`).join('')}</span><span class="rp"><em>Repeat</em>${REPEATS.map(v=>`<button data-rep="${v}" aria-pressed="${reps()===v}">${v}x</button>`).join('')}</span></div>`}
+function audioControls(){return `<div class="ac"><button class="recb" data-picker>🎙 ${esc(reciter().name)} <i>▾</i></button><span>${SPEEDS.map(v=>`<button data-spd="${v}" aria-pressed="${speed()===v}">${v}x</button>`).join('')}</span><span class="rp"><em>Repeat</em>${REPEATS.map(v=>`<button data-rep="${v}" aria-pressed="${reps()===v}">${v}x</button>`).join('')}</span></div>`}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-rec]'),v=e.target.closest('[data-spd]'),w=e.target.closest('[data-rep]');if(!r&&!v&&!w)return;
   if(w){st.reps=+w.dataset.rep;save();$$('.ac').forEach(x=>x.outerHTML=audioControls());if(L&&L.steps[L.i]&&L.steps[L.i].type==='portion'&&!L.steps[L.i].review&&!portionPlaying)render();return}
-  if(r){st.reciter=r.dataset.rec;toast(`${reciter().full} will recite from the next round.`);const cs=L&&L.steps[L.i]&&L.steps[L.i].s;if(cs)surahAudio(cs).catch(()=>{})}if(v){st.speed=+v.dataset.spd;applySpeed()}
+  if(r){st.reciter=r.dataset.rec;toast(`${reciter().full} will recite${L?' from the next round':''}.`);const cs=L&&L.steps[L.i]&&L.steps[L.i].s;if(cs)surahAudio(cs).catch(()=>{})}if(v){st.speed=+v.dataset.spd;applySpeed()}
   save();$$('.ac').forEach(x=>x.outerHTML=audioControls())});
 function clearPlayer(){clearInterval(watch);watch=null;P.forEach(x=>{x.onended=x.onerror=x.ontimeupdate=null;x._go=null;try{x.pause()}catch(e){}})}
 function unlock(x){/* iPhone only lets an element play later if it was first played during a tap */
@@ -350,16 +377,16 @@ function play(s,a,btn){
 /* continuous recitation: the reciter's whole-surah recording from Quran.com, with the timing of every ayah,
    so a portion plays exactly as he recited it in one breath. If it cannot load, playListAyat (one file per ayah) takes over. */
 const QDC={alafasy:7,sudais:3},tfetch={},tdata={};
-const tkey=n=>(QDC[st.reciter]||7)+':'+n;
+const tkey=n=>recKey()+':'+n;
 let audioWhy='';
 function timingFrom(url){return fetch(url,url.includes('supabase')?{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}:{}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
   const f=j&&j.audio_files&&j.audio_files[0];if(!f||!f.audio_url||!Array.isArray(f.verse_timings)||!f.verse_timings.length)throw 0;const t={};
   f.verse_timings.forEach(v=>{const a=+String(v.verse_key).split(':')[1];if(a&&v.timestamp_to>v.timestamp_from)t[a]=[v.timestamp_from/1000,v.timestamp_to/1000]});
   return{url:f.audio_url,t}})}
-function surahAudio(n){const id=QDC[st.reciter]||7,k=id+':'+n;if(tdata[k])return Promise.resolve(tdata[k]);
+function surahAudio(n){const id=QDC[recKey()],k=tkey(n);if(tdata[k])return Promise.resolve(tdata[k]);
   /* first the official Quran Foundation API through our Supabase function (supabase/functions/quran-timing), then Quran.com's older public route */
-  if(!tfetch[k])tfetch[k]=timingFrom(`${SB_URL}/functions/v1/quran-timing?reciter=${st.reciter==='sudais'?'sudais':'alafasy'}&chapter=${n}`)
-    .catch(()=>timingFrom(`https://api.qurancdn.com/api/qdc/audio/reciters/${id}/audio_files?chapter=${n}&segments=false`))
+  if(!tfetch[k])tfetch[k]=timingFrom(`${SB_URL}/functions/v1/quran-timing?reciter=${recKey()}&chapter=${n}`)
+    .catch(e=>{if(!id)throw e;return timingFrom(`https://api.qurancdn.com/api/qdc/audio/reciters/${id}/audio_files?chapter=${n}&segments=false`)})
     .then(d=>{audioWhy='';return tdata[k]=d}).catch(e=>{audioWhy='the timing could not load';delete tfetch[k];throw e});
   return tfetch[k]}
 function showMode(){const el=$('#amode');if(!el)return;el.textContent=audioMode==='continuous'?'🎧 Continuous recitation':audioMode==='ayah'?`🎧 Ayah by ayah${audioWhy?' ('+audioWhy+')':''}`:''}
@@ -672,7 +699,7 @@ $('#imp').onclick=()=>$('#impf').click();
 $('#impf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j||typeof j.mem!=='object')throw 0;if(!confirm('Replace the progress on this phone with the backup?'))return;st=Object.assign({},st,j);save();drawHome();toast('Backup restored.')}catch(err){toast('That file is not a My Quran backup.')}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!L)drawHome()});
 $('#cloud').onclick=cloudSheet;$('#keepCode').onclick=cloudSheet;
-drawHome();lessonsP.then(drawHome);cloudLine();cloudNow();
+drawHome();lessonsP.then(drawHome);cloudLine();cloudNow();loadReciters();
 try{if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('/quran/sw.js',{scope:'/quran/'}).catch(()=>{})}catch(e){}
 </script>
 <script src="/install.js"></script>

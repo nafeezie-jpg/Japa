@@ -6,7 +6,9 @@
 //   QF_CLIENT_SECRET  the Client Secret (never put this in the website)
 //   QF_ENV            "production" (all 114 surahs) or "prelive" (test keys, surahs 1 and 2 only)
 // Deploy with "Verify JWT" turned OFF (the game calls it without a login).
-// Call: /functions/v1/quran-timing?reciter=alafasy|sudais&chapter=1..114  (7 and 3 are accepted too)
+// Calls:
+//   /functions/v1/quran-timing?reciters=1                       the reciters below that have ayah timings
+//   /functions/v1/quran-timing?reciter=alafasy&chapter=1..114   one surah's recording and timings ("7" and "3" also work)
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "apikey, authorization, content-type" };
 const UA = "MyQuran/1.0 (+https://nowyouhavelanded.com/quran/)";
@@ -15,6 +17,19 @@ const TOKEN_URL = ENV === "prelive" ? "https://prelive-oauth2.quran.foundation/o
 const API = (ENV === "prelive" ? "https://apis-prelive.quran.foundation" : "https://apis.quran.foundation") + "/content/api/v4";
 const ID = Deno.env.get("QF_CLIENT_ID") ?? "";
 const SECRET = Deno.env.get("QF_CLIENT_SECRET") ?? "";
+
+// the reciters the game offers, found in the Quran Foundation list by name (plain Murattal style preferred)
+const RECITERS: { key: string; name: string; match: RegExp }[] = [
+  { key: "alafasy", name: "Mishary Alafasy", match: /afas/i },
+  { key: "sudais", name: "Abdur-Rahman As-Sudais", match: /sudais/i },
+  { key: "abdulbasit", name: "Abdul Basit Abdus-Samad", match: /bas[ei]t/i },
+  { key: "husary", name: "Mahmoud Khalil Al-Husary", match: /husa?ry/i },
+  { key: "minshawi", name: "Mohamed Siddiq Al-Minshawi", match: /minsh/i },
+  { key: "shuraim", name: "Saud Al-Shuraim", match: /shur(a|ay)i?m/i },
+  { key: "shatri", name: "Abu Bakr Al-Shatri", match: /shat(i)?ri/i },
+  { key: "rifai", name: "Hani Ar-Rifai", match: /rifa/i },
+];
+const LEGACY: Record<string, string> = { "7": "alafasy", "3": "sudais" };
 
 const json = (body: unknown, status = 200, cache = false) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json", ...(cache ? { "Cache-Control": "public, max-age=604800" } : {}) } });
@@ -48,30 +63,46 @@ async function qf(path: string): Promise<any> {
   throw new Error("api 401");
 }
 
-// find each reciter's chapter-reciter id by name (prefer the plain Murattal style)
-const WANT: Record<string, RegExp> = { alafasy: /afas/i, sudais: /sudais/i };
-let reciters: any[] | null = null;
-async function reciterId(name: string): Promise<number> {
-  if (!reciters) reciters = (await qf("/resources/chapter_reciters?language=en")).reciters ?? [];
-  const match = reciters!.filter((r) => WANT[name].test(`${r.name} ${r.translated_name?.name ?? ""}`));
+let list: any[] | null = null;
+async function reciterId(key: string): Promise<number> {
+  const want = RECITERS.find((r) => r.key === key);
+  if (!want) throw new Error("unknown reciter");
+  if (!list) list = (await qf("/resources/chapter_reciters?language=en")).reciters ?? [];
+  const match = list!.filter((r) => want.match.test(`${r.name} ${r.translated_name?.name ?? ""}`));
   if (!match.length) throw new Error("reciter not found");
   match.sort((a, b) => Number(!!a.beta) - Number(!!b.beta) || Number(!/murattal/i.test(a.style?.name ?? "")) - Number(!/murattal/i.test(b.style?.name ?? "")));
   return match[0].id;
 }
+async function chapter(key: string, n: number) {
+  const rid = await reciterId(key);
+  let f = (await qf(`/chapter_recitations/${rid}/${n}?segments=false`)).audio_file;
+  if (!f?.timestamps?.length) f = (await qf(`/chapter_recitations/${rid}/${n}?segments=true`)).audio_file;
+  return f;
+}
+
+// which of the reciters really have ayah timings (checked once on Al-Fatiha, then remembered)
+let available: { key: string; name: string }[] | null = null;
+async function availableReciters() {
+  if (available) return available;
+  const out: { key: string; name: string }[] = [];
+  for (const r of RECITERS) {
+    try { const f = await chapter(r.key, 1); if (f?.audio_url && f?.timestamps?.length) out.push({ key: r.key, name: r.name }); } catch (_) { /* not offered */ }
+  }
+  if (out.length) available = out;
+  return out;
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
-  const u = new URL(req.url);
-  let reciter = (u.searchParams.get("reciter") ?? "").toLowerCase();
-  if (reciter === "7") reciter = "alafasy";
-  if (reciter === "3") reciter = "sudais";
-  const chapter = Number(u.searchParams.get("chapter"));
-  if (!WANT[reciter] || !Number.isInteger(chapter) || chapter < 1 || chapter > 114) return json({ error: "bad request" }, 400);
   if (!ID || !SECRET) return json({ error: "QF_CLIENT_ID and QF_CLIENT_SECRET are not set" }, 500);
+  const u = new URL(req.url);
   try {
-    const rid = await reciterId(reciter);
-    let f = (await qf(`/chapter_recitations/${rid}/${chapter}?segments=false`)).audio_file;
-    if (!f?.timestamps?.length) f = (await qf(`/chapter_recitations/${rid}/${chapter}?segments=true`)).audio_file;
+    if (u.searchParams.get("reciters")) return json({ env: ENV, reciters: await availableReciters() }, 200, true);
+    let key = (u.searchParams.get("reciter") ?? "").toLowerCase();
+    key = LEGACY[key] ?? key;
+    const n = Number(u.searchParams.get("chapter"));
+    if (!RECITERS.some((r) => r.key === key) || !Number.isInteger(n) || n < 1 || n > 114) return json({ error: "bad request" }, 400);
+    const f = await chapter(key, n);
     if (!f?.audio_url || !f?.timestamps?.length) return json({ error: "no timing for this surah" }, 404);
     return json({
       env: ENV,
