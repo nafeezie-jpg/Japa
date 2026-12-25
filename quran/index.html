@@ -320,7 +320,7 @@ const REPEATS=[1,3,5,7,10];const reps=()=>REPEATS.includes(st.reps)?st.reps:3;le
 function audioControls(){return `<div class="ac"><span>${Object.entries(RECITERS).map(([k,r])=>`<button data-rec="${k}" aria-pressed="${reciter()===r}">${r.name}</button>`).join('')}</span><span>${SPEEDS.map(v=>`<button data-spd="${v}" aria-pressed="${speed()===v}">${v}x</button>`).join('')}</span><span class="rp"><em>Repeat</em>${REPEATS.map(v=>`<button data-rep="${v}" aria-pressed="${reps()===v}">${v}x</button>`).join('')}</span></div>`}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-rec]'),v=e.target.closest('[data-spd]'),w=e.target.closest('[data-rep]');if(!r&&!v&&!w)return;
   if(w){st.reps=+w.dataset.rep;save();$$('.ac').forEach(x=>x.outerHTML=audioControls());if(L&&L.steps[L.i]&&L.steps[L.i].type==='portion'&&!L.steps[L.i].review&&!portionPlaying)render();return}
-  if(r){st.reciter=r.dataset.rec;toast(`${reciter().full} will recite from the next ayah.`)}if(v){st.speed=+v.dataset.spd;applySpeed()}
+  if(r){st.reciter=r.dataset.rec;toast(`${reciter().full} will recite from the next round.`);const cs=L&&L.steps[L.i]&&L.steps[L.i].s;if(cs)surahAudio(cs).catch(()=>{})}if(v){st.speed=+v.dataset.spd;applySpeed()}
   save();$$('.ac').forEach(x=>x.outerHTML=audioControls())});
 function clearPlayer(){clearInterval(watch);watch=null;P.forEach(x=>{x.onended=x.onerror=x.ontimeupdate=null;x._go=null;try{x.pause()}catch(e){}})}
 function unlock(x){/* iPhone only lets an element play later if it was first played during a tap */
@@ -339,7 +339,37 @@ function play(s,a,btn){
   if(btn)btn.textContent='🔊 Playing';
   prepare(x,s,a);begin(x,()=>{clearPlayer();if(btn)btn.textContent='▶ Listen again'},()=>{clearPlayer();if(btn)btn.textContent='Audio unavailable'});
 }
-function playList(items,onAyah,onDone){/* plays ayat back to back; onDone(true) when all played, onDone(false) if audio fails */
+/* continuous recitation: the reciter's whole-surah recording from Quran.com, with the timing of every ayah,
+   so a portion plays exactly as he recited it in one breath. If it cannot load, playListAyat (one file per ayah) takes over. */
+const QDC={alafasy:7,sudais:3},tfetch={},tdata={};
+const tkey=n=>(QDC[st.reciter]||7)+':'+n;
+function surahAudio(n){const id=QDC[st.reciter]||7,k=id+':'+n;if(tdata[k])return Promise.resolve(tdata[k]);
+  if(!tfetch[k])tfetch[k]=fetch(`https://api.qurancdn.com/api/qdc/audio/reciters/${id}/audio_files?chapter=${n}&segments=false`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+    const f=j&&j.audio_files&&j.audio_files[0];if(!f||!f.audio_url||!Array.isArray(f.verse_timings))throw 0;const t={};
+    f.verse_timings.forEach(v=>{const a=+String(v.verse_key).split(':')[1];if(a&&v.timestamp_to>v.timestamp_from)t[a]=[v.timestamp_from/1000,v.timestamp_to/1000]});
+    return tdata[k]={url:f.audio_url,t}}).catch(e=>{delete tfetch[k];throw e});
+  return tfetch[k]}
+let audioMode='';
+function playList(items,onAyah,onDone){
+  const s=items[0]&&items[0].s,d=tdata[tkey(s)];
+  const ok=d&&items.every((x,i)=>x.s===s&&x.a===items[0].a+i&&d.t[x.a]);
+  if(!ok){audioMode='ayah';if(s)surahAudio(s).catch(()=>{});return playListAyat(items,onAyah,onDone)}
+  audioMode='continuous';clearPlayer();const tok=++listToken,x=P[act];
+  const from=d.t[items[0].a][0],to=d.t[items[items.length-1].a][1]+0.25;let cur=-1,done=false,last=Date.now(),lastT=-1;
+  const finish=good=>{if(done||tok!==listToken)return;done=true;clearInterval(watch);x.onended=x.onerror=null;try{x.pause()}catch(e){}
+    if(good)onDone(true);else{tdata[tkey(s)]=null;audioMode='ayah';playListAyat(items,onAyah,onDone)}};
+  x.onerror=()=>finish(false);x.onended=()=>finish(true);
+  const seek=()=>{try{x.currentTime=from}catch(e){}};
+  x.muted=true;const unmute=()=>{x.muted=false};x.addEventListener('seeked',unmute,{once:true});setTimeout(unmute,1500);
+  if(x._key!==d.url){x._key=d.url;x._srcs=null;x.src=d.url;x.addEventListener('loadedmetadata',seek,{once:true})}else seek();
+  applySpeed();x.play().catch(err=>{if(err&&err.name==='NotAllowedError')finish(false)});
+  clearInterval(watch);watch=setInterval(()=>{if(tok!==listToken||done)return clearInterval(watch);const t=x.currentTime;
+    if(t!==lastT){lastT=t;last=Date.now()}else if(Date.now()-last>15000)return finish(false);
+    if(x.muted||t<from-0.5)return;
+    if(t>=to)return finish(true);
+    const j=items.findIndex(it=>t>=d.t[it.a][0]-0.05&&t<d.t[it.a][1]);if(j>=0&&j!==cur){cur=j;onAyah(j)}},80);
+}
+function playListAyat(items,onAyah,onDone){/* plays ayat back to back; onDone(true) when all played, onDone(false) if audio fails */
   clearPlayer();const tok=++listToken;let j=0;
   const fail=()=>{if(tok!==listToken)return;clearPlayer();onDone(false)};
   const step=()=>{if(tok!==listToken)return;const x=P[act];
@@ -462,7 +492,7 @@ function render(){
   if(!s)return finish();
   const ref=`<div class="ref">${esc(M(s.s)[1])} · ayah ${s.a}</div>`;
   if(s.type==='portion'){
-    const R=s.review?1:(s.rounds||reps());let round=s.round||0,playing=false;portionPlaying=false;
+    surahAudio(s.s).catch(()=>{});const R=s.review?1:(s.rounds||reps());let round=s.round||0,playing=false;portionPlaying=false;
     const lbl=()=>round>=R?'Extra round':R>1?`Round ${round+1} of ${R}`:'Playing';const all=[...(s.join?[{...s.join,j:1}]:[]),...s.ayat];
     $('#lb').innerHTML=`<div class="q">${s.review?'Keep it warm: recite along from memory':`Today's portion: recite along, ${R===1?'once':R+' times'}`}</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}${s.join?` · starting from ayah ${s.join.a} so it joins on`:''}</div>
       <div class="reps" id="rounds">${[...Array(R).keys()].map(i=>`<i class="${i<round?'on':''}"></i>`).join('')}</div>
