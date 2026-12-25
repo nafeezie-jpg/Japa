@@ -158,6 +158,11 @@ header{background:var(--night);color:var(--paper);padding:14px 0 18px}
 .num{display:inline-block;min-width:22px;height:22px;line-height:22px;border-radius:11px;background:#fbefd3;color:#7a560f;font-size:12px;font-weight:700;text-align:center;margin-right:6px;vertical-align:2px}
 .more{border-top:1px dashed var(--line);margin-top:8px;padding-top:4px;opacity:.75}
 .amode{text-align:center;font-size:13px;color:var(--soft);min-height:18px}
+.mg{border-top:1px solid var(--line);padding:6px 0 12px}
+.mge{margin:2px 0 4px;font-size:15px;color:var(--ink)}
+.mgr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
+.mgr p{margin:4px 0;white-space:pre-wrap}.mgr .rq{color:var(--green);font-style:italic;font-size:13px}
+.rxx{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:#fff}
 .win{text-align:center;padding-top:6vh}
 .win .big{font-size:84px;line-height:1;animation:pop .6s}
 .win h2{font-family:Fraunces,serif;font-size:30px;margin:12px 0 4px}
@@ -200,7 +205,7 @@ footer{color:var(--soft);font-size:12px;text-align:center;padding:24px 0 40px;li
     <div class="next"><div class="nm" id="mNext"></div><button class="go" id="mGo">Start</button></div>
     <div id="goOver" hidden style="margin-top:8px"><button class="link" id="goOverBtn"></button></div>
     <div class="next" id="wRow" hidden><div class="nm" id="wNext"></div><button class="go green" id="wGo">Review</button></div>
-    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="mySurahs">My surahs: mark what I already know</button><button class="ghost" id="myRef">🤍 My reflections</button></div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="mySurahs">My surahs: mark what I already know</button><button class="ghost" id="myMem">📖 My memorized surahs</button><button class="ghost" id="myRef">🤍 My reflections</button></div>
   </section>
 </main>
 
@@ -610,6 +615,38 @@ $('#mGo').onclick=()=>memLesson().catch(()=>toast('Could not load the lesson. Ch
 $('#goOverBtn').onclick=()=>{const c=curMem();if(c&&known(c))reviewLesson(c,1,known(c)).catch(()=>toast('Could not load the lesson. Check your connection.'))};
 $('#wGo').onclick=e=>reviewLesson(+e.target.dataset.n).catch(()=>toast('Could not load the lesson. Check your connection.'));
 $('#mySurahs').onclick=surahSheet;
+/* ---------- my memorized surahs: read what you carry and reflect on it ---------- */
+function memList(){
+  const list=QUEUE.slice().sort((a,b)=>a-b).filter(n=>known(n)>0);
+  const sh=document.createElement('div');sh.className='sheet';
+  const cnt=n=>(st.reflections||[]).filter(r=>r.s===n).length;
+  sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My memorized surahs</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
+   <p class="hint">What you carry in your heart. Open a surah to read it slowly, reflect on it, or review it.</p>
+   ${list.length?`<ul class="list">${list.map(n=>{const x=M(n),k=known(n),c=cnt(n);return `<li class="s" data-open="${n}" style="cursor:pointer"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${k>=x[4]?'All '+x[4]+' ayat':'Ayat 1 to '+k+' of '+x[4]}${c?` · 🤍 ${c} reflection${c>1?'s':''}`:''}</small></span><span class="qr" style="font-size:20px;line-height:1.6">${esc(x[3])}</span><span style="color:var(--soft)">›</span></li>`}).join('')}</ul>`:'<p class="hint">Once you memorize your first ayat, they will appear here.</p>'}</div>`;
+  document.body.append(sh);
+  sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}const o=e.target.closest('[data-open]');if(o){sh.remove();memRead(+o.dataset.open)}};
+}
+async function memRead(n){
+  await endsP;let d;try{d=await surah(n)}catch(e){toast('Could not load the surah. Check your connection.');return}
+  const k=known(n),E=[...(ENDS&&ENDS[n]||[]).filter(e=>e<k),k],groups=[];let a=1;for(const e of E){if(e>=a){groups.push([a,e]);a=e+1}}
+  const sh=document.createElement('div');sh.className='sheet';
+  const refl=(g)=>(st.reflections||[]).filter(r=>r.s===n&&r.a<=g[1]&&(r.b||r.a)>=g[0]);
+  const draw=()=>{sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h3 style="margin:0">${esc(M(n)[1])} <span class="qr" style="font-size:22px">${esc(M(n)[3])}</span></h3><div class="hint" style="margin:0">${k>=M(n)[4]?'All '+k+' ayat':'Ayat 1 to '+k}</div></div><div style="display:flex;gap:6px"><button class="ghost" id="rvw">↺ Review</button><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div></div>
+    ${groups.map((g,gi)=>`<div class="mg">${d.slice(g[0]-1,g[1]).map((r,i)=>`<div class="ayah qr" style="font-size:25px;margin:6px 0 0">${esc(r[0])} <span class="an">﴿${g[0]+i}﴾</span></div><p class="mge"><span class="num">${g[0]+i}</span> ${esc(r[1])}</p>`).join('')}
+      ${refl(g).map(r=>`<div class="mgr"><div class="rq">${esc(r.q)}</div><p>${esc(r.x)}</p><div class="ref" style="margin:0">${esc(r.d)}</div></div>`).join('')}
+      <div class="mgf" data-g="${gi}"><button class="link" data-reflect="${gi}">🤍 Reflect on ${g[1]>g[0]?'these ayat':'this ayah'}</button></div></div>`).join('')}</div>`};
+  draw();document.body.append(sh);
+  sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}
+    if(e.target.id==='rvw'){sh.remove();reviewLesson(n,1,k).catch(()=>toast('Could not load the lesson. Check your connection.'));return}
+    const b=e.target.closest('[data-reflect]');if(b){const gi=+b.dataset.reflect,g=groups[gi],q=PROMPTS[(gi+n)%PROMPTS.length],box=b.parentNode;
+      box.innerHTML=`<div class="pq" style="font-size:18px;margin:8px 0">${esc(q)}</div><textarea class="rxx" placeholder="Write what comes to you."></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="ghost" data-cancel="1">Cancel</button><button class="go green" data-save="${gi}" style="min-height:42px;padding:8px 18px">Save reflection</button></div>`;
+      box.querySelector('textarea').focus();box.dataset.q=q;return}
+    if(e.target.closest('[data-cancel]')){const y=sh.firstChild.scrollTop;draw();sh.firstChild.scrollTop=y;return}
+    const sv=e.target.closest('[data-save]');if(sv){const gi=+sv.dataset.save,g=groups[gi],box=sv.closest('.mgf'),x=box.querySelector('textarea').value.trim();
+      if(!x){toast('Write a few words first.');return}
+      st.reflections.push({s:n,a:g[0],b:g[1],q:box.dataset.q,x,d:today()});save();toast('Saved to your reflections.');const y=sh.firstChild.scrollTop;draw();sh.firstChild.scrollTop=y}};
+}
+$('#myMem').onclick=memList;
 $('#myRef').onclick=()=>{const sh=document.createElement('div');sh.className='sheet';const R=[...(st.reflections||[])].reverse();
   sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My reflections</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
    ${R.length?`<div style="display:flex;gap:8px;margin:6px 0 10px"><button class="ghost" id="rShare" style="flex:1">📝 Save to Notes or send</button><button class="ghost" id="rFile" style="flex:1">⬇️ Download a file</button></div>`:''}${R.length?R.map(r=>`<div class="refl"><div class="ref">${esc(M(r.s)[1])} ${r.s}:${r.a}${r.b>r.a?'-'+r.b:''} · ${r.d}</div><p class="rq">${esc(r.q)}</p><p>${esc(r.x)}</p></div>`).join(''):'<p class="hint">After each memorizing lesson there is a quiet moment. What you write there will gather here.</p>'}</div>`;
