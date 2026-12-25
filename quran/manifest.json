@@ -2,7 +2,7 @@
   "id": "/quran/",
   "name": "My Quran: Daily Hifz",
   "short_name": "My Quran",
-  "description": "Memorize the Quran half a page a day. Recite along with Alafasy or Sudais, keep a daily streak, and end each lesson with a quiet moment of reflection.",
+  "description": "Memorize the Quran half a page a day. Recite along with eight reciters, see tajweed colours, keep a daily streak, and end each lesson with a quiet moment of reflection.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/quran/?source=app",
@@ -19,7 +19,7 @@
   ],
   "screenshots": [
     {"src": "/quran/store/shot-1.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "Your streak and today's portion"},
-    {"src": "/quran/store/shot-2.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "Recite along three times"},
+    {"src": "/quran/store/shot-2.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "Recite along, continuously"},
     {"src": "/quran/store/shot-3.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "A quiet moment of reflection"}
   ]
 }

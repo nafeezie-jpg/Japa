@@ -55,22 +55,24 @@ Memorize the Quran half a page a day. Recite along, keep your streak, reflect.
 
 My Quran helps you memorize the Quran a little every day, the way it lasts: slowly, steadily, and with your heart present.
 
-Each day the app gives you half a page of the mushaf, always ending where a thought is complete. You recite along with Mishary Alafasy or Abdur-Rahman As-Sudais, three times by default or as many times as you choose, while each ayah lights up as it is recited. When you finish, a quiet moment shows you the meaning of what you just memorized and asks you one question to sit with, in the spirit of Imam al-Ghazali's inner acts of recitation. You can write what comes to you, and your reflections gather into a journal of your own.
+Each day the app gives you half a page of the mushaf, always ending where a thought is complete. You recite along with your favourite reciter in one continuous recitation, three times by default or as many times as you choose, while each ayah lights up as it is recited. Tajweed colours show you where to stretch, merge, hide and echo the sounds. When you finish, a quiet moment shows you the meaning of what you just memorized and asks you one question to sit with, in the spirit of Imam al-Ghazali's inner acts of recitation. You can write what comes to you, and your reflections gather into a journal of your own.
 
 A daily streak keeps you coming back. One lesson a day keeps your flame alight, and every seven days you earn a rest day, so one busy day never undoes your effort.
 
 What you will find inside:
 • Half a page a day, ending on a complete thought
-• Recitation by Alafasy or Sudais, at 1x, 1.5x or 2x speed
-• Choose how many times to repeat: 1, 3, 5, 7 or 10
+• Continuous recitation by eight reciters: Alafasy, Sudais, Abdul Basit, Al-Husary, Al-Minshawi, Al-Shuraim, Al-Shatri and Ar-Rifai
+• Recitation speed of 1x, 1.5x or 2x, and 1, 3, 5, 7 or 10 repetitions
+• Tajweed colours with a simple colour key
 • Start with the surahs you already know and finish what you started
-• Keep it warm: reviews of older surahs so they stay strong
+• Read, review and reflect on every surah you carry
 • A quiet moment of reflection after every lesson, with your own journal
 • A daily streak with rest days
+• Three looks: Night mushaf, Dawn, and Ink and paper
 • Cloud save with a private code, so a new phone brings everything back
 • Free, with no ads and no sign-up
 
-Arabic text: King Fahd Complex Uthmani text (QuranEnc). English meaning: Saheeh International (Tanzil). Recitation: Mishary Alafasy and Abdur-Rahman As-Sudais (EveryAyah).
+Quran data provided by Quran Foundation. Arabic text: King Fahd Complex Uthmani text (QuranEnc). English meaning: Saheeh International (Tanzil). Recitation through the Quran Foundation and EveryAyah.
 
 Made by Nafeezie at nowyouhavelanded.com.
 
@@ -79,16 +81,17 @@ Made by Nafeezie at nowyouhavelanded.com.
 **Contact email:** your own email address (it is shown on the store page)
 **Website:** https://nowyouhavelanded.com/quran/
 **Privacy policy:** https://nowyouhavelanded.com/quran/privacy/
+**Terms of use:** https://nowyouhavelanded.com/quran/terms/
 
 ## Graphics (all in the quran/store folder of the website)
 
 - App icon, 512 x 512: https://nowyouhavelanded.com/quran/icons/icon-512.png
 - Feature graphic, 1024 x 500: https://nowyouhavelanded.com/quran/store/feature-graphic.png
 - Phone screenshots, 1080 x 2160:
-  - https://nowyouhavelanded.com/quran/store/shot-1.png (your streak and today's portion)
-  - https://nowyouhavelanded.com/quran/store/shot-2.png (recite along)
-  - https://nowyouhavelanded.com/quran/store/shot-3.png (a quiet moment)
-  - https://nowyouhavelanded.com/quran/store/shot-4.png (a surah memorized)
+  - https://nowyouhavelanded.com/quran/store/shot-1.png (your streak and today's portion, Night mushaf)
+  - https://nowyouhavelanded.com/quran/store/shot-2.png (recite along, Dawn)
+  - https://nowyouhavelanded.com/quran/store/shot-3.png (a quiet moment, Ink and paper)
+  - https://nowyouhavelanded.com/quran/store/shot-4.png (choose your reciter)
 
 Open each link on your computer, right-click the picture and choose Save image, then upload it in Play Console.
 

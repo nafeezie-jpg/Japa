@@ -317,7 +317,11 @@ function toast(m){$$('.toast').forEach(x=>x.remove());const t=document.createEle
 
 /* ---------- data ---------- */
 const cache={};
-async function surah(n){if(!cache[n])cache[n]=fetch(`data/${n}.json`).then(r=>{if(!r.ok)throw 0;return r.json()});return cache[n]}
+/* The Arabic text (King Fahd Complex Uthmani, via QuranEnc) writes the three "open" tanween marks with the
+   King Fahd font's private codes: U+0657 open fathatan, U+065E open dammatan, U+0656 open kasratan. The Amiri Quran
+   font draws those codes as other marks or an empty box, so each is shown with its standard Unicode code for the same mark. */
+const fixAr=t=>t.replace(/\u0657/g,'\u08F0').replace(/\u065E/g,'\u08F1').replace(/\u0656/g,'\u08F2');
+async function surah(n){if(!cache[n])cache[n]=fetch(`data/${n}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(rows=>rows.map(([a,e])=>[fixAr(a),e]));return cache[n]}
 let LESSONS=null;
 /* where each complete thought ends, per surah (data/ends.json), so portions never stop mid-sentence */
 let ENDS=null;const endsP=fetch('data/ends.json').then(r=>r.json()).then(j=>{ENDS=j;if(typeof drawHome==='function')drawHome()}).catch(()=>{});
@@ -334,7 +338,7 @@ function halfTarget(n,k){const H=[...(HALVES&&HALVES[n]||[]),M(n)[4]].filter(h=>
 const portionEnd=(n,k)=>{const want=HALVES?halfTarget(n,k)-k:memStep(n);let b=snapEnd(n,k,want);if(M(n)[4]-b<=2)b=M(n)[4];return b};
 const lessonsP=fetch('data/lessons.json').then(r=>r.json()).then(j=>LESSONS=j);
 const words=t=>t.split(/\s+/).filter(Boolean);
-const bare=w=>w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[ٱأإآ]/g,'ا');
+const bare=w=>w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08F0-\u08F2]/g,'').replace(/[ٱأإآ]/g,'ا');
 
 /* ---------- audio ---------- */
 /* one shared audio element: iPhones only let a page keep playing on an element the reader already started with a tap */
