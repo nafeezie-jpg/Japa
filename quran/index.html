@@ -680,12 +680,12 @@ function memList(){
   document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}const o=e.target.closest('[data-open]');if(o){sh.remove();memRead(+o.dataset.open)}};
 }
-/* Reflection passages follow the theme. quran/themes.json: per surah, [last ayah of the theme, its question, which of the ten PROMPTS fits it].
-   The theme's own question comes first. Returning to a passage already reflected on brings one of the ten open PROMPTS. */
+/* Reflection passages follow the theme. quran/themes.json: per surah, [last ayah of the theme, its question].
+   One question per theme, the same on every visit. PROMPTS is only the fallback if the file cannot load. */
 let THEMES=null;const themesP=fetch('/quran/themes.json').then(r=>r.json()).then(j=>{THEMES=j}).catch(()=>{});
-function themesOf(n){let a=1;return (THEMES&&THEMES[n]||[[M(n)[4],PROMPTS[n%PROMPTS.length],n%PROMPTS.length]]).map(([e,q,k])=>{const g=[a,e,q,k];a=e+1;return g})}
-/* passages up to ayah k: [first, last known, question, last ayah of the whole theme, PROMPTS index] */
-const reflectGroups=(n,k)=>themesOf(n).filter(g=>g[0]<=k).map(g=>[g[0],Math.min(g[1],k),g[2],g[1],g[3]]);
+function themesOf(n){let a=1;return (THEMES&&THEMES[n]||[[M(n)[4],PROMPTS[n%PROMPTS.length]]]).map(([e,q])=>{const g=[a,e,q];a=e+1;return g})}
+/* passages up to ayah k: [first, last known, question, last ayah of the whole theme] */
+const reflectGroups=(n,k)=>themesOf(n).filter(g=>g[0]<=k).map(g=>[g[0],Math.min(g[1],k),g[2],g[1]]);
 /* the theme a lesson completes, or null: a lesson only asks when a theme is whole and has no reflection yet */
 function themeDone(n,a,b){const g=themesOf(n).filter(g=>g[1]>=a&&g[1]<=b).pop();return g&&!(st.reflections||[]).some(r=>r.s===n&&(r.b||r.a)===g[1])?g:null}
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);/* ayah numbers beside Arabic text */
@@ -703,7 +703,7 @@ async function memRead(n){
   draw();document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}
     if(e.target.id==='rvw'){sh.remove();reviewLesson(n,1,k).catch(()=>toast('Could not load the lesson. Check your connection.'));return}
-    const b=e.target.closest('[data-reflect]');if(b){const gi=+b.dataset.reflect,g=groups[gi],been=refl(g).length,q=been?PROMPTS[(g[4]+been-1)%PROMPTS.length]:g[2],box=b.parentNode;
+    const b=e.target.closest('[data-reflect]');if(b){const gi=+b.dataset.reflect,g=groups[gi],q=g[2],box=b.parentNode;
       box.innerHTML=`<div class="pq" style="font-size:18px;margin:8px 0">${esc(q)}</div><textarea class="rxx" placeholder="Write your reflection or your prayer, if you like."></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="ghost" data-cancel="1">Cancel</button><button class="go green" data-save="${gi}" style="min-height:42px;padding:8px 18px">Save reflection</button></div>`;
       box.querySelector('textarea').focus();box.dataset.q=q;return}
     if(e.target.closest('[data-cancel]')){const y=sh.firstChild.scrollTop;draw();sh.firstChild.scrollTop=y;return}
