@@ -285,6 +285,7 @@ Continuity shipped early, on 3 Nov. The Return Ticket should now be a later-mont
 
 ## Front page redesign (12 Dec 2026)
 - Idea: every game is a journey, so the front page is a departure hall. Hero: "Where are you going today?" beside a split-flap departures board (rows link straight to each game; Landed and Week cycle cities every few seconds; the Lantern row shows a live countdown to Ramadan, then Eid, then "Resting"). Below: one boarding pass per game (art, blurb, perforated stub with From/To and Play), two per row on phones and computers to keep the page short. Lantern is now a full fourth pass, not a banner.
+- Front page, one short page (26 Dec 2026, Nafeezie's choice): only the departures board, no boarding-pass cards below it. Order: Jamila's Lantern, My Quran, Qul, Landed, Wahala Week. The save button sits under the board. This replaces the older notes about passes.
 - Colours: adire indigo #161c44 with a faint adire pattern, board #0f1433, flap yellow #ffcf3f; passes keep each game's palette. Type: Big Shoulders Display, self-hosted in /fonts (OFL), plus Rubik.
 - Kept: the old-link redirect script, Save to phone button, sw.js registration, goatcounter tracking (board-* and hub-* events).
 - Lantern card no longer shows the tap-a-word chips (Nafeezie: the Lantern is for daily prayers, not study). The w glosses stay in cards.js but are not shown.
