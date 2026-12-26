@@ -591,8 +591,8 @@ function render(){
     const g=themeDone(s.s,s.ayat[0].a,s.ayat[s.ayat.length-1].a);
     $('#lb').innerHTML=`<div class="pause"><div class="q">A quiet moment</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div>
       <div class="pm">${s.ayat.map(x=>`<p><span class="num">${x.a}</span> ${esc(x.en)}</p>`).join('')}${(s.more||[]).length?`<div class="more"><div class="ref">Where the thought lands, in the next ayat:</div>${s.more.map(x=>`<p><span class="num">${x.a}</span> ${esc(x.en)}</p>`).join('')}</div>`:''}</div>
-      ${g?`<div class="ref" style="text-align:center;margin-top:14px">You have completed a passage: ${g[1]>g[0]?`ayat ${g[0]} to ${g[1]}`:`ayah ${g[0]}`}</div><div class="pq" id="pq">${esc(g[2])}</div>
-      <textarea id="rx" placeholder="Write what comes to you, if you like."></textarea>
+      ${g?`<div class="ref" style="text-align:center;margin-top:14px">You have completed a passage: ${g[1]>g[0]?`ayat ${g[0]} to ${g[1]}`:`ayah ${g[0]}`}</div><div class="pq" id="pq">${esc(g[2])}</div>${prayHtml(g[4])}
+      <textarea id="rx" placeholder="Write your reflection or your prayer, if you like."></textarea>
       ${actHtml(g[3])}`:''}</div>`;
         foot(`<button class="go green" id="c">Alhamdulillah</button>`);
     $('#c').onclick=()=>{const x=g&&$('#rx').value.trim();if(x){st.reflections.push({s:s.s,a:g[0],b:g[1],q:g[2],x,d:today()});save()}nextStep()};
@@ -681,14 +681,15 @@ function memList(){
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}const o=e.target.closest('[data-open]');if(o){sh.remove();memRead(+o.dataset.open)}};
 }
 /* Reflection passages follow the theme, and each theme has its own question (Nafeezie, 25 Dec 2026).
-   quran/themes.json: per surah, [last ayah of the theme, question, inner act 1-10], written by hand for all 114 surahs.
+   quran/themes.json: per surah, [last ayah of the theme, question, inner act 1-10, prayer], written by hand for all 114 surahs.
    Every question joins the theme to one of Imam al-Ghazali's ten inner acts of recitation (Ihya, book 8). */
 const ACTS=['','Knowing the greatness of the words','Magnifying the Speaker','Presence of the heart','Pondering','Understanding','Lifting the veils','Hearing it as meant for you','Letting the heart be moved','Rising nearer to the Speaker','Letting go of your own power'];
-const actHtml=k=>ACTS[k]?`<p class="ref" style="text-align:center;margin:10px 0 0">${ACTS[k]}<br><span style="font-size:.9em">After Imam al-Ghazali's inner acts of recitation</span></p>`:'';
+const prayHtml=p=>p?`<p style="text-align:center;margin:0 0 12px;font-size:15px;line-height:1.5">🤲 If you wish, end with a prayer. Ask Allah to ${esc(p)}.</p>`:'';
+const actHtml=k=>ACTS[k]?`<p class="ref" style="text-align:center;margin:10px 0 0">${ACTS[k]}, after Imam al-Ghazali's inner acts of recitation</p>`:'';
 let THEMES=null;const themesP=fetch('/quran/themes.json').then(r=>r.json()).then(j=>{THEMES=j}).catch(()=>{});
-function themesOf(n){let a=1;return (THEMES&&THEMES[n]||[[M(n)[4],PROMPTS[n%PROMPTS.length]]]).map(([e,q,k])=>{const g=[a,e,q,k];a=e+1;return g})}
-/* passages up to ayah k: [first, last known, question, last ayah of the whole theme, inner act] */
-const reflectGroups=(n,k)=>themesOf(n).filter(g=>g[0]<=k).map(g=>[g[0],Math.min(g[1],k),g[2],g[1],g[3]]);
+function themesOf(n){let a=1;return (THEMES&&THEMES[n]||[[M(n)[4],PROMPTS[n%PROMPTS.length]]]).map(([e,q,k,p])=>{const g=[a,e,q,k,p];a=e+1;return g})}
+/* passages up to ayah k: [first, last known, question, last ayah of the whole theme, inner act, prayer] */
+const reflectGroups=(n,k)=>themesOf(n).filter(g=>g[0]<=k).map(g=>[g[0],Math.min(g[1],k),g[2],g[1],g[3],g[4]]);
 /* the theme a lesson completes, or null: a lesson only asks when a theme is whole and has no reflection yet */
 function themeDone(n,a,b){const g=themesOf(n).filter(g=>g[1]>=a&&g[1]<=b).pop();return g&&!(st.reflections||[]).some(r=>r.s===n&&(r.b||r.a)===g[1])?g:null}
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);/* ayah numbers beside Arabic text */
@@ -707,7 +708,7 @@ async function memRead(n){
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}
     if(e.target.id==='rvw'){sh.remove();reviewLesson(n,1,k).catch(()=>toast('Could not load the lesson. Check your connection.'));return}
     const b=e.target.closest('[data-reflect]');if(b){const gi=+b.dataset.reflect,g=groups[gi],q=g[2],box=b.parentNode;
-      box.innerHTML=`<div class="pq" style="font-size:18px;margin:8px 0">${esc(q)}</div><textarea class="rxx" placeholder="Write what comes to you."></textarea>${actHtml(g[4])}<div style="display:flex;gap:8px;margin-top:8px"><button class="ghost" data-cancel="1">Cancel</button><button class="go green" data-save="${gi}" style="min-height:42px;padding:8px 18px">Save reflection</button></div>`;
+      box.innerHTML=`<div class="pq" style="font-size:18px;margin:8px 0">${esc(q)}</div>${prayHtml(g[5])}<textarea class="rxx" placeholder="Write your reflection or your prayer."></textarea>${actHtml(g[4])}<div style="display:flex;gap:8px;margin-top:8px"><button class="ghost" data-cancel="1">Cancel</button><button class="go green" data-save="${gi}" style="min-height:42px;padding:8px 18px">Save reflection</button></div>`;
       box.querySelector('textarea').focus();box.dataset.q=q;return}
     if(e.target.closest('[data-cancel]')){const y=sh.firstChild.scrollTop;draw();sh.firstChild.scrollTop=y;return}
     const sv=e.target.closest('[data-save]');if(sv){const gi=+sv.dataset.save,g=groups[gi],box=sv.closest('.mgf'),x=box.querySelector('textarea').value.trim();
