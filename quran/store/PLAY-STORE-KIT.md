@@ -86,7 +86,7 @@ Quran data provided by Quran Foundation. Arabic text: King Fahd Complex (QuranEn
   - https://nowyouhavelanded.com/quran/store/shot-5.png (a reflection question in Surah Yasin, upload this one first)
   - https://nowyouhavelanded.com/quran/store/shot-1.png (your streak and today's portion, Night mushaf)
   - https://nowyouhavelanded.com/quran/store/shot-2.png (recite along, Dawn)
-  - https://nowyouhavelanded.com/quran/store/shot-3.png (a quiet moment, Ink and paper)
+  - https://nowyouhavelanded.com/quran/store/shot-3.png (a quiet moment, Night mushaf)
   - https://nowyouhavelanded.com/quran/store/shot-4.png (choose your reciter)
 
 Open each link on your computer, right-click the picture and choose Save image, then upload it in Play Console.
