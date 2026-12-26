@@ -242,8 +242,7 @@ footer .link{font-size:12px;color:var(--soft)}
 </main>
 
 <footer class="wrap">
-  <button class="link" id="cloud">☁️ Cloud save</button> · <button class="link" id="exp">Backup file</button> · <button class="link" id="imp">Restore</button><input type="file" id="impf" accept="application/json" hidden><br>
-  Arabic: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation and tajweed text: Quran data provided by Quran Foundation, and EveryAyah. <a href="/quran/privacy/" style="color:inherit">Privacy</a> · <a href="/quran/terms/" style="color:inherit">Terms</a> · <a href="/" style="color:inherit">Now You Have Landed</a>
+  <button class="link" id="cloud">☁️ Cloud save</button> · <a class="link" href="/quran/privacy/">Privacy</a><input type="file" id="impf" accept="application/json" hidden>
 </footer>
 
 <div id="lesson" hidden>
@@ -763,8 +762,8 @@ function settingsSheet(){
    <h4>Look</h4><div class="looks">${Object.entries(LOOKS).map(([k,l])=>`<button data-look="${k}" aria-pressed="${t===k}"><span class="sw ${k}"></span>${l.name}</button>`).join('')}</div>
    <h4>Recitation</h4>${audioControls()}
    <h4>Tajweed colours</h4><div class="ac"><span><button data-tj="1" aria-pressed="${tjOn()}">On</button><button data-tj="0" aria-pressed="${!tjOn()}">Off</button></span></div><div class="tjk open">${TJ_KEY.map(([k,l])=>`<div><i class="tj-${k}">●</i> ${l}</div>`).join('')}</div>
-   <h4>Your progress</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sCloud">☁️ Cloud save and code</button><button class="ghost" id="sSur">My surahs</button></div>
-   <p class="hint" style="margin-top:18px">Quran data provided by Quran Foundation. Arabic text also from the King Fahd Complex (QuranEnc); English by Saheeh International (Tanzil).</p>
+   <h4>Your progress</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sCloud">☁️ Cloud save and code</button><button class="ghost" id="sSur">My surahs</button><button class="ghost" id="exp">Backup file</button><button class="ghost" id="imp">Restore a backup</button></div>
+   <h4>About</h4><p class="hint">Arabic: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation and tajweed text: Quran data provided by Quran Foundation, and EveryAyah.</p><p class="hint"><a class="link" href="/quran/privacy/">Privacy</a> · <a class="link" href="/quran/terms/">Terms</a></p>
    <h4>More from Nafeezie</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="ghost" href="/lantern/" style="text-decoration:none">🏮 Jamila's Lantern</a><a class="ghost" href="/" style="text-decoration:none">Now You Have Landed</a></div></div>`};
   draw();document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}
@@ -772,6 +771,8 @@ function settingsSheet(){
     const l=e.target.closest('[data-look]');if(l){st.theme=l.dataset.look;save();applyLook();draw();return}
     if(e.target.id==='sCloud'){sh.remove();cloudSheet();return}
     if(e.target.id==='sSur'){sh.remove();surahSheet();return}
+    if(e.target.id==='exp'){backupFile();return}
+    if(e.target.id==='imp'){$('#impf').value='';$('#impf').click();sh.remove();return}
     if(e.target.closest('[data-rec],[data-spd],[data-rep]'))setTimeout(()=>{const y=sh.firstChild.scrollTop;draw();sh.firstChild.scrollTop=y},0)};
 }
 let memOpen=false;
@@ -789,8 +790,7 @@ $('#myRef').onclick=()=>{const sh=document.createElement('div');sh.className='sh
   const txt=()=>'My Quran reflections\n\n'+(st.reflections||[]).map(r=>`${M(r.s)[1]} ${r.s}:${r.a}${r.b>r.a?'-'+r.b:''}  (${r.d})\n${r.q}\n\n${r.x}`).join('\n\n~\n\n')+'\n';
   if($('#rShare'))$('#rShare').onclick=async()=>{const t=txt();if(navigator.share){try{await navigator.share({title:'My Quran reflections',text:t})}catch(e){}}else{try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into your notes.')}catch(e){toast('Use Download a file instead.')}}};
   if($('#rFile'))$('#rFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt()],{type:'text/plain'}));a.download='My Quran reflections '+today()+'.txt';a.click()};};
-$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'}));a.download='my-quran-backup-'+today()+'.json';a.click()};
-$('#imp').onclick=()=>$('#impf').click();
+const backupFile=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'}));a.download='my-quran-backup-'+today()+'.json';a.click()};
 $('#impf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j||typeof j.mem!=='object')throw 0;if(!confirm('Replace the progress on this phone with the backup?'))return;st=Object.assign({},st,j);save();drawHome();toast('Backup restored.')}catch(err){toast('That file is not a My Quran backup.')}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!L)drawHome()});
 $('#cloud').onclick=cloudSheet;$('#gear').onclick=settingsSheet;applyLook();$('#keepCode').onclick=cloudSheet;
