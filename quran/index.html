@@ -591,12 +591,11 @@ function render(){
     const g=themeDone(s.s,s.ayat[0].a,s.ayat[s.ayat.length-1].a);
     $('#lb').innerHTML=`<div class="pause"><div class="q">A quiet moment</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div>
       <div class="pm">${s.ayat.map(x=>`<p><span class="num">${x.a}</span> ${esc(x.en)}</p>`).join('')}${(s.more||[]).length?`<div class="more"><div class="ref">Where the thought lands, in the next ayat:</div>${s.more.map(x=>`<p><span class="num">${x.a}</span> ${esc(x.en)}</p>`).join('')}</div>`:''}</div>
-      ${g?`<p style="text-align:center;margin:16px 0 8px">${esc(g[3])}</p><div class="pq" id="pq">${esc(g[2])}</div>
+      ${g?`<div class="pq" id="pq">${esc(g[2])}</div>
       <textarea id="rx" placeholder="Write your reflection or your prayer, if you like."></textarea>
-      
       <p class="ref" style="text-align:center;margin-top:10px">In the spirit of Imam al-Ghazali's inner acts of recitation.</p>`:''}</div>`;
         foot(`<button class="go green" id="c">Alhamdulillah</button>`);
-    $('#c').onclick=()=>{const x=g&&$('#rx').value.trim();if(x){st.reflections.push({s:s.s,a:g[0],b:g[1],q:(g[3]+' '+g[2]).trim(),x,d:today()});save()}nextStep()};
+    $('#c').onclick=()=>{const x=g&&$('#rx').value.trim();if(x){st.reflections.push({s:s.s,a:g[0],b:g[1],q:g[2],x,d:today()});save()}nextStep()};
   }else if(s.type==='reciteAll'){
     $('#lb').innerHTML=`<div class="q">Now recite it from memory</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div><div id="hidp">${s.ayat.map(x=>`<div class="ayah qr hid">${arOf(s.s,x.a,x.ar)} <span class="an">﴿${arNum(x.a)}﴾</span></div>`).join('')}</div><p class="ref" style="text-align:center">It starts: ${esc(words(s.ayat[0].ar).slice(0,2).join(' '))} …</p>`;
     foot(`<button class="go" id="c">Reveal and check</button>`);
@@ -681,11 +680,11 @@ function memList(){
   document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}const o=e.target.closest('[data-open]');if(o){sh.remove();memRead(+o.dataset.open)}};
 }
-/* Reflection passages follow the theme. quran/themes.json: per surah, [last ayah of the theme, one plain line naming the theme, which of the ten PROMPTS fits it].
-   The PROMPTS are the voice Nafeezie chose: short, open, in the spirit of al-Ghazali. They are never reworded per theme. */
+/* Reflection passages follow the theme. quran/themes.json: per surah, [last ayah of the theme, its question, which of the ten PROMPTS fits it].
+   The theme's own question comes first. Returning to a passage already reflected on brings one of the ten open PROMPTS. */
 let THEMES=null;const themesP=fetch('/quran/themes.json').then(r=>r.json()).then(j=>{THEMES=j}).catch(()=>{});
-function themesOf(n){let a=1;return (THEMES&&THEMES[n]||[[M(n)[4],'',n%PROMPTS.length]]).map(([e,t,k])=>{const g=[a,e,PROMPTS[k],t];a=e+1;return g})}
-/* passages up to ayah k: [first, last known, question, last ayah of the whole theme, theme line] */
+function themesOf(n){let a=1;return (THEMES&&THEMES[n]||[[M(n)[4],PROMPTS[n%PROMPTS.length],n%PROMPTS.length]]).map(([e,q,k])=>{const g=[a,e,q,k];a=e+1;return g})}
+/* passages up to ayah k: [first, last known, question, last ayah of the whole theme, PROMPTS index] */
 const reflectGroups=(n,k)=>themesOf(n).filter(g=>g[0]<=k).map(g=>[g[0],Math.min(g[1],k),g[2],g[1],g[3]]);
 /* the theme a lesson completes, or null: a lesson only asks when a theme is whole and has no reflection yet */
 function themeDone(n,a,b){const g=themesOf(n).filter(g=>g[1]>=a&&g[1]<=b).pop();return g&&!(st.reflections||[]).some(r=>r.s===n&&(r.b||r.a)===g[1])?g:null}
@@ -704,9 +703,9 @@ async function memRead(n){
   draw();document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}
     if(e.target.id==='rvw'){sh.remove();reviewLesson(n,1,k).catch(()=>toast('Could not load the lesson. Check your connection.'));return}
-    const b=e.target.closest('[data-reflect]');if(b){const gi=+b.dataset.reflect,g=groups[gi],q=g[2],box=b.parentNode;
-      box.innerHTML=`<p style="text-align:center;margin:10px 0 4px">${esc(g[4])}</p><div class="pq" style="font-size:18px;margin:8px 0">${esc(q)}</div><textarea class="rxx" placeholder="Write your reflection or your prayer, if you like."></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="ghost" data-cancel="1">Cancel</button><button class="go green" data-save="${gi}" style="min-height:42px;padding:8px 18px">Save reflection</button></div>`;
-      box.querySelector('textarea').focus();box.dataset.q=(g[4]+' '+q).trim();return}
+    const b=e.target.closest('[data-reflect]');if(b){const gi=+b.dataset.reflect,g=groups[gi],been=refl(g).length,q=been?PROMPTS[(g[4]+been-1)%PROMPTS.length]:g[2],box=b.parentNode;
+      box.innerHTML=`<div class="pq" style="font-size:18px;margin:8px 0">${esc(q)}</div><textarea class="rxx" placeholder="Write your reflection or your prayer, if you like."></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="ghost" data-cancel="1">Cancel</button><button class="go green" data-save="${gi}" style="min-height:42px;padding:8px 18px">Save reflection</button></div>`;
+      box.querySelector('textarea').focus();box.dataset.q=q;return}
     if(e.target.closest('[data-cancel]')){const y=sh.firstChild.scrollTop;draw();sh.firstChild.scrollTop=y;return}
     const sv=e.target.closest('[data-save]');if(sv){const gi=+sv.dataset.save,g=groups[gi],box=sv.closest('.mgf'),x=box.querySelector('textarea').value.trim();
       if(!x){toast('Write a few words first.');return}
