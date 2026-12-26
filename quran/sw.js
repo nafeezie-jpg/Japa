@@ -1,7 +1,7 @@
 /* My Quran offline support: the page and the Quran text are kept on the phone, so lessons open without a connection.
    Recitation audio still streams. Bump VERSION when the page changes in a way that must reach phones at once. */
 const VERSION='myquran-v1';
-const CORE=['/quran/','/quran/index.html','/quran/manifest.json','/quran/privacy/','/quran/icons/icon-192.png','/quran/data/ends.json','/quran/data/halves.json','/quran/data/lessons.json','/install.js'];
+const CORE=['/quran/','/quran/index.html','/quran/manifest.json','/quran/themes.json','/quran/privacy/','/quran/icons/icon-192.png','/quran/data/ends.json','/quran/data/halves.json','/quran/data/lessons.json','/install.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('myquran-')&&x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

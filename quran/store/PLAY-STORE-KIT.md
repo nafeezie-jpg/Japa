@@ -55,7 +55,7 @@ Memorize the Quran half a page a day. Recite along, keep your streak, reflect.
 
 My Quran helps you memorize the Quran a little every day, the way it lasts: slowly, steadily, and with your heart present.
 
-Each day the app gives you half a page of the mushaf, always ending where a thought is complete. You recite along with your favourite reciter in one continuous recitation, three times by default or as many times as you choose, while each ayah lights up as it is recited. Tajweed colours show you where to stretch, merge, hide and echo the sounds. When you finish, a quiet moment shows you the meaning of what you just memorized and asks you one question to sit with, in the spirit of Imam al-Ghazali's inner acts of recitation. You can write what comes to you, and your reflections gather into a journal of your own.
+Each day the app gives you half a page of the mushaf, always ending where a thought is complete. You recite along with your favourite reciter in one continuous recitation, three times by default or as many times as you choose, while each ayah lights up as it is recited. Tajweed colours show you where to stretch, merge, hide and echo the sounds. When you finish, a quiet moment shows you the meaning of what you just memorized. Each time you complete a passage, it asks you one question about that passage to sit with, in the spirit of Imam al-Ghazali's inner acts of recitation. You can write what comes to you, and your reflections gather into a journal of your own.
 
 A daily streak keeps you coming back. One lesson a day keeps your flame alight, and every seven days you earn a rest day, so one busy day never undoes your effort.
 
@@ -66,7 +66,7 @@ What you will find inside:
 • Tajweed colours with a simple colour key
 • Start with the surahs you already know and finish what you started
 • Read, review and reflect on every surah you carry
-• A quiet moment of reflection after every lesson, with your own journal
+• A reflection question for each theme in a surah, with your own journal
 • A daily streak with rest days
 • Three looks: Night mushaf, Dawn, and Ink and paper
 • Cloud save with a private code, so a new phone brings everything back
