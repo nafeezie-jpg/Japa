@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.nowyouhavelanded.myquran",
+    "sha256_cert_fingerprints": ["2A:17:1A:A7:EB:E0:D9:0E:50:48:86:41:97:71:A6:07:D3:AE:3E:A5:64:13:F3:63:CF:83:A3:A7:02:63:B9:BD"]
+  }
+}]
