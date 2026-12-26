@@ -75,6 +75,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .go.red{background:var(--bad);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--bad) 70%,#000)}
 .go.soft{background:var(--chip);color:var(--ink);box-shadow:0 4px 0 var(--line)}
 .today .go{width:100%;margin-top:16px}
+/* Jamila's note: the Lantern's daily card, one small row under today's portion */
+.jam{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin:14px 0 0;padding:10px 14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:calc(var(--r) * .8)}
+.jam img{width:46px;height:46px;flex:none;border-radius:50%}
+.jam span{flex:1}.jam b{display:block;font-family:var(--title);font-weight:var(--tw);font-size:20px;line-height:1.2}
+.jam small{display:block;font-size:12.5px;color:var(--soft)}.jam em{font-style:normal;font-size:20px;flex:none}
+.jam em.off{filter:grayscale(1);opacity:.5}
+.jn .jar{font:400 27px/2 Amiri,"Amiri Quran",serif;direction:rtl;text-align:center;margin:12px 0 4px}
+.jn .en{margin:6px 0 4px}.jn .src{text-align:center;color:var(--soft);font-size:13px;margin:0 0 14px}
+.jn .bx{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.jn .bx p{margin:0 0 10px;font-family:"EB Garamond",Georgia,serif;font-size:19px;line-height:1.4}
+.jn .bx .k{margin-bottom:4px}.jn .go:disabled{opacity:.85}
 .tiles{display:flex;gap:10px;margin:14px 0 4px}
 .tiles>*{flex:1;border-radius:calc(var(--r) * .8);padding:12px 10px;background:var(--card2);border:1px solid var(--line);text-align:start;font-size:12px;color:var(--soft);line-height:1.3}
 .tiles button{font:inherit;color:var(--soft);cursor:pointer}
@@ -235,6 +246,8 @@ footer .link{font-size:12px;color:var(--soft)}
     <div class="nm" id="mNext"></div>
     <button class="go" id="mGo">Begin</button>
   </section>
+
+  <button class="jam" id="jam" hidden></button>
 
   <div id="mSub"></div>
   <div class="pbar"><i id="mBar"></i></div>
@@ -498,6 +511,32 @@ const memStep=n=>M(n)[7]>=29?5:Math.max(2,Math.min(5,Math.round(M(n)[4]/(M(n)[6]
 function reviewPick(){const c=Object.keys(st.mem).map(Number).filter(n=>known(n)>0&&n!==curMem());if(!c.length)return null;
   c.sort((a,b)=>(st.mem[a].r||'')<(st.mem[b].r||'')?-1:(st.mem[a].r||'')>(st.mem[b].r||'')?1:a-b);return c[0]}
 const segTxt=seg=>seg.map(([s,a,b])=>`${M(s)[1]} ${a===1&&b===M(s)[4]?'(whole surah)':a===b?a:a+' to '+b}`).join(', ');
+
+/* ---------- Jamila's note: the Lantern inside My Quran (Rajab to 3 Shawwal, hidden the rest of the year) ----------
+   Cards come from /lantern/cards.js and the lit and done days live in the Lantern's own 'lantern.v1', so both places always agree.
+   Everything stays on the phone. The daily nudge is offered only on the Lantern's own page. */
+let jamCards=null;
+const jamSt=()=>{let s={};try{s=JSON.parse(localStorage.getItem('lantern.v1'))||{}}catch(e){}s.lit=s.lit||{};s.did=s.did||{};return s};
+function jamDay(){try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}),h=d=>{const p={};f.formatToParts(d).forEach(x=>p[x.type]=parseInt(x.value));return p};
+  const d=new Date();d.setHours(12,0,0,0);const H=h(d),until=m=>{const x=new Date(d);for(let i=0;i<200;i++){const y=h(x);if(y.month===m&&y.day===1)return i;x.setDate(x.getDate()+1)}return 0};
+  const C=jamCards&&(jamCards.cards[H.month]||[])[H.day-1];if(!C)return null;
+  const n=until(H.month<9?9:10),line=H.month<9?`${n} day${n===1?'':'s'} to Ramadan`:H.month===9?`${n} day${n===1?'':'s'} to Eid`:'Eid Mubarak';
+  return {C,k:H.year+'-'+H.month+'-'+H.day,date:`${jamCards.months[H.month].name} ${H.day}`,line}}catch(e){return null}}
+function drawJam(){const j=jamDay(),b=$('#jam');b.hidden=!j;if(!j)return;const lit=!!jamSt().lit[j.k];
+  b.innerHTML=`<img src="/lantern/jamila-192.png" alt=""><span><small>Today's note from Jamila</small><b>${esc(j.C.t)}</b><small>${esc(j.date)} · ${esc(j.line)}</small></span><em class="${lit?'':'off'}" aria-label="${lit?'Lantern lit':'Lantern not lit yet'}">🏮</em>`}
+function jamSheet(){const j=jamDay();if(!j)return;const C=j.C,sh=document.createElement('div');sh.className='sheet';
+  const put=f=>{const s=jamSt();f(s);try{localStorage.setItem('lantern.v1',JSON.stringify(s))}catch(e){}draw();drawJam()};
+  const draw=()=>{const s=jamSt(),did=!!s.did[j.k],lit=!!s.lit[j.k];sh.innerHTML=`<div class="jn"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h3 style="margin:0">${esc(C.t)}</h3><div class="hint" style="margin:0">${esc(j.date)} · ${esc(j.line)}</div></div><button class="go" data-x style="padding:8px 16px;min-height:0">Close</button></div>
+   <p class="jar">${esc(C.ar)}</p><p class="en">${esc(C.en)}</p><p class="src">${esc(C.src.replace(/^Quran, /,''))}</p>
+   <div class="bx"><div class="k">Try this today</div><p>${esc(C.do)}</p><button class="ghost" data-did aria-pressed="${did}">${did?'Done ✓':"I'll try"}</button></div>
+   <div class="bx"><div class="k">Pray with Jamila</div><p>${esc(C.dua)}</p><button class="go" data-lit ${lit?'disabled':''}>${lit?'🏮 Lit. Ameen.':'🤲 Ameen'}</button></div>
+   <p class="hint" style="text-align:center;margin-top:14px"><a class="link" href="/lantern/">See all your lanterns</a></p></div>`};
+  draw();document.body.append(sh);
+  sh.onclick=e=>{if(e.target===sh||e.target.closest('[data-x]')){sh.remove();return}
+    if(e.target.closest('[data-did]'))put(s=>{s.did[j.k]=!s.did[j.k]});
+    if(e.target.closest('[data-lit]'))put(s=>{s.lit[j.k]=true})}}
+{const s=document.createElement('script');s.src='/lantern/cards.js';s.onload=()=>{jamCards=window.LANTERN;drawJam()};document.head.append(s)}
+$('#jam').onclick=jamSheet;document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawJam()});
 
 function drawHome(){$('#hac').innerHTML=audioControls();
   const s=liveStreak(),t=today(),doneToday=!!st.days[t];
