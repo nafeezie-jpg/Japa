@@ -22,17 +22,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My Quran">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&family=Playfair+Display:wght@600&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, encouraging, never preachy. A friend who meets you with the Quran every day.
    IDEA: Duolingo for the Quran. A streak, a daily lesson and two paths: read the whole Quran with its meaning, and memorize it surah by surah.
-   COLOUR and TYPE: the Lantern's family. Deep green, lantern gold, cream. Amiri Quran for the mushaf text, Fraunces for titles, Rubik for text.
+   COLOUR and TYPE: the Lantern's family. Deep green, lantern gold, cream. Amiri Quran for the mushaf text, EB Garamond for titles, the English translation and the reflection questions, DM Sans for buttons and small labels.
    DATA: quran/data/{1..114}.json is [[arabic, english], ...] (Uthmani text from QuranEnc, Saheeh International from Tanzil, via the quran-json package).
    quran/data/lessons.json is the reading path: 900 lessons, each a list of [surah, fromAyah, toAyah]. Progress lives in localStorage 'quran.v1'. */
 /* LOOKS (25 Dec 2026): three themes on one layout, chosen in ⚙ settings and saved as st.theme.
    A Night mushaf: deep green and gold, cream mushaf page with a gold double border. B Dawn: light, sand and fresh green. C Ink and paper: manuscript paper, indigo ink, terracotta. */
-:root,.t-a{--bg:#0b2a26;--ink:#f6efe0;--soft:#a9c2b8;--line:#ffffff1f;--card:linear-gradient(160deg,#12413a,#0d332d);--card2:#0f3832;--chip:#ffffff14;--chipon:#e8b64c;--chipink:#231803;--acc:#e8b64c;--acc2:#7c9a8c;--track:#ffffff1c;--btn:#e8b64c;--btnink:#231803;--btnsh:#a77d24;--title:Fraunces,Georgia,serif;--tw:600;--page:#fbf3dc;--pageink:#1d2a26;--pagesoft:#6b6550;--pageb:6px double #c9a25a;--hl:#f3e2b0;--ok:#4fbf8a;--okbg:#12463b;--okink:#bff0d6;--bad:#e48a6e;--badbg:#4a2a22;--input:#fbf6ea;--inputink:#1d2a26;--sheet:#0f322c;--r:22px;--shadow:0 10px 30px #0006}
-.t-b{--bg:#fbf8f2;--ink:#21302b;--soft:#7d8a85;--line:#ece6da;--card:#ffffff;--card2:#ffffff;--chip:#f1ece2;--chipon:#2f8a6b;--chipink:#ffffff;--acc:#2f8a6b;--acc2:#b9d7c9;--track:#e8e2d6;--btn:#2f8a6b;--btnink:#ffffff;--btnsh:#1f6a51;--title:"Playfair Display",Georgia,serif;--tw:600;--page:#ffffff;--pageink:#21302b;--pagesoft:#7d8a85;--pageb:1px solid #ece6da;--hl:#e8f3ee;--ok:#2f8a5f;--okbg:#dff0e6;--okink:#0d5a46;--bad:#c0563b;--badbg:#f8e1da;--input:#ffffff;--inputink:#21302b;--sheet:#fbf8f2;--r:22px;--shadow:0 12px 34px #4a3c1a14}
+:root,.t-a{--bg:#0b2a26;--ink:#f6efe0;--soft:#a9c2b8;--line:#ffffff1f;--card:linear-gradient(160deg,#12413a,#0d332d);--card2:#0f3832;--chip:#ffffff14;--chipon:#e8b64c;--chipink:#231803;--acc:#e8b64c;--acc2:#7c9a8c;--track:#ffffff1c;--btn:#e8b64c;--btnink:#231803;--btnsh:#a77d24;--title:"EB Garamond",Georgia,serif;--tw:600;--page:#fbf3dc;--pageink:#1d2a26;--pagesoft:#6b6550;--pageb:6px double #c9a25a;--hl:#f3e2b0;--ok:#4fbf8a;--okbg:#12463b;--okink:#bff0d6;--bad:#e48a6e;--badbg:#4a2a22;--input:#fbf6ea;--inputink:#1d2a26;--sheet:#0f322c;--r:22px;--shadow:0 10px 30px #0006}
+.t-b{--bg:#fbf8f2;--ink:#21302b;--soft:#7d8a85;--line:#ece6da;--card:#ffffff;--card2:#ffffff;--chip:#f1ece2;--chipon:#2f8a6b;--chipink:#ffffff;--acc:#2f8a6b;--acc2:#b9d7c9;--track:#e8e2d6;--btn:#2f8a6b;--btnink:#ffffff;--btnsh:#1f6a51;--title:"EB Garamond",Georgia,serif;--tw:600;--page:#ffffff;--pageink:#21302b;--pagesoft:#7d8a85;--pageb:1px solid #ece6da;--hl:#e8f3ee;--ok:#2f8a5f;--okbg:#dff0e6;--okink:#0d5a46;--bad:#c0563b;--badbg:#f8e1da;--input:#ffffff;--inputink:#21302b;--sheet:#fbf8f2;--r:22px;--shadow:0 12px 34px #4a3c1a14}
 .t-c{--bg:#f3ece0;--ink:#1f2340;--soft:#6e6a5f;--line:#d9ccb5;--card:#fbf7ef;--card2:#fbf7ef;--chip:#e9dfcd;--chipon:#1f2340;--chipink:#f3ece0;--acc:#b5543a;--acc2:#e1b8a6;--track:#e2d7c3;--btn:#1f2340;--btnink:#f3ece0;--btnsh:#0c0f22;--title:"Cormorant Garamond",Georgia,serif;--tw:700;--page:#fbf7ef;--pageink:#1f2340;--pagesoft:#6e6a5f;--pageb:1px solid #cdbd9f;--hl:#f2dfd3;--ok:#3f7a5a;--okbg:#e3ecdf;--okink:#2c5a40;--bad:#b5543a;--badbg:#f4ded5;--input:#fffdf8;--inputink:#1f2340;--sheet:#f3ece0;--r:8px;--shadow:none}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",Rubik,system-ui,sans-serif;overflow-x:clip;transition:background .3s}
@@ -45,7 +45,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 /* home */
 .hd{padding-top:calc(18px + env(safe-area-inset-top))}
 .hd .top{display:flex;justify-content:space-between;align-items:center}
-.brand{font-family:var(--title);font-weight:var(--tw);font-size:26px;letter-spacing:.2px}
+.brand{font-family:var(--title);font-weight:var(--tw);font-size:28px;letter-spacing:.2px}
 .t-c .brand{font-size:30px}
 .ico{width:40px;height:40px;border-radius:50%;border:0;background:var(--chip);font-size:18px;display:grid;place-items:center}
 .streak{display:flex;align-items:center;gap:16px;margin:20px 0 4px}
@@ -106,7 +106,7 @@ footer .link{font-size:12px;color:var(--soft)}
 /* sheets */
 .sheet{position:fixed;inset:0;background:#0008;z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--sheet);color:var(--ink);width:100%;max-width:600px;max-height:88vh;overflow:auto;border-radius:calc(var(--r) + 2px) calc(var(--r) + 2px) 0 0;padding:20px 18px calc(30px + env(safe-area-inset-bottom))}
-.sheet h3{font-family:var(--title);font-weight:var(--tw);font-size:24px;margin:0 0 4px}
+.sheet h3{font-family:var(--title);font-weight:var(--tw);font-size:26px;margin:0 0 4px}
 .sheet h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:22px 0 8px}
 .sheet .hint{color:var(--soft);font-size:14px;margin:0 0 8px}
 .sheet .s{border-bottom:0;padding-bottom:4px}
@@ -148,7 +148,7 @@ footer .link{font-size:12px;color:var(--soft)}
 .lf .go{width:100%}
 .lf .go:disabled{opacity:.92;box-shadow:none}
 .lf .ghost{background:var(--chip)}
-.q{font-family:var(--title);font-weight:var(--tw);font-size:22px;line-height:1.25;margin:8px 0 6px}
+.q{font-family:var(--title);font-weight:var(--tw);font-size:24px;line-height:1.25;margin:8px 0 6px}
 .t-c .q{font-size:25px}
 .ref{color:var(--soft);font-size:13px;margin-bottom:4px}
 .ayah{font-size:30px;text-align:center;margin:8px 0 6px;word-spacing:3px}
@@ -179,18 +179,21 @@ footer .link{font-size:12px;color:var(--soft)}
 .hidetext .pa.on .ayah{filter:blur(6px)}
 .pause .pm{background:var(--page);color:var(--pageink);border:var(--pageb);border-radius:calc(var(--r) * .8);padding:10px 14px;margin:8px 0 14px}
 .pause .pm p{margin:6px 0;font-size:16px}
-.pq{font-family:var(--title);font-weight:var(--tw);font-size:21px;line-height:1.4;text-align:center;color:var(--acc);margin:16px 4px}
+.pq{font-family:var(--title);font-weight:var(--tw);font-size:23px;line-height:1.35;text-align:center;color:var(--acc);margin:16px 4px}
 .t-c .pq{font-size:24px}
 #rx{width:100%;min-height:96px;border-radius:14px;padding:10px 12px;resize:vertical}
 .rxx{width:100%;min-height:90px;border-radius:12px;padding:10px}
 .refl{border-top:1px solid var(--line);padding:10px 0}
 .refl p,.mgr p{margin:4px 0;white-space:pre-wrap}
-.refl .rq,.mgr .rq{color:var(--acc);font-style:italic;font-size:13px}
-.num{display:inline-block;min-width:22px;height:22px;line-height:22px;border-radius:11px;background:var(--hl);color:var(--pageink);font-size:12px;font-weight:700;text-align:center;margin-right:6px;vertical-align:2px}
+.refl .rq,.mgr .rq{color:var(--acc);font-family:"EB Garamond",Georgia,serif;font-style:italic;font-size:16px;line-height:1.35}
+.num{font-family:"DM Sans",system-ui,sans-serif;display:inline-block;min-width:22px;height:22px;line-height:22px;border-radius:11px;background:var(--hl);color:var(--pageink);font-size:12px;font-weight:700;text-align:center;margin-right:6px;vertical-align:2px}
 .more{border-top:1px dashed var(--line);margin-top:8px;padding-top:4px;opacity:.75}
 .mg{border-top:1px solid var(--line);padding:6px 0 12px}
 .mge{margin:2px 0 4px;font-size:15px}
 .mgr{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
+/* the translation reads like a printed page: Garamond, a little larger because its letters run small */
+.en,.pe,.mge,.pause .pm p,.opts .opt,.lf .msg small{font-family:"EB Garamond",Georgia,serif;line-height:1.4}
+.en{font-size:20px}.pe{font-size:17px}.mge{font-size:18.5px}.pause .pm p{font-size:19px}.opts .opt{font-size:18.5px}.lf .msg small{font-size:18px}
 .tj-madd{color:#3d6ce0}.tj-ghunnah{color:#e8741a}.tj-ikhfa{color:#9b2fae}.tj-idgham{color:#1f9a3a}.tj-iqlab{color:#1ea7e0}.tj-qalqalah{color:#d4202a}.tj-silent{color:#a3a3a3}
 .t-a .sheet .tj-silent,.t-a .mg .tj-silent{color:#c9c9c9}
 .tjk{font-size:13px;color:var(--soft);margin:10px 2px 0}.tjk summary{cursor:pointer;color:var(--acc);text-align:center;list-style:none}.tjk summary::-webkit-details-marker{display:none}
