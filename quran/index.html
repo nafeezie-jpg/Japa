@@ -680,23 +680,30 @@ function memList(){
   document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}const o=e.target.closest('[data-open]');if(o){sh.remove();memRead(+o.dataset.open)}};
 }
+/* Reflection passages follow the theme, so one subject gets one reflection (Nafeezie, 25 Dec 2026).
+   THEMES: the ayah where each theme ends, chosen by hand for Al-Kahf, Yasin, Ar-Rahman, Al-Waqi'ah and Juz 29-30; the last theme runs to the end.
+   Surahs in 67-114 that are not listed are one passage. All others: complete thoughts joined into about a page. */
+const THEMES={1:[],18:[8,26,44,59,82,98],36:[12,32,44,68],55:[13,30,45],56:[26,40,56,74],67:[5,12,24],68:[16,33],69:[12,37],70:[18,35],71:[20],72:[15],73:[9,19],74:[10,31],75:[15,25],76:[22],77:[28],78:[16,30],79:[14,26],80:[16,32],81:[14],82:[12],83:[17],84:[15],85:[11],86:[10],87:[8],88:[16],89:[14],90:[10],91:[10],92:[11],96:[5]};
+function reflectGroups(n,k,d){
+  const T=THEMES[n]||(n>=67?[]:null),groups=[];let a=1;
+  if(T){for(const e of [...T.filter(e=>e<k),k]){groups.push([a,e]);a=e+1}return groups}
+  const total=M(n)[4],minA=Math.max(7,Math.min(14,Math.round(total/5)));let len=0,i=1;
+  for(const e of [...(ENDS&&ENDS[n]||[]).filter(e=>e<k),k]){
+    for(;i<=e;i++)len+=d[i-1][0].replace(/[^\u0621-\u064A\u0671]/g,'').length;
+    if(e-a+1>=minA||len>=900||e===k){groups.push([a,e,len]);a=e+1;len=0}}
+  if(groups.length>1){const l=groups[groups.length-1];if(l[1]-l[0]+1<minA&&l[2]<450){groups.pop();groups[groups.length-1][1]=l[1]}}
+  return groups}
 async function memRead(n){
   await endsP;await tjWait(n);let d;try{d=await surah(n)}catch(e){toast('Could not load the surah. Check your connection.');return}
-  const k=known(n),E=[...(ENDS&&ENDS[n]||[]).filter(e=>e<k),k],groups=[];
-  /* reflection passages: complete thoughts joined until a passage is long enough for the point to unfold (4 to 10 ayat, more ayat per passage in longer surahs, or about a page of text) */
-  const minA=Math.max(4,Math.min(10,Math.round(M(n)[4]/7)));const letters=t=>t.replace(/[^\u0621-\u064A\u0671]/g,'').length;let a=1,len=0;
-  for(const e of E){if(e<a)continue;for(let i=a+(groups.length&&groups[groups.length-1][2]?0:0);i<=e;i++);
-    const cur=groups.length&&!groups[groups.length-1][2]?groups[groups.length-1]:null;
-    let chunkLen=0;for(let i=a;i<=e;i++)chunkLen+=letters(d[i-1][0]);
-    if(cur){cur[1]=e;cur[3]+=chunkLen}else groups.push([a,e,false,chunkLen]);
-    const g=groups[groups.length-1];if(g[1]-g[0]+1>=minA||g[3]>=600)g[2]=true;a=e+1}
-  if(groups.length>1&&!groups[groups.length-1][2]){const last=groups.pop(),prev=groups[groups.length-1];if(last[1]-last[0]+1<Math.max(3,Math.ceil(minA/2))&&last[3]<300)prev[1]=last[1];else groups.push(last)}
+  const k=known(n),groups=reflectGroups(n,k,d);
   const sh=document.createElement('div');sh.className='sheet';
-  const refl=(g)=>(st.reflections||[]).filter(r=>r.s===n&&r.a<=g[1]&&(r.b||r.a)>=g[0]);
+  /* a reflection shows once, under the passage it overlaps most (older ones were saved on shorter passages) */
+  const over=(r,g)=>Math.min(g[1],r.b||r.a)-Math.max(g[0],r.a)+1;
+  const refl=(g)=>(st.reflections||[]).filter(r=>r.s===n&&over(r,g)>0&&groups.reduce((m,x)=>over(r,x)>over(r,m)?x:m,groups[0])===g);
   const draw=()=>{sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h3 style="margin:0">${esc(M(n)[1])} <span class="qr" style="font-size:22px">${esc(M(n)[3])}</span></h3><div class="hint" style="margin:0">${k>=M(n)[4]?'All '+k+' ayat':'Ayat 1 to '+k}</div></div><div style="display:flex;gap:6px"><button class="ghost" id="rvw">↺ Review</button><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div></div>
     ${groups.map((g,gi)=>`<div class="mg">${d.slice(g[0]-1,g[1]).map((r,i)=>`<div class="ayah qr" style="font-size:25px;margin:6px 0 0">${arOf(n,g[0]+i,r[0])} <span class="an">﴿${g[0]+i}﴾</span></div><p class="mge"><span class="num">${g[0]+i}</span> ${esc(r[1])}</p>`).join('')}
       ${refl(g).map(r=>`<div class="mgr"><div class="rq">${esc(r.q)}</div><p>${esc(r.x)}</p><div class="ref" style="margin:0">${esc(r.d)}</div></div>`).join('')}
-      <div class="mgf" data-g="${gi}"><button class="link" data-reflect="${gi}">🤍 Reflect on ${g[1]>g[0]?'these ayat':'this ayah'}</button></div></div>`).join('')}</div>`};
+      <div class="mgf" data-g="${gi}"><button class="link" data-reflect="${gi}">${refl(g).length?'Add another reflection':`🤍 Reflect on ${g[1]>g[0]?'these ayat':'this ayah'}`}</button></div></div>`).join('')}</div>`};
   draw();document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}
     if(e.target.id==='rvw'){sh.remove();reviewLesson(n,1,k).catch(()=>toast('Could not load the lesson. Check your connection.'));return}
