@@ -71,10 +71,10 @@ $('#qbar').onclick=e=>{const[s,a]=(sel||'1:1').split(':').map(Number);
   if(e.target.closest('[data-lis]'))listen(s,a);
   if(e.target.closest('[data-refl]'))reflectOn(s,a);
   if(e.target.closest('[data-mem]')){if(full(s)){toast(`You already carry ${M(s)[1]}.`);return}st.cur=s;save();drawHome();goTab('mem');toast(`${M(s)[1]} is your next portion.`)}};
-async function reflectOn(s,a){await themesP;const g=themeAt(s,a),sh=document.createElement('div');sh.className='sheet';
+async function reflectOn(s,a){await themesP;await tjWait(s);const d=await surah(s).catch(()=>null);const g=themeAt(s,a),sh=document.createElement('div');sh.className='sheet';
   const draw=()=>{const R=(st.reflections||[]).filter(r=>r.s===s&&(r.b||r.a)>=g[0]&&r.a<=g[1]);
     sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="ref" style="margin:0">${esc(M(s)[1])} · ${g[1]>g[0]?`ayat ${g[0]} to ${g[1]}`:`ayah ${g[0]}`}</div><button class="go" data-ok style="padding:8px 16px;min-height:0">Done</button></div>
-      <div class="pq" style="margin:14px 0">${esc(g[2])}</div>${R.map(r=>`<div class="mgr">${r.q!==g[2]?`<div class="rq">${esc(r.q)}</div>`:''}<p>${esc(r.x)}</p><div class="ref" style="margin:0">${esc(r.d)}</div></div>`).join('')}
+      ${d?`<div style="margin-top:8px">${d.slice(g[0]-1,g[1]).map((r,i)=>bothHtml(s,g[0]+i,r[0],r[1])).join('')}</div>`:''}<div class="pq" style="margin:14px 0">${esc(g[2])}</div>${R.map(r=>`<div class="mgr">${r.q!==g[2]?`<div class="rq">${esc(r.q)}</div>`:''}<p>${esc(r.x)}</p><div class="ref" style="margin:0">${esc(r.d)}</div></div>`).join('')}
       <textarea class="rxx" placeholder="Write your reflection or your prayer, if you like."></textarea><button class="go green" data-save style="width:100%;margin-top:10px">Save reflection</button></div>`};
   draw();document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.closest('[data-ok]')){sh.remove();return}

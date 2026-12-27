@@ -236,6 +236,8 @@ footer .link{font-size:12px;color:var(--soft)}
 .more{border-top:1px dashed var(--line);margin-top:8px;padding-top:4px;opacity:.75}
 .mg{border-top:1px solid var(--line);padding:6px 0 12px}
 .mge{margin:2px 0 4px;font-size:15px}
+.more .ref{color:var(--pagesoft)}
+.both{padding:6px 0 8px}.both+.both{border-top:1px solid var(--line)}.pause .both+.both{border-color:#8883}.both .ayah{font-size:26px;margin:0}.both .an{color:#b9822a}.both p{text-align:center}
 .mgr{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
 /* the translation reads like a printed page: Garamond, a little larger because its letters run small */
 .en,.pe,.mge,.pause .pm p,.opts .opt,.lf .msg small{font-family:"EB Garamond",Georgia,serif;line-height:1.4}
@@ -630,7 +632,7 @@ const onPage=s=>!L.list&&typeof lessonPage==='function'&&typeof PAGES!=='undefin
 async function memLesson(){
   const n=curMem();if(!n)return;await pagesReady();await endsP;await halvesP;await themesP;await tjWait(n);const d=await surah(n),k=known(n);let b=portionEnd(n,k);
   const ayat=[];for(let a=k+1;a<=b;a++)ayat.push({a,ar:d[a-1][0],en:d[a-1][1]});
-  const moreOf=()=>{if(isEnd(n,b))return[];const m=[];for(let a=b+1;a<=M(n)[4];a++){m.push({a,en:d[a-1][1]});if(isEnd(n,a)||m.length>=4)break}return m};
+  const moreOf=()=>{if(isEnd(n,b))return[];const m=[];for(let a=b+1;a<=M(n)[4];a++){m.push({a,ar:d[a-1][0],en:d[a-1][1]});if(isEnd(n,a)||m.length>=4)break}return m};
   const steps=[{type:'portion',s:n,a:k+1,ayat,join:k>0?{a:k,ar:d[k-1][0]}:null},{type:'pause',s:n,ayat,more:moreOf()}];
   /* the reader can stop at any ayah along the way: the lesson, its quiet moment and what is saved all end there */
   steps[0].stopAt=x=>{b=x;ayat.length=0;for(let a=k+1;a<=b;a++)ayat.push({a,ar:d[a-1][0],en:d[a-1][1]});steps[1].more=moreOf()};
@@ -686,7 +688,7 @@ function render(){
   }else if(s.type==='pause'){
     const g=themeDone(s.s,s.ayat[0].a,s.ayat[s.ayat.length-1].a);
     $('#lb').innerHTML=`<div class="pause"><div class="q">A quiet moment</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div>
-      <div class="pm">${s.ayat.map(x=>`<p><span class="num">${x.a}</span> ${esc(x.en)}</p>`).join('')}${(s.more||[]).length?`<div class="more"><div class="ref">Where the thought lands, in the next ayat:</div>${s.more.map(x=>`<p><span class="num">${x.a}</span> ${esc(x.en)}</p>`).join('')}</div>`:''}</div>
+      <div class="pm">${s.ayat.map(x=>bothHtml(s.s,x.a,x.ar,x.en)).join('')}${(s.more||[]).length?`<div class="more"><div class="ref">Where the thought lands, in the next ayat:</div>${s.more.map(x=>bothHtml(s.s,x.a,x.ar,x.en)).join('')}</div>`:''}</div>
       ${g?`<div class="pq" id="pq">${esc(g[2])}</div>
       <textarea id="rx" placeholder="Write your reflection or your prayer, if you like."></textarea>
       <p class="ref" style="text-align:center;margin-top:10px">In the spirit of Imam al-Ghazali's inner acts of recitation.</p>`:''}</div>`;
@@ -784,6 +786,8 @@ const reflectGroups=(n,k)=>themesOf(n).filter(g=>g[0]<=k).map(g=>[g[0],Math.min(
 /* the theme a lesson completes, or null: a lesson only asks when a theme is whole and has no reflection yet */
 function themeDone(n,a,b){const g=themesOf(n).filter(g=>g[1]>=a&&g[1]<=b).pop();return g&&!(st.reflections||[]).some(r=>r.s===n&&(r.b||r.a)===g[1])?g:null}
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);/* ayah numbers beside Arabic text */
+/* one ayah in Arabic with its meaning under it, wherever people reflect */
+const bothHtml=(s,a,ar,en)=>`<div class="both"><div class="ayah qr">${arOf(s,a,ar)} <span class="an">﴿${arNum(a)}﴾</span></div><p class="mge">${esc(en)}</p></div>`;
 async function memRead(n){
   await themesP;await tjWait(n);let d;try{d=await surah(n)}catch(e){toast('Could not load the surah. Check your connection.');return}
   const k=known(n),groups=reflectGroups(n,k);
@@ -879,8 +883,9 @@ document.addEventListener('click',e=>{
   const v=e.target.closest('[data-revh]');if(v){const n=+v.dataset.revh;reviewLesson(n,1,known(n)).catch(()=>toast('Could not load the lesson. Check your connection.'))}});
 $('#myRef').onclick=()=>{const sh=document.createElement('div');sh.className='sheet';const R=[...(st.reflections||[])].reverse();
   sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My reflections</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
-   ${R.length?`<div style="display:flex;gap:8px;margin:6px 0 10px"><button class="ghost" id="rShare" style="flex:1">📝 Save to Notes or send</button><button class="ghost" id="rFile" style="flex:1">⬇️ Download a file</button></div>`:''}${R.length?R.map(r=>`<div class="refl"><div class="ref">${esc(M(r.s)[1])} ${r.s}:${r.a}${r.b>r.a?'-'+r.b:''} · ${r.d}</div><p class="rq">${esc(r.q)}</p><p>${esc(r.x)}</p></div>`).join(''):'<p class="hint">After each memorizing lesson there is a quiet moment. What you write there will gather here.</p>'}</div>`;
-  document.body.append(sh);sh.onclick=e=>{if(e.target===sh||e.target.id==='shx')sh.remove()};
+   ${R.length?`<div style="display:flex;gap:8px;margin:6px 0 10px"><button class="ghost" id="rShare" style="flex:1">📝 Save to Notes or send</button><button class="ghost" id="rFile" style="flex:1">⬇️ Download a file</button></div>`:''}${R.length?R.map((r,i)=>`<div class="refl"><div class="ref">${esc(M(r.s)[1])} ${r.s}:${r.a}${r.b>r.a?'-'+r.b:''} · ${r.d}</div><p class="rq">${esc(r.q)}</p><p>${esc(r.x)}</p><button class="link" data-ay="${i}">Show the ayat</button></div>`).join(''):'<p class="hint">After each memorizing lesson there is a quiet moment. What you write there will gather here.</p>'}</div>`;
+  document.body.append(sh);sh.onclick=async e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}
+    const b=e.target.closest('[data-ay]');if(!b||b.disabled)return;const r=R[+b.dataset.ay];b.disabled=true;try{await tjWait(r.s);const d=await surah(r.s);const v=document.createElement('div');v.innerHTML=d.slice(r.a-1,r.b||r.a).map((x,i)=>bothHtml(r.s,r.a+i,x[0],x[1])).join('');b.replaceWith(v)}catch(x){b.disabled=false;toast('Could not load the surah. Check your connection.')}};
   const txt=()=>'My Quran reflections\n\n'+(st.reflections||[]).map(r=>`${M(r.s)[1]} ${r.s}:${r.a}${r.b>r.a?'-'+r.b:''}  (${r.d})\n${r.q}\n\n${r.x}`).join('\n\n~\n\n')+'\n';
   if($('#rShare'))$('#rShare').onclick=async()=>{const t=txt();if(navigator.share){try{await navigator.share({title:'My Quran reflections',text:t})}catch(e){}}else{try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into your notes.')}catch(e){toast('Use Download a file instead.')}}};
   if($('#rFile'))$('#rFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt()],{type:'text/plain'}));a.download='My Quran reflections '+today()+'.txt';a.click()};};
