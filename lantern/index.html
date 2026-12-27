@@ -475,7 +475,7 @@ async function turnOnNudge(){
 }
 function setupRemind(){
   if(document.documentElement.classList.contains('inq')){/* inside My Quran the reminder belongs to the app, so this is only an invitation */
-    try{if(!H||!M||!parent.quranRemind||parent.quranRemindOn())return;$('#remind').hidden=false;$('#remind p').textContent="I can pop up on your phone once a day. A lantern note until Eid, then a little reminder about your Quran.";$('#rbtn').textContent='Choose a time';$('#rbtn').onclick=()=>parent.quranRemind()}catch(e){}return}
+    try{if(!H||!M||!parent.quranRemind||parent.quranRemindOn())return;$('#remind').hidden=false;$('#remind p').textContent="Once a day, on your phone.";$('#rbtn').textContent='Choose a time';$('#rbtn').onclick=()=>parent.quranRemind()}catch(e){}return}
   const sec=$('#remind');if(!H||!M||(H.m===10&&H.d>3))return;sec.hidden=false;
   if(st.nudge&&typeof Notification!=='undefined'&&Notification.permission==='granted'){$('#rbtn').textContent='On ✓';$('#rbtn').disabled=true;$('#rmsg').textContent='Jamila will pop up once a day until Eid.';return}
   $('#rbtn').onclick=turnOnNudge;
