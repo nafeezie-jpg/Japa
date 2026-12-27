@@ -87,8 +87,39 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .inq .foot{font-size:0;padding:14px 0 24px;text-align:center}.inq .foot small{font-size:13px}
 .inq .brand,.inq .date b,.inq .card h1,.inq .month h2,.inq .dua p{font-family:"EB Garamond",Fraunces,serif}
 .inq .en{font-family:"EB Garamond",Fraunces,serif;font-style:normal;font-size:20px;line-height:1.4}.inq .dua p{font-size:20px;line-height:1.4}
+/* THE THREE LOOKS of My Quran (st.theme in quran.v1), followed here inside the app: a Night mushaf, b Dawn, c Ink and paper.
+   The page outside the app keeps its own night sky. Colours match the looks in quran/index.html. */
+.inq{--sky:radial-gradient(120% 90% at 50% 0%,#1d5246 0%,#123b34 40%,#0b2a26 100%);--skyink:#f6efe0;--skysoft:#cfe0d8;--skyacc:#f6d98f;--moon:#f6dc95;
+ --card:#fbf3dc;--cardink:#1d2a26;--cardsoft:#6b6550;--cardb:6px double #c9a25a;--bub:#0f3832;--chip:#ffffff14;--btn:#e8b64c;--btnink:#231803;--act:#e8b64c;--actink:#231803;--title:"EB Garamond",Fraunces,serif;--r:22px;--box:#f5e8c4;--boxink:#5a420c;--cardacc:#0d5a46;
+ --paper:#0b2a26;--ink:#f6efe0;--soft:#a9c2b8;--line:#ffffff1f}
+.inq.t-b{--sky:linear-gradient(180deg,#d3e6de 0%,#f3e7d3 55%,#fbf8f2 100%);--skyink:#21302b;--skysoft:#4f625a;--skyacc:#1f6a51;--moon:#d59a2b;
+ --card:#fff;--cardink:#21302b;--cardsoft:#66746e;--cardb:1px solid #ece6da;--bub:#fff;--chip:#f1ece2;--btn:#28795d;--btnink:#fff;--act:#28795d;--actink:#fff;--box:#e8f3ee;--boxink:#1f4d3d;--cardacc:#1f6a51;
+ --paper:#fbf8f2;--ink:#21302b;--soft:#66746e;--line:#ece6da}
+.inq.t-c{--sky:linear-gradient(180deg,#e2d5bd 0%,#ece2d1 55%,#f3ece0 100%);--skyink:#1f2340;--skysoft:#5d594f;--skyacc:#a34731;--moon:#b5543a;
+ --card:#fbf7ef;--cardink:#1f2340;--cardsoft:#6e6a5f;--cardb:1px solid #cdbd9f;--bub:#fbf7ef;--chip:#e9dfcd;--btn:#1f2340;--btnink:#f3ece0;--act:#b5543a;--actink:#fff;--title:"Cormorant Garamond",Georgia,serif;--r:8px;--box:#f2e6d6;--boxink:#1f2340;--cardacc:#a34731;
+ --paper:#f3ece0;--ink:#1f2340;--soft:#6e6a5f;--line:#d9ccb5}
+.inq body{font-family:"DM Sans",Rubik,system-ui,sans-serif;transition:background .3s}
+.inq .sky{background:var(--sky);color:var(--skyink)}.inq .date small{color:var(--skyacc)}.inq .date span,.inq .garden p{color:var(--skysoft)}
+.inq.t-b .stars,.inq.t-c .stars{display:none}.inq .moon{filter:none}.inq .moon path{fill:var(--moon)}
+.inq.t-b #dune1 stop:first-child{stop-color:#8dbfa6}.inq.t-b #dune1 stop:last-child{stop-color:#fbf8f2}.inq.t-a #dune1 stop:last-child{stop-color:#0b2a26}
+.inq.t-c #dune1 stop:first-child{stop-color:#cfa983}.inq.t-c #dune1 stop:last-child{stop-color:#f3ece0}
+.inq .brand,.inq .date b,.inq .card h1,.inq .month h2,.inq .dua p{font-family:var(--title)}.inq.t-c .date b,.inq.t-c .card h1,.inq.t-c .month h2,.inq.t-c .brand{font-weight:700}
+.inq .jamila p,.inq .jamila .say{background:var(--bub);border-color:var(--line);color:var(--ink)}.inq .jamila .say p{background:none;border:0}
+.inq .card{background:var(--card);border:var(--cardb);border-radius:var(--r);color:var(--cardink);--ink:var(--cardink);--soft:var(--cardsoft);--line:#8a7a5538;--green:var(--cardacc);box-shadow:none}
+.inq .verse,.inq .en{color:var(--cardink)}.inq .chip{background:#8a7a5512}
+.inq .tag{background:var(--box);color:var(--boxink)}.inq .do{background:var(--box)}.inq .do button{background:transparent}.inq .do button[aria-pressed=true]{background:var(--cardacc)}
+.inq .dua{background:var(--box)}.inq .dua p{color:var(--boxink)}
+.inq .hear{background:var(--chip);color:var(--ink)}
+.inq .ameen,.inq .salam button,.inq .date .back{background:var(--act);color:var(--actink)}
+.inq .lamp{background:var(--chip);border-color:var(--line)}.inq .lamp.today{border-color:var(--act);box-shadow:none}.inq .lamp.sel{background:var(--act);color:var(--actink)}
+.inq .lamp{color:var(--ink)}.inq .lamp.sel{color:var(--actink)}.inq.t-a .lamp:not(.lit) i{filter:grayscale(1) brightness(1.7) opacity(.6)}
+.inq .toast{background:var(--btn);color:var(--btnink)}
+.inq.t-c .do,.inq.t-c .dua,.inq.t-c .chip,.inq.t-c .lamp,.inq.t-c .ameen,.inq.t-c button{border-radius:8px}
 </style>
-<script>if(/[?&]in=quran/.test(location.search)){document.documentElement.classList.add('inq');document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&display=swap">')}</script>
+<script>if(/[?&]in=quran/.test(location.search)){const h=document.documentElement;h.classList.add('inq');
+  const look=()=>{let t='a';try{t=(JSON.parse(localStorage.getItem('quran.v1'))||{}).theme}catch(e){}h.classList.remove('t-a','t-b','t-c');h.classList.add('t-'+(t==='b'||t==='c'?t:'a'))};
+  look();addEventListener('storage',e=>{if(e.key==='quran.v1')look()});/* changes at once when the look is changed in Settings */
+  document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Cormorant+Garamond:wght@700&family=DM+Sans:wght@400;500;700&display=swap">')}</script>
 <header class="sky">
   <div class="stars" aria-hidden="true"><i style="left:8%;top:22%"></i><i style="left:30%;top:12%"></i><i style="left:62%;top:18%"></i><i style="left:84%;top:30%"></i><i style="left:46%;top:40%"></i><i style="left:92%;top:10%"></i></div>
   <div class="wrap top"><span class="brand">🏮 Jamila's Lantern</span><span class="tr"><span class="moon" id="moon" aria-hidden="true"></span><a href="/qul/">Qul</a></span></div>

@@ -83,9 +83,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .tabs i{font-style:normal;font-size:21px;line-height:26px;height:26px;position:relative}.tabs img{width:28px;height:28px;border-radius:50%;display:block;margin-top:-1px}
 .tabs button:not([aria-current=page]) i{opacity:.75}
 .tabs .new::after{content:"";position:absolute;top:-2px;right:-7px;width:9px;height:9px;border-radius:50%;background:#e8b64c}
-.jpane{position:fixed;inset:0 0 calc(60px + env(safe-area-inset-bottom)) 0;z-index:9;background:#123b34;padding-top:env(safe-area-inset-top)}
+.t-a{--jsky:#1d5246}.t-b{--jsky:#d3e6de}.t-c{--jsky:#e2d5bd}/* the top of Jamila's sky in each look */
+.jpane{position:fixed;inset:0 0 calc(60px + env(safe-area-inset-bottom)) 0;z-index:9;background:var(--jsky);padding-top:env(safe-area-inset-top)}
 .jpane iframe{width:100%;height:100%;border:0;display:block}
-.jpane p{color:#f6efe0;text-align:center;padding:30vh 24px 0;margin:0}
+.jpane p{color:var(--ink);text-align:center;padding:30vh 24px 0;margin:0}
 body.tabbed{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.tabbed .toast{bottom:calc(76px + env(safe-area-inset-bottom))}body.injam{overflow:hidden}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px calc(-1 * max(4vw,18px)) 0;padding:0 max(4vw,18px)}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;font:500 18px/1 "EB Garamond",Georgia,serif}
