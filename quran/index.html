@@ -377,8 +377,8 @@ async function stopSheet(done){const n=curMem();if(!n)return;await endsP;await h
   const sh=document.createElement('div');sh.className='sheet';let shown=Math.min(T,Math.max(portionEnd(n,k)+12,k+20));
   const draw=()=>{const b=portionEnd(n,k),c=chosen(n,k);let rows='';for(let a=k+1;a<=shown;a++)rows+=`<button class="stp${a<=b?' in':''}${a===b?' end':''}" data-stop="${a}" aria-pressed="${a===b}"><span class="qr">${arOf(n,a,d[a-1][0])} <span class="an">﴿${arNum(a)}﴾</span></span><small>${esc(d[a-1][1])}</small>${a===b?'<b>You stop here</b>':''}</button>`;
     sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>Where will you stop?</h3><button class="go" data-ok style="padding:8px 16px;min-height:0">Done</button></div>
-     <h4>Every day</h4><div class="goals">${Object.entries(GOALS).map(([g,l])=>`<button data-goal="${g}" aria-pressed="${!c&&g===goal()}">${l[0]}</button>`).join('')}</div>
-     <h4>Or just this time</h4><p class="hint">Tap the ayah you want to stop at. ${esc(M(n)[1])}, from ayah ${k+1}.</p><div class="stps">${rows}</div>${shown<T?'<button class="ghost" data-more style="width:100%;margin-top:10px">Show more ayat</button>':''}</div>`};
+     <div class="goals" style="margin:14px 0">${Object.entries(GOALS).map(([g,l])=>`<button data-goal="${g}" aria-pressed="${!c&&g===goal()}">${l[0]}</button>`).join('')}</div>
+     <div class="stps">${rows}</div>${shown<T?'<button class="ghost" data-more style="width:100%;margin-top:10px">Show more ayat</button>':''}</div>`};
   draw();document.body.append(sh);
   sh.onclick=e=>{const y=sh.firstChild.scrollTop,re=()=>{draw();sh.firstChild.scrollTop=y};
     if(e.target===sh||e.target.closest('[data-ok]')){sh.remove();drawHome();if(done)done();return}
@@ -419,7 +419,7 @@ P.forEach(x=>{x.addEventListener('playing',applySpeed);x.addEventListener('loade
 function reciterSheet(){
   const sh=document.createElement('div');sh.className='sheet';
   sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Choose a reciter</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
-   <p class="hint">Each one recites continuously, the way he recited the whole surah. Tap ▶ to hear a sample.</p>
+   <p class="hint">Tap ▶ to hear a sample.</p>
    <ul class="list">${AVAIL.map(k=>{const r=RECITERS[k];return `<li class="s rec${recKey()===k?' on':''}"><span class="nm">${esc(r.full)}${recKey()===k?'<small>Chosen</small>':''}</span><button class="mini-b" data-sample="${k}">▶ Sample</button><button class="mini-b pick" data-rec="${k}">${recKey()===k?'✓':'Choose'}</button></li>`}).join('')}</ul></div>`;
   document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){stopList();sh.remove();return}
@@ -731,7 +731,7 @@ function surahSheet(){
   const grp=(t,a)=>`<h3 style="font-size:17px;margin:16px 0 2px">${t}</h3><ul class="list">${a.map(row).join('')}</ul>`;
   const r=(a,b,step=1)=>{const o=[];for(let n=a;step>0?n<=b:n>=b;n+=step)o.push(n);return o};
   const sh=document.createElement('div');sh.className='sheet';
-  sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My surahs</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div><p class="hint">For each surah, tap how much you already know. If you pick "Some", type the last ayah you are sure of. Surahs you know go into your review lessons, so they stay strong.</p>${grp('Juz Amma, 78 to 114',r(78,114))}${grp('Juz Tabarak, 67 to 77',r(67,77))}${grp('Everything else',r(1,66))}</div>`;
+  sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My surahs</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div><p class="hint">Tap how much you already know.</p>${grp('Juz Amma, 78 to 114',r(78,114))}${grp('Juz Tabarak, 67 to 77',r(67,77))}${grp('Everything else',r(1,66))}</div>`;
   document.body.append(sh);
   const redraw=()=>{const y=sh.firstChild.scrollTop;sh.remove();surahSheet();$('.sheet>div').scrollTop=y};
   sh.onclick=e=>{const c=e.target.closest('[data-set]'),l=e.target.closest('[data-learn]');
@@ -752,7 +752,6 @@ function memList(){
   const sh=document.createElement('div');sh.className='sheet';
   const cnt=n=>(st.reflections||[]).filter(r=>r.s===n).length;
   sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My memorized surahs</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
-   <p class="hint">What you carry in your heart. Open a surah to read it slowly, reflect on it, or review it.</p>
    ${list.length?`<ul class="list">${list.map(n=>{const x=M(n),k=known(n),c=cnt(n);return `<li class="s" data-open="${n}" style="cursor:pointer"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${k>=x[4]?'All '+x[4]+' ayat':'Ayat 1 to '+k+' of '+x[4]}${c?` · 🤍 ${c} reflection${c>1?'s':''}`:''}</small></span><span class="qr" style="font-size:20px;line-height:1.6">${esc(x[3])}</span><span style="color:var(--soft)">›</span></li>`}).join('')}</ul>`:'<p class="hint">Once you memorize your first ayat, they will appear here.</p>'}</div>`;
   document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}const o=e.target.closest('[data-open]');if(o){sh.remove();memRead(+o.dataset.open)}};
@@ -778,8 +777,8 @@ $('#allS').onclick=()=>{const sh=document.createElement('div');sh.className='she
   const go=e=>{const l=e.target.closest('[data-go]');if(l){sh.remove();surahPick(+l.dataset.go)}else if(e.target===sh||e.target.closest('[data-ok]'))sh.remove()};sh.onclick=go;sh.onkeydown=e=>{if(e.key==='Enter')go(e)}};
 function surahPick(n){const x=M(n),k=known(n),f=full(n),at=(st.place||{})[n],cur=curMem()===n,sh=document.createElement('div');sh.className='sheet';
   sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h3 style="margin:0">${esc(x[1])} <span class="qr" style="font-size:24px">${esc(x[3])}</span></h3><div class="hint" style="margin:0">${esc(x[2])} · ${x[4]} ayat</div></div><button class="go" data-ok style="padding:8px 16px;min-height:0">Close</button></div>
-   <button class="pickb" data-do="read"><b>Read and reflect</b><small>${at?`Continue from ayah ${at}`:'The whole surah with its meaning and questions to sit with'}</small></button>
-   <button class="pickb" data-do="mem"><b>${f?'Review it from memory':cur?'Continue memorizing':'Memorize this next'}</b><small>${f?'You know all of it, mashallah':cur?`You are at ayah ${k+1} of ${x[4]}`:k?`Pick up from ayah ${k+1}`:'It becomes your next portion'}</small></button></div>`;
+   <button class="pickb" data-do="read"><b>Read and reflect</b>${at?`<small>From ayah ${at}</small>`:''}</button>
+   <button class="pickb" data-do="mem"><b>${f?'Review it from memory':cur?'Continue memorizing':'Memorize this next'}</b>${!f&&k?`<small>From ayah ${k+1}</small>`:''}</button></div>`;
   document.body.append(sh);
   sh.onclick=e=>{const b=e.target.closest('[data-do]');if(!b){if(e.target===sh||e.target.closest('[data-ok]'))sh.remove();return}
     sh.remove();if(b.dataset.do==='read'){memRead(n,true);return}
