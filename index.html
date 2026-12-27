@@ -8,18 +8,18 @@
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Now You Have Landed · Games by Nafeezie</title>
-<meta name="description" content="Free games by Nafeezie. Keep a daily lantern until Ramadan, memorize the Quran and reflect on it, learn to speak Arabic out loud, live your first 30 days abroad, and survive one week of hustle.">
+<meta name="description" content="Free games by Nafeezie. Memorize the Quran and reflect on it with a daily note from Jamila until Eid, learn to speak Arabic out loud, live your first 30 days abroad, and survive one week of hustle.">
 <meta property="og:title" content="Now You Have Landed · Games by Nafeezie">
-<meta property="og:description" content="Five free games: Jamila's Lantern from Rajab to Eid, My Quran, Qul, Landed and Wahala Week. Pick a journey and board it.">
+<meta property="og:description" content="Four free games: My Quran, Qul, Landed and Wahala Week. Pick a journey and board it.">
 <meta property="og:url" content="https://nowyouhavelanded.com/">
-<meta property="og:image" content="https://nowyouhavelanded.com/og-home.png">
+<meta property="og:image" content="https://nowyouhavelanded.com/og-home.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Now You Have Landed: a departures board with four free games by Nafeezie, Landed, Wahala Week, Qul and Jamila's Lantern.">
+<meta property="og:image:alt" content="Now You Have Landed: a departures board with four free games by Nafeezie: My Quran, Qul, Landed and Wahala Week.">
 <meta property="og:site_name" content="Now You Have Landed">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://nowyouhavelanded.com/og-home.png">
+<meta name="twitter:image" content="https://nowyouhavelanded.com/og-home.png?v=3">
 <meta name="theme-color" content="#161c44">
 <link rel="icon" href="/hub-icon-192.png">
 <link rel="apple-touch-icon" href="/hub-apple-touch-icon.png">
@@ -91,14 +91,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
 </div>
 
 <main class="wrap hero">
-  <h1>Five games. Pick yours.</h1>
+  <h1>Four games. Pick yours.</h1>
   <p>Tap one to begin. They are all free.</p>
 
   <nav class="board" aria-label="Games">
     <div class="bhead"><span>Departures</span><span class="clock" id="clock"></span></div>
-    <a class="row" href="/lantern/" onclick="track('board-lantern')" style="--c:#f3d48a" data-dest="Lantern" data-name="Jamila's Lantern">
-      <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">Jamila's daily verse and du'a</span></span>
-      <span class="status" id="lanStatus">Daily<small>Rajab to Eid</small></span></a>
     <a class="row" href="/quran/" onclick="track('board-quran')" style="--c:#7fd3b6" data-dest="My Quran">
       <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">Memorize and reflect daily</span></span>
       <span class="status">Hifz<small>Daily streak</small></span></a>
@@ -138,15 +135,6 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
     r.setAttribute('aria-label',(r.dataset.name||list[0])+'. '+r.querySelector('.game-name').textContent);
     if(list.length>1&&!reduce)setInterval(()=>{j=(j+1)%list.length;paint(el,list[j],0)},5200+k*900)});
   const clock=document.getElementById('clock');const tick=()=>{clock.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,20000);
-  /* the lantern's live countdown to Ramadan */
-  try{const h=d=>{const p={};new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric'}).formatToParts(d).forEach(x=>p[x.type]=x.value);return{m:+p.month,d:+p.day}};
-    const now=new Date();now.setHours(12);const t=h(now),st=document.getElementById('lanStatus');
-    const until=m=>{const d=new Date(now);for(let i=0;i<400;i++){const x=h(d);if(x.m===m&&x.d===1)return i;d.setDate(d.getDate()+1)}return null};
-    if(t.m===7||t.m===8){const n=until(9);st.innerHTML=n+' days<small>to Ramadan</small>'}
-    else if(t.m===9){const n=until(10);st.innerHTML='Ramadan<small>'+n+' days to Eid</small>'}
-    else if(t.m===10&&t.d<=3){st.innerHTML='Eid<small>Eid Mubarak</small>'}
-    else{const n=until(7);st.innerHTML='Resting<small>Back in Rajab</small>'}
-  }catch(e){}
 })();
 </script>
 <script src="/install.js"></script>
