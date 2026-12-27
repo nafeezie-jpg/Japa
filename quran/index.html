@@ -86,6 +86,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .jpane iframe{width:100%;height:100%;border:0;display:block}
 .jpane p{color:#f6efe0;text-align:center;padding:30vh 24px 0;margin:0}
 body.tabbed{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.tabbed .toast{bottom:calc(76px + env(safe-area-inset-bottom))}body.injam{overflow:hidden}
+.rem{display:flex;gap:10px;align-items:center}.rem select{font:600 16px/1 inherit;font-family:inherit;padding:0 12px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);color:var(--ink)}.rem .go,.rem .ghost{flex:1;min-height:48px;padding:10px 16px}
 .chs{display:block;margin:10px auto 0;min-height:36px;font-size:14px}[hidden].chs{display:none}
 .goals{display:flex;flex-wrap:wrap;gap:8px}.goals button{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;font-weight:600;font-size:15px}.goals button[aria-pressed=true]{background:var(--chipon);border-color:var(--chipon);color:var(--chipink)}
 .stps{display:flex;flex-direction:column;gap:6px}.stp{display:block;width:100%;text-align:start;background:none;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
@@ -545,7 +546,7 @@ const segTxt=seg=>seg.map(([s,a,b])=>`${M(s)[1]} ${a===1&&b===M(s)[4]?'(whole su
    A gold dot shows until today's lantern is lit. Her voice stops when the reader goes back to the Quran, and recitation stops when she opens. */
 function jamKey(){try{const p={};new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(new Date().setHours(12,0,0,0))).forEach(x=>p[x.type]=parseInt(x.value));
   return p.month>=7&&(p.month<10||(p.month===10&&p.day<=3))?p.year+'-'+p.month+'-'+p.day:null}catch(e){return null}}
-function drawTabs(){const k=jamKey();$('#tabs').hidden=!k;document.body.classList.toggle('tabbed',!!k);if(!k)return;
+function drawTabs(){const k=jamKey(),show=!!k||!$('#jpane').hidden;$('#tabs').hidden=!show;document.body.classList.toggle('tabbed',show);if(!k){$('#jdot').classList.remove('new');return}
   let lit=false;try{lit=!!((JSON.parse(localStorage.getItem('lantern.v1'))||{}).lit||{})[k]}catch(e){}$('#jdot').classList.toggle('new',!lit)}
 let jFrame=null,jDay=null;
 const jWin=()=>{try{return jFrame&&jFrame.contentWindow}catch(e){return null}};
@@ -553,7 +554,7 @@ function showTab(t){const on=t==='jamila',pane=$('#jpane');
   $$('#tabs button').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   pane.hidden=!on;document.body.classList.toggle('injam',on);
   if(!on){try{jWin().jamilaHush()}catch(e){}drawTabs();return}
-  stopList();
+  drawTabs();stopList();
   if(jFrame&&jDay===jamKey()){try{jWin().jamilaHello()}catch(e){}return}
   jDay=jamKey();pane.innerHTML='';jFrame=document.createElement('iframe');jFrame.title="Jamila's Lantern";jFrame.allow='autoplay; web-share; clipboard-write';jFrame.src='/lantern/?in=quran';
   jFrame.onload=()=>{let ok=false;try{ok=!!jWin().jamilaHello}catch(e){}if(!ok){jFrame=null;pane.innerHTML='<p>Jamila needs the internet to visit. Please try again when you are connected.</p>';return}if(!pane.hidden)jWin().jamilaHello()};
@@ -565,6 +566,41 @@ if(history.state&&history.state.jamila)history.replaceState(null,'');
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawTabs();else try{jWin().jamilaHush()}catch(e){}});
 addEventListener('storage',e=>{if(e.key==='lantern.v1')drawTabs()});/* she writes from inside the tab */
 drawTabs();
+/* a tapped reminder opens the right place: ?tab= when the app was closed, a message when it is already open (never pulls the reader out of a lesson) */
+function openTab(t){if(!$('#lesson').hidden)return;const on=!$('#jpane').hidden;if(t==='jamila'&&!on&&jamKey()){history.pushState({jamila:1},'');showTab('jamila')}else if(t==='quran'&&on)history.back()}
+{const t=new URLSearchParams(location.search).get('tab');if(t){history.replaceState(null,'','/quran/');setTimeout(()=>openTab(t),0)}}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tab)openTab(e.data.tab)});
+
+/* ---------- daily reminder: one a day, all year, off until the reader turns it on. Kept per phone in 'quran.remind', outside the cloud save ---------- */
+const VAPID='BMvAwrfPt9vio2gXVGAhPoB3NZcwX9iuJGIsf8bZKAbK3dNzhZO5FvApTh_qeOpIb-YbJpHbTXAyezwYgpSM5LY';
+const REM_HOURS=[[6,'6am'],[7,'7am'],[9,'9am'],[13,'1pm'],[17,'5pm'],[21,'9pm']];
+const rem=()=>{try{return JSON.parse(localStorage.getItem('quran.remind'))||{}}catch(e){return{}}};
+const setRem=o=>{try{localStorage.setItem('quran.remind',JSON.stringify(o))}catch(e){}};
+const remOn=()=>!!rem().on&&typeof Notification!=='undefined'&&Notification.permission==='granted';
+const markRead=()=>{try{caches.open('quran-prefs').then(c=>c.put('/__quran/last',new Response(today()))).catch(()=>{})}catch(e){}};
+async function dropPush(){const reg=await navigator.serviceWorker.getRegistration('/quran/'),s=reg&&await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}
+async function remindOn(hour){/* returns '' when it worked, or what to tell the reader */
+  if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window))return /iPhone|iPad|iPod/.test(navigator.userAgent)?'On iPhone, first add My Quran to your home screen (Share, then Add to Home Screen), open it from there and turn this on.':'This browser cannot show reminders. Try the app or Chrome.';
+  try{
+    if(await Notification.requestPermission()!=='granted')return 'Notifications are blocked. You can allow them for My Quran in your phone settings.';
+    await navigator.serviceWorker.register('/quran/sw.js',{scope:'/quran/'});const reg=await navigator.serviceWorker.getRegistration('/quran/');
+    if(!reg.active)await new Promise(r=>{const w=reg.installing||reg.waiting;if(!w)return r();w.addEventListener('statechange',()=>w.state==='activated'&&r());setTimeout(r,8000)});
+    await dropPush();const pad4='='.repeat((4-VAPID.length%4)%4),key=Uint8Array.from(atob((VAPID+pad4).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const j=(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})).toJSON();
+    const res=await fetch(SB_URL+'/rest/v1/push_subs',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,tz:-new Date().getTimezoneOffset(),hour})});
+    if(!res.ok&&res.status!==409){await dropPush();throw new Error('save '+res.status)}
+    setRem({on:true,hour});await onlyOne();return ''
+  }catch(e){return 'That did not work. Please check your connection and try again.'}}
+async function onlyOne(){/* a phone that already gets the Lantern page's own nudge should not hear from Jamila twice */
+  try{const c=await caches.open('nyhl-prefs'),r=await c.match('/__prefs/lantern'),p=r?await r.json():null;if(!p||!p.lantern)return;
+    if(p.landed)await c.put('/__prefs/lantern',new Response(JSON.stringify({lantern:false,landed:true}),{headers:{'Content-Type':'application/json'}}));
+    else{const root=(await navigator.serviceWorker.getRegistrations()).find(g=>new URL(g.scope).pathname==='/'),s=root&&await root.pushManager.getSubscription();if(s)await s.unsubscribe();await c.delete('/__prefs/lantern')}
+    const l=JSON.parse(localStorage.getItem('lantern.v1')||'{}');delete l.nudge;localStorage.setItem('lantern.v1',JSON.stringify(l))}catch(e){}}
+async function remindOff(){try{await dropPush()}catch(e){}setRem({hour:rem().hour})}
+const remindHtml=()=>{const on=remOn(),h=rem().hour||9;return `<h4 id="remh">Daily reminder</h4><p class="hint">Jamila pops up once a day: her Lantern note from Rajab to Eid, and your Quran the rest of the year.</p>
+   <div class="rem"><select id="remHour" aria-label="Time">${REM_HOURS.map(([v,l])=>`<option value="${v}"${v===h?' selected':''}>${l}</option>`).join('')}</select><button class="${on?'ghost':'go'}" data-rem="${on?'off':'on'}">${on?'Turn off':'Turn on'}</button></div><p class="hint" id="remMsg" role="status">${on?`On, around ${(REM_HOURS.find(x=>x[0]===h)||[9,'9am'])[1]} each day.`:''}</p>`};
+window.quranRemindOn=remOn;window.quranRemind=()=>{settingsSheet();const x=$('#remh');if(x)x.scrollIntoView({block:'start'})};
+const palmLit=()=>{try{return Object.values((JSON.parse(localStorage.getItem('lantern.v1'))||{}).lit||{}).some(Boolean)}catch(e){return false}};
 
 function drawHome(){$('#hac').innerHTML=audioControls();
   const s=liveStreak(),t=today(),doneToday=!!st.days[t];
@@ -714,6 +750,7 @@ function finish(){
    ${shield?'<p><b>🛡 You earned a rest day.</b> If you miss a day, it keeps your streak safe.</p>':''}
    <div class="stats"><div><b>🔥 ${st.streak}</b>day streak</div><div><b>${st.days[t]}</b>today</div><div><b>${Math.max(0,Math.round(100*(1-L.mistakes/L.total)))}%</b>accuracy</div></div></div>`;
   foot(`<div style="display:flex;gap:10px"><button class="go" id="more" style="flex:1;background:var(--card);box-shadow:0 4px 0 var(--line)">One more</button><button class="go green" id="c" style="flex:1">Done for today</button></div>`);
+  markRead();
   setTimeout(()=>sparks(innerWidth/2,innerHeight/3,first?'🔥':'🌟'),150);
   const kind=L.kind;$('#c').onclick=close;$('#more').onclick=()=>{close();(kind==='rev'?(reviewPick()?reviewLesson(reviewPick()):memLesson()):memLesson())};
 }
@@ -829,15 +866,20 @@ function settingsSheet(){
   const draw=()=>{const t=LOOKS[st.theme]?st.theme:'a';sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Settings</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
    <h4>Look</h4><div class="looks">${Object.entries(LOOKS).map(([k,l])=>`<button data-look="${k}" aria-pressed="${t===k}"><span class="sw ${k}"></span>${l.name}</button>`).join('')}</div>
    <h4>Recitation</h4>${audioControls()}
+   ${remindHtml()}
    <h4>Tajweed colours</h4><div class="ac"><span><button data-tj="1" aria-pressed="${tjOn()}">On</button><button data-tj="0" aria-pressed="${!tjOn()}">Off</button></span></div><div class="tjk open">${TJ_KEY.map(([k,l])=>`<div><i class="tj-${k}">●</i> ${l}</div>`).join('')}</div>
-   <h4>Your progress</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sCloud">☁️ Cloud save and code</button><button class="ghost" id="sSur">My surahs</button><button class="ghost" id="exp">Backup file</button><button class="ghost" id="imp">Restore a backup</button></div>
+   <h4>Your progress</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sCloud">☁️ Cloud save and code</button><button class="ghost" id="sSur">My surahs</button>${!jamKey()&&palmLit()?'<button class="ghost" id="sPalm">🌴 My palm</button>':''}<button class="ghost" id="exp">Backup file</button><button class="ghost" id="imp">Restore a backup</button></div>
    <h4>About</h4><p class="hint">Arabic: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation and tajweed text: Quran data provided by Quran Foundation, and EveryAyah.</p><p class="hint"><a class="link" href="/quran/privacy/">Privacy</a> · <a class="link" href="/quran/terms/">Terms</a></p>
    <h4>More from Nafeezie</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="ghost" href="/lantern/" style="text-decoration:none">🏮 Jamila's Lantern</a><a class="ghost" href="/" style="text-decoration:none">Now You Have Landed</a></div></div>`};
   draw();document.body.append(sh);
+  sh.onchange=e=>{if(e.target.id==='remHour'&&remOn()){const h=+e.target.value;$('#remMsg').textContent='Changing the time…';remindOn(h).then(m=>{const y=sh.firstChild.scrollTop;draw();sh.firstChild.scrollTop=y;if(m)$('#remMsg').textContent=m})}};
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}
     const tj=e.target.closest('[data-tj]');if(tj){st.tajweed=tj.dataset.tj==='1';save();draw();toast(st.tajweed?'Tajweed colours on.':'Tajweed colours off.');return}
     const l=e.target.closest('[data-look]');if(l){st.theme=l.dataset.look;save();applyLook();draw();return}
     if(e.target.id==='sCloud'){sh.remove();cloudSheet();return}
+    if(e.target.id==='sPalm'){sh.remove();history.pushState({jamila:1},'');showTab('jamila');return}
+    const rb=e.target.closest('[data-rem]');if(rb){const y=sh.firstChild.scrollTop,on=rb.dataset.rem==='on',h=+$('#remHour').value;rb.disabled=true;rb.textContent=on?'Turning on…':'Turning off…';
+      (on?remindOn(h):remindOff()).then(m=>{draw();sh.firstChild.scrollTop=y;if(m)$('#remMsg').textContent=m;else toast(on?'Done. Jamila will find you.':'Reminder off.')});return}
     if(e.target.id==='sSur'){sh.remove();surahSheet();return}
     if(e.target.id==='exp'){backupFile();return}
     if(e.target.id==='imp'){$('#impf').value='';$('#impf').click();sh.remove();return}

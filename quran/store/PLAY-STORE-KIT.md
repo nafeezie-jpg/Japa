@@ -106,7 +106,8 @@ Open each link on your computer, right-click the picture and choose Save image, 
   - **App activity > App interactions** (anonymous visit counts through GoatCounter). Purpose: Analytics.
   - **App activity > Other user-generated content** (the reflections a user chooses to write, included in the cloud save). Purpose: App functionality.
   - **Location > Approximate location** (GoatCounter estimates it from the IP address). Purpose: Analytics.
-  - Nothing else: no name, email, precise location, contacts, photos or device IDs.
+  - **Device or other IDs** (from the daily reminder, 27 Dec 2026: the private notification address of a phone, with the hour and time zone, only if the reader turns the reminder on). Collected, not shared, optional. Purpose: App functionality.
+  - Nothing else: no name, email, precise location, contacts or photos.
 - Is data encrypted in transit? **Yes.**
 - Can users request that their data be deleted? **Yes** (through the contact email; they give their cloud code).
 - Is collection optional? Progress is required for the app to work; reflections are optional.
