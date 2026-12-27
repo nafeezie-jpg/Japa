@@ -77,6 +77,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .moon{width:26px;height:26px;display:inline-block;filter:drop-shadow(0 0 8px #f3d58a88)}
 .moon svg{width:100%;height:100%;display:block}
 </style>
+<style>
+.hear{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:#f3ead2;color:#5a420c;border:0;border-radius:12px;padding:0 14px;min-height:44px;font-weight:700;font-size:15px}
+.jamila .say{flex:1;background:#fff;border:2px solid #ecdcad;border-radius:18px;border-top-left-radius:4px;padding:10px 14px}
+.jamila .say p{background:none;border:0;padding:0;border-radius:0}
+/* inside My Quran (?in=quran): same family of type, no links that lead out of the app */
+.inq .sky .top a,.inq .foot a,.inq .remind{display:none!important}
+.inq .foot{font-size:0;padding:14px 0 24px;text-align:center}.inq .foot small{font-size:13px}
+.inq .brand,.inq .date b,.inq .card h1,.inq .month h2,.inq .dua p{font-family:"EB Garamond",Fraunces,serif}
+.inq .en{font-family:"EB Garamond",Fraunces,serif;font-style:normal;font-size:20px;line-height:1.4}.inq .dua p{font-size:20px;line-height:1.4}
+</style>
+<script>if(/[?&]in=quran/.test(location.search)){document.documentElement.classList.add('inq');document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&display=swap">')}</script>
 <header class="sky">
   <div class="stars" aria-hidden="true"><i style="left:8%;top:22%"></i><i style="left:30%;top:12%"></i><i style="left:62%;top:18%"></i><i style="left:84%;top:30%"></i><i style="left:46%;top:40%"></i><i style="left:92%;top:10%"></i></div>
   <div class="wrap top"><span class="brand">🏮 Jamila's Lantern</span><span class="tr"><span class="moon" id="moon" aria-hidden="true"></span><a href="/qul/">Qul</a></span></div>
@@ -140,7 +151,7 @@ main{padding-block:18px 40px}
 .share button,.share a{background:transparent;border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;font-size:15px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <main class="wrap">
-  <div class="jamila"><div class="cam" id="cam"></div><p id="hello">…</p></div>
+  <div class="jamila"><div class="cam" id="cam"></div><div class="say"><p id="hello">…</p><button class="hear" id="hear" hidden>🔊 Hear Jamila</button></div></div>
   <div class="salam" id="salam"></div>
   <article class="card" id="card"></article>
 
@@ -322,15 +333,16 @@ const HELLO=[
  `${who}! I kept the lantern warm for you.`
 ];
 function todayHello(){const J=self.LANTERN_LINES;return (J&&H&&J.hello[H.m+'-'+H.d])||rnd(HELLO)}
-let camC=null,typeT=null;
+let camC=null,typeT=null,lastSaid=null;
 /* Jamila's voice: lantern/voice/index.json maps a line to an mp3 (recorded in Nafeezie's voice).
    Her mouth only moves when there is real audio, so she never looks like she is talking without sound. */
-let LV={};fetch('/lantern/voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>LV=j||{}).catch(()=>{});
+let LV={};const lvReady=fetch('/lantern/voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{LV=j||{}}).catch(()=>{});
 let vAudio=null,unlocked=false;
 document.addEventListener('click',()=>{unlocked=true},{capture:true,once:true});
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 function keyLine(t){const g=st.g==='m'?'akhi':'ukhti';return who&&who!=='friend'?t.split(who).join(g):t}
 function say(t,e,src){
+  lastSaid=[t,e,src];
   const p=$('#hello');if(!camC)camC=Char($('#cam'),'camel');
   clearInterval(typeT);let i=0;
   src=src||(LV[keyLine(t)]?'/lantern/voice/'+LV[keyLine(t)]:null);
@@ -431,8 +443,9 @@ const VO={f:[['ukhti! You came back. I knew you would. Everybody does.','j004'],
 function speak(g){unlocked=true;const t=todayHello();if(LV[t]){say(t,'happy');return}const [q,f]=rnd(VO[g]);say(q,'happy','/qul/voice/'+f+'.mp3')}
 function setupSalam(){
   const box=$('#salam'),g=st.g||(player.g==='m'||player.g==='f'?player.g:null);
+  if(inQuran&&st.g){box.innerHTML='';return}
   box.innerHTML=g?`<button data-g="${g}">👋 Say salam to Jamila</button>`:`<button data-g="f">👋 Salam from a sister</button><button data-g="m">👋 Salam from a brother</button>`;
-  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.g=b.dataset.g;save();box.innerHTML='';speak(st.g)});
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.g=b.dataset.g;if(H)st.heard=keyOf(H.m,H.d);save();box.innerHTML='';speak(st.g)});
 }
 
 /* daily nudge: real phone notifications through the site's push service (sw.js shows Jamila's line) */
@@ -522,6 +535,14 @@ function drawGarden(grew){
   $('#garden').innerHTML=out;
   $('#gcap').textContent=!n?'Say Ameen to plant your palm.':ram?`${n} lanterns lit. Your palm is bearing dates.`:`${n} lantern${n>1?'s':''} lit. Your palm grows with every Ameen.`;
 }
+
+/* "Hear Jamila" plays the line on screen, as often as the reader likes */
+const inQuran=document.documentElement.classList.contains('inq');
+$('#hear').onclick=()=>{unlocked=true;if(lastSaid)say(...lastSaid)};
+lvReady.then(()=>{$('#hear').hidden=!Object.keys(LV).length});
+/* My Quran calls these when the reader opens and leaves Jamila's tab. She greets once a day by herself; after that she waits to be asked. */
+window.jamilaHush=()=>{try{if(vAudio)vAudio.pause()}catch(e){}};
+window.jamilaHello=()=>lvReady.then(()=>{if(!H||!M||!st.g)return;const k=keyOf(H.m,H.d);if(st.heard===k)return;st.heard=k;save();unlocked=true;say(todayHello(),'happy')});
 
 /* start */
 drawDate();setupRemind();setupSalam();drawGarden();try{if(H)$('#moon').innerHTML=moonSVG(H.d)}catch(e){}

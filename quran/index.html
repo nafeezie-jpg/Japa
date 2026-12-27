@@ -75,17 +75,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .go.red{background:var(--bad);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--bad) 70%,#000)}
 .go.soft{background:var(--chip);color:var(--ink);box-shadow:0 4px 0 var(--line)}
 .today .go{width:100%;margin-top:16px}
-/* Jamila's note: the Lantern's daily card, one small row under today's portion */
-.jam{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin:14px 0 0;padding:10px 14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:calc(var(--r) * .8)}
-.jam img{width:46px;height:46px;flex:none;border-radius:50%}
-.jam span{flex:1}.jam b{display:block;font-family:var(--title);font-weight:var(--tw);font-size:20px;line-height:1.2}
-.jam small{display:block;font-size:12.5px;color:var(--soft)}.jam em{font-style:normal;font-size:20px;flex:none}
-.jam em.off{filter:grayscale(1);opacity:.5}
-.jn .jar{font:400 27px/2 Amiri,"Amiri Quran",serif;direction:rtl;text-align:center;margin:12px 0 4px}
-.jn .en{margin:6px 0 4px}.jn .src{text-align:center;color:var(--soft);font-size:13px;margin:0 0 14px}
-.jn .bx{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
-.jn .bx p{margin:0 0 10px;font-family:"EB Garamond",Georgia,serif;font-size:19px;line-height:1.4}
-.jn .bx .k{margin-bottom:4px}.jn .go:disabled{opacity:.85}
+/* two tabs: the Quran, and Jamila's Lantern in full (shown from Rajab to 3 Shawwal) */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;background:var(--sheet);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;max-width:300px;height:60px;border:0;background:none;color:var(--soft);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs button[aria-current=page]{color:var(--acc)}
+.tabs i{font-style:normal;font-size:21px;line-height:26px;height:26px;position:relative}.tabs img{width:28px;height:28px;border-radius:50%;display:block;margin-top:-1px}
+.tabs button:not([aria-current=page]) i{opacity:.75}
+.tabs .new::after{content:"";position:absolute;top:-2px;right:-7px;width:9px;height:9px;border-radius:50%;background:#e8b64c}
+.jpane{position:fixed;inset:0 0 calc(60px + env(safe-area-inset-bottom)) 0;z-index:9;background:#123b34;padding-top:env(safe-area-inset-top)}
+.jpane iframe{width:100%;height:100%;border:0;display:block}
+.jpane p{color:#f6efe0;text-align:center;padding:30vh 24px 0;margin:0}
+body.tabbed{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.tabbed .toast{bottom:calc(76px + env(safe-area-inset-bottom))}body.injam{overflow:hidden}
 .tiles{display:flex;gap:10px;margin:14px 0 4px}
 .tiles>*{flex:1;border-radius:calc(var(--r) * .8);padding:12px 10px;background:var(--card2);border:1px solid var(--line);text-align:start;font-size:12px;color:var(--soft);line-height:1.3}
 .tiles button{font:inherit;color:var(--soft);cursor:pointer}
@@ -247,8 +247,6 @@ footer .link{font-size:12px;color:var(--soft)}
     <button class="go" id="mGo">Begin</button>
   </section>
 
-  <button class="jam" id="jam" hidden></button>
-
   <div id="mSub"></div>
   <div class="pbar"><i id="mBar"></i></div>
   <div class="links"><button class="ghost" id="mySurahs">My surahs</button><button class="ghost" id="myRef"><span style="color:var(--acc)">♡</span> Reflections</button></div>
@@ -257,6 +255,9 @@ footer .link{font-size:12px;color:var(--soft)}
 <footer class="wrap">
   <button class="link" id="cloud">☁️ Cloud save</button> · <a class="link" href="/quran/privacy/">Privacy</a><input type="file" id="impf" accept="application/json" hidden>
 </footer>
+
+<div class="jpane" id="jpane" hidden></div>
+<nav class="tabs" id="tabs" aria-label="Sections" hidden><button data-tab="quran" aria-current="page"><i>📖</i>My Quran</button><button data-tab="jamila"><i id="jdot"><img src="/lantern/jamila-192.png" alt=""></i>Jamila</button></nav>
 
 <div id="lesson" hidden>
   <div class="lt"><button id="lx" aria-label="Close lesson">✕</button><div class="pbar"><i id="lbar"></i></div></div>
@@ -512,31 +513,31 @@ function reviewPick(){const c=Object.keys(st.mem).map(Number).filter(n=>known(n)
   c.sort((a,b)=>(st.mem[a].r||'')<(st.mem[b].r||'')?-1:(st.mem[a].r||'')>(st.mem[b].r||'')?1:a-b);return c[0]}
 const segTxt=seg=>seg.map(([s,a,b])=>`${M(s)[1]} ${a===1&&b===M(s)[4]?'(whole surah)':a===b?a:a+' to '+b}`).join(', ');
 
-/* ---------- Jamila's note: the Lantern inside My Quran (Rajab to 3 Shawwal, hidden the rest of the year) ----------
-   Cards come from /lantern/cards.js and the lit and done days live in the Lantern's own 'lantern.v1', so both places always agree.
-   Everything stays on the phone. The daily nudge is offered only on the Lantern's own page. */
-let jamCards=null;
-const jamSt=()=>{let s={};try{s=JSON.parse(localStorage.getItem('lantern.v1'))||{}}catch(e){}s.lit=s.lit||{};s.did=s.did||{};return s};
-function jamDay(){try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}),h=d=>{const p={};f.formatToParts(d).forEach(x=>p[x.type]=parseInt(x.value));return p};
-  const d=new Date();d.setHours(12,0,0,0);const H=h(d),until=m=>{const x=new Date(d);for(let i=0;i<200;i++){const y=h(x);if(y.month===m&&y.day===1)return i;x.setDate(x.getDate()+1)}return 0};
-  const C=jamCards&&(jamCards.cards[H.month]||[])[H.day-1];if(!C)return null;
-  const n=until(H.month<9?9:10),line=H.month<9?`${n} day${n===1?'':'s'} to Ramadan`:H.month===9?`${n} day${n===1?'':'s'} to Eid`:'Eid Mubarak';
-  return {C,k:H.year+'-'+H.month+'-'+H.day,date:`${jamCards.months[H.month].name} ${H.day}`,line}}catch(e){return null}}
-function drawJam(){const j=jamDay(),b=$('#jam');b.hidden=!j;if(!j)return;const lit=!!jamSt().lit[j.k];
-  b.innerHTML=`<img src="/lantern/jamila-192.png" alt=""><span><small>Today's note from Jamila</small><b>${esc(j.C.t)}</b><small>${esc(j.date)} · ${esc(j.line)}</small></span><em class="${lit?'':'off'}" aria-label="${lit?'Lantern lit':'Lantern not lit yet'}">🏮</em>`}
-function jamSheet(){const j=jamDay();if(!j)return;const C=j.C,sh=document.createElement('div');sh.className='sheet';
-  const put=f=>{const s=jamSt();f(s);try{localStorage.setItem('lantern.v1',JSON.stringify(s))}catch(e){}draw();drawJam()};
-  const draw=()=>{const s=jamSt(),did=!!s.did[j.k],lit=!!s.lit[j.k];sh.innerHTML=`<div class="jn"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h3 style="margin:0">${esc(C.t)}</h3><div class="hint" style="margin:0">${esc(j.date)} · ${esc(j.line)}</div></div><button class="go" data-x style="padding:8px 16px;min-height:0">Close</button></div>
-   <p class="jar">${esc(C.ar)}</p><p class="en">${esc(C.en)}</p><p class="src">${esc(C.src.replace(/^Quran, /,''))}</p>
-   <div class="bx"><div class="k">Try this today</div><p>${esc(C.do)}</p><button class="ghost" data-did aria-pressed="${did}">${did?'Done ✓':"I'll try"}</button></div>
-   <div class="bx"><div class="k">Pray with Jamila</div><p>${esc(C.dua)}</p><button class="go" data-lit ${lit?'disabled':''}>${lit?'🏮 Lit. Ameen.':'🤲 Ameen'}</button></div>
-   <p class="hint" style="text-align:center;margin-top:14px"><a class="link" href="/lantern/">See all your lanterns</a></p></div>`};
-  draw();document.body.append(sh);
-  sh.onclick=e=>{if(e.target===sh||e.target.closest('[data-x]')){sh.remove();return}
-    if(e.target.closest('[data-did]'))put(s=>{s.did[j.k]=!s.did[j.k]});
-    if(e.target.closest('[data-lit]'))put(s=>{s.lit[j.k]=true})}}
-{const s=document.createElement('script');s.src='/lantern/cards.js';s.onload=()=>{jamCards=window.LANTERN;drawJam()};document.head.append(s)}
-$('#jam').onclick=jamSheet;document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawJam()});
+/* ---------- Jamila's tab: the whole Lantern page (/lantern/?in=quran) inside My Quran, Rajab to 3 Shawwal ----------
+   It is the real page, so her voice, the palm, the moon and the month of lanterns all work, and both places share 'lantern.v1'.
+   A gold dot shows until today's lantern is lit. Her voice stops when the reader goes back to the Quran, and recitation stops when she opens. */
+function jamKey(){try{const p={};new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(new Date().setHours(12,0,0,0))).forEach(x=>p[x.type]=parseInt(x.value));
+  return p.month>=7&&(p.month<10||(p.month===10&&p.day<=3))?p.year+'-'+p.month+'-'+p.day:null}catch(e){return null}}
+function drawTabs(){const k=jamKey();$('#tabs').hidden=!k;document.body.classList.toggle('tabbed',!!k);if(!k)return;
+  let lit=false;try{lit=!!((JSON.parse(localStorage.getItem('lantern.v1'))||{}).lit||{})[k]}catch(e){}$('#jdot').classList.toggle('new',!lit)}
+let jFrame=null,jDay=null;
+const jWin=()=>{try{return jFrame&&jFrame.contentWindow}catch(e){return null}};
+function showTab(t){const on=t==='jamila',pane=$('#jpane');
+  $$('#tabs button').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  pane.hidden=!on;document.body.classList.toggle('injam',on);
+  if(!on){try{jWin().jamilaHush()}catch(e){}drawTabs();return}
+  stopList();
+  if(jFrame&&jDay===jamKey()){try{jWin().jamilaHello()}catch(e){}return}
+  jDay=jamKey();pane.innerHTML='';jFrame=document.createElement('iframe');jFrame.title="Jamila's Lantern";jFrame.allow='autoplay; web-share; clipboard-write';jFrame.src='/lantern/?in=quran';
+  jFrame.onload=()=>{let ok=false;try{ok=!!jWin().jamilaHello}catch(e){}if(!ok){jFrame=null;pane.innerHTML='<p>Jamila needs the internet to visit. Please try again when you are connected.</p>';return}if(!pane.hidden)jWin().jamilaHello()};
+  pane.append(jFrame)}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b||b.hasAttribute('aria-current'))return;
+  if(b.dataset.tab==='jamila'){history.pushState({jamila:1},'');showTab('jamila')}else if(history.state&&history.state.jamila)history.back();else showTab('quran')};
+addEventListener('popstate',()=>showTab(history.state&&history.state.jamila?'jamila':'quran'));
+if(history.state&&history.state.jamila)history.replaceState(null,'');
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawTabs();else try{jWin().jamilaHush()}catch(e){}});
+addEventListener('storage',e=>{if(e.key==='lantern.v1')drawTabs()});/* she writes from inside the tab */
+drawTabs();
 
 function drawHome(){$('#hac').innerHTML=audioControls();
   const s=liveStreak(),t=today(),doneToday=!!st.days[t];
