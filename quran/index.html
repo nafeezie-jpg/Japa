@@ -208,6 +208,10 @@ footer .link{font-size:12px;color:var(--soft)}
 .reps i.on{background:var(--acc)}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.lb.pg{padding:0;max-width:none;overflow:hidden;display:flex;flex-direction:column;background:var(--page);color:var(--pageink)}
+.lph{background:var(--bg);color:var(--ink);padding:2px max(4vw,18px) 8px;flex:none}.lph>div{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:10px}.lph b{font-family:var(--title);font-weight:var(--tw);font-size:21px;line-height:1.2}.lph small{display:block;color:var(--soft);font-size:13px;line-height:20px;min-height:20px}.lph .nm{flex:1}.lph .reps{margin:0}.lph button{border:0;background:var(--chip);color:var(--ink);border-radius:12px;min-width:44px;min-height:44px;font-weight:700;font-size:14px}
+#lpp .mpg{overflow:hidden;padding:8px 14px}#lpp .mh{display:none}#lpp i{transition:opacity .25s}#lpp i.off,#lpp .off{opacity:.2}#lpp i.jn{opacity:.55}#lpp.blur i.td{filter:blur(6px)}
+.lrow{display:flex;gap:10px}.lrow>*{flex:1;min-width:0;height:56px}.lb.pg+.lf .go{height:56px;padding-block:0}.lf .lrow .go,.lf .lrow .ghost{width:auto;padding-inline:10px;font-size:16px}
 .amode{text-align:center;font-size:12px;color:var(--soft);min-height:16px}
 #por{background:var(--page);color:var(--pageink);border:var(--pageb);border-radius:calc(var(--r) * .9);padding:12px 12px;box-shadow:var(--shadow);margin-top:6px}
 .pa{border-radius:12px;padding:2px 8px;margin:2px 0;transition:background .3s}
@@ -620,17 +624,20 @@ async function readLesson(){
   if(short){const pool=[...new Set(ay.flatMap(x=>words(x.ar)))];steps.push(...nextWordSteps(short.s,short.a,short.ar,pool,4))}
   start('read',steps,`Lesson ${st.read+1}`,()=>{st.read++});
 }
+/* lessons are drawn on the mushaf page itself (mushaf.js); the list with meanings is one tap away, and the fallback */
+const pagesReady=()=>typeof pagesP==='undefined'?null:Promise.race([pagesP.catch(()=>{}),new Promise(z=>setTimeout(z,4000))]);
+const onPage=s=>!L.list&&typeof lessonPage==='function'&&typeof PAGES!=='undefined'&&PAGES&&(s.type==='reciteAll'||s.type==='portion'&&(s.review||!st.memList));
 async function memLesson(){
-  const n=curMem();if(!n)return;await endsP;await halvesP;await themesP;await tjWait(n);const d=await surah(n),k=known(n);let b=portionEnd(n,k);
+  const n=curMem();if(!n)return;await pagesReady();await endsP;await halvesP;await themesP;await tjWait(n);const d=await surah(n),k=known(n);let b=portionEnd(n,k);
   const ayat=[];for(let a=k+1;a<=b;a++)ayat.push({a,ar:d[a-1][0],en:d[a-1][1]});
   const moreOf=()=>{if(isEnd(n,b))return[];const m=[];for(let a=b+1;a<=M(n)[4];a++){m.push({a,en:d[a-1][1]});if(isEnd(n,a)||m.length>=4)break}return m};
   const steps=[{type:'portion',s:n,a:k+1,ayat,join:k>0?{a:k,ar:d[k-1][0]}:null},{type:'pause',s:n,ayat,more:moreOf()}];
   /* the reader can stop at any ayah along the way: the lesson, its quiet moment and what is saved all end there */
-  steps[0].stopAt=x=>{b=x;ayat.length=x-k;steps[1].more=moreOf()};
+  steps[0].stopAt=x=>{b=x;ayat.length=0;for(let a=k+1;a<=b;a++)ayat.push({a,ar:d[a-1][0],en:d[a-1][1]});steps[1].more=moreOf()};
   start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};if(!L.shaky)r.k=Math.max(r.k,b);r.r=today();if(full(n)){st._finished=n;st.cur=null}});
 }
 async function reviewLesson(n,fa,fb){/* fa/fb: a chosen range; otherwise the next chunk of the rotation */
-  await endsP;await tjWait(n);const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=snapEnd(n,a-1,size,k);if(k-b<=2)b=k;if(fa){a=fa;b=Math.min(fb,k)}
+  await pagesReady();await endsP;await tjWait(n);const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=snapEnd(n,a-1,size,k);if(k-b<=2)b=k;if(fa){a=fa;b=Math.min(fb,k)}
   const ayat=[];for(let i=a;i<=b;i++)ayat.push({a:i,ar:d[i-1][0],en:d[i-1][1]});
   start('rev',[{type:'portion',s:n,ayat,join:null,rounds:1,review:true}],M(n)[1],()=>{r.r=today();if(!fa)r.p=b>=k?0:b});
 }
@@ -645,16 +652,18 @@ function nextStep(){L.i++;render()}
 function ayahHtml(w,shown,hidAll){return w.map((x,i)=>i<shown?`<span class="w">${esc(x)}</span>`:i===shown&&!hidAll?`<span class="blank"></span>`:'').join(' ')}
 
 function render(){
-  const s=L.steps[L.i];$('#lbar').style.width=(L.i/L.total*100)+'%';$('#lb').scrollTop=0;
+  const s=L.steps[L.i];$('#lbar').style.width=(L.i/L.total*100)+'%';$('#lb').scrollTop=0;$('#lb').classList.remove('pg');
   if(!s)return finish();
+  if(onPage(s))return lessonPage(s);
   const ref=`<div class="ref">${esc(M(s.s)[1])} · ayah ${s.a}</div>`;
   if(s.type==='portion'){
     surahAudio(s.s).catch(()=>{});const R=s.review?1:(s.rounds||reps());let round=s.round||0,playing=false;portionPlaying=false;
     const lbl=()=>round>=R?'Extra round':R>1?`Round ${round+1} of ${R}`:'Playing';const all=[...(s.join?[{...s.join,j:1}]:[]),...s.ayat];
     $('#lb').innerHTML=`<div class="q">${s.review?'Keep it warm: recite along from memory':`Today's portion: recite along, ${R===1?'once':R+' times'}`}</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}${s.join?` · starting from ayah ${s.join.a} so it joins on`:''}</div>
-      <div class="amode" id="amode"></div><div class="reps" id="rounds">${[...Array(R).keys()].map(i=>`<i class="${i<round?'on':''}"></i>`).join('')}</div>
+      ${s.review||L.list?'':'<div style="text-align:center;margin:6px 0"><button class="ghost" id="tpg">📖 Mushaf page</button></div>'}<div class="amode" id="amode"></div><div class="reps" id="rounds">${[...Array(R).keys()].map(i=>`<i class="${i<round?'on':''}"></i>`).join('')}</div>
       ${s.review?'<div style="text-align:center;margin-bottom:6px"><button class="ghost" id="tx">👁 Show the text</button></div>':''}<div id="por" class="${s.review?'noen hidetext':''}">${all.map((x,i)=>`<div class="pa${x.j?' pj':''}" data-i="${i}"><div class="ayah qr">${arOf(s.s,x.a,x.ar)} <span class="an">﴿${arNum(x.a)}﴾</span></div>${x.j?'':`<div class="en pe">${esc(x.en)}</div>`}</div>`).join('')}</div>
       <div style="text-align:center">${s.review?'':'<button class="link" id="tm">Hide the meaning</button>'}</div>${tjKeyHtml()}`;
+    if($('#tpg'))$('#tpg').onclick=()=>{stopList();portionPlaying=false;delete st.memList;save();render()};
     if($('#tx'))$('#tx').onclick=()=>{const h=$('#por').classList.toggle('hidetext');$('#tx').textContent=h?'👁 Show the text':'🙈 Hide the text'};
     if($('#tm'))$('#tm').onclick=()=>{const h=$('#por').classList.toggle('noen');$('#tm').textContent=h?'Show the meaning':'Hide the meaning'};
     /* furthest ayah recited in this lesson, offered as a stopping place until the whole portion has been recited once */

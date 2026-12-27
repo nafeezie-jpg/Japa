@@ -16,8 +16,8 @@ const pagesP=edition(colour).catch(()=>{colour=!colour;return edition(colour)}).
 /* change edition and stay on the same ayah */
 async function setColour(c){if(c===colour||!PAGES)return;let e;try{e=await edition(c)}catch(x){return}const at=sel||ayatOn(page)[0].join(':');colour=c;PAGES=e.j;PG=e.g;page=PG[at];st.page=page;save();if(reading)place();redrawPages(true)}
 window.tajweedChanged=()=>setColour(tjOn());
-let toldOff=false;function noColour(){setColour(false);if(!toldOff){toldOff=true;toast('Tajweed colours need the internet. Showing the plain mushaf.')}}
-addEventListener('online',()=>{if(tjOn()&&!colour)setColour(true)});
+let toldOff=false;function noColour(){if(!toldOff){toldOff=true;toast('Tajweed colours need the internet. Showing the plain mushaf.')}return setColour(false)}
+addEventListener('online',()=>{if(tjOn()&&!colour&&!L)setColour(true)});
 const ayatOn=p=>{const o=[],k=new Set();PAGES[p-1].forEach(l=>Array.isArray(l)&&l.forEach(([s,a])=>{if(!k.has(s+':'+a)){k.add(s+':'+a);o.push([s,a])}}));return o};
 /* the surah named at the top of a page: the one its first ayah belongs to */
 const surahOn=p=>ayatOn(p)[0][0];
@@ -27,7 +27,7 @@ const FF={};
 const FOX=/Firefox/.test(navigator.userAgent);/* Firefox reads the colours from a different font format */
 const fam=p=>(colour?'mt':'mu')+p;
 function font(p){const k=fam(p);if(!FF[k]){const f=new FontFace(k,`url(${colour?'https://verses.quran.foundation/fonts/quran/hafs/v4/'+(FOX?'ot-svg/light':'colrv1')+'/woff2':'/quran/data/mushaf'}/p${p}.woff2)`);FF[k]={f,p:f.load().then(()=>{document.fonts.add(f)}).catch(e=>{delete FF[k];throw e})}}return FF[k].p}
-function dropFonts(){for(const k in FF){const n=+k.slice(2);if(n!==1&&Math.abs(n-page)>6){try{document.fonts.delete(FF[k].f)}catch(e){}delete FF[k]}}}
+function dropFonts(){if(L)return;/* a lesson may be using its own pages */for(const k in FF){const n=+k.slice(2);if(n!==1&&Math.abs(n-page)>6){try{document.fonts.delete(FF[k].f)}catch(e){}delete FF[k]}}}
 
 /* ---------- drawing ---------- */
 const themeAt=(s,a)=>themesOf(s).find(g=>a>=g[0]&&a<=g[1]);
@@ -120,3 +120,54 @@ addEventListener('keydown',e=>{if($('#qpane').hidden||!reading||$('.sheet')||!$(
 let rw=0;addEventListener('resize',()=>{if(qp.clientWidth&&qp.clientWidth!==rw){rw=qp.clientWidth;if(!reading)return;place();$$('#qpages .mpg').forEach(fit)}});
 $('#qTr').setAttribute('aria-pressed',!!st.tr);
 pagesP.then(()=>{qp.innerHTML='<div class="mpg"></div>'.repeat(604);rw=qp.clientWidth;font(1).catch(()=>{});font(page).catch(()=>{});drawCont()}).catch(()=>{$('#qlist .list').innerHTML='<li class="hint">The Quran could not load. Check your connection and open the app again.</li>';qp.innerHTML='<div class="mpg"><div class="mw">The Quran could not load. Check your connection and open the app again.</div></div>'});
+
+/* ---------- a lesson on the mushaf page ----------
+   Today's ayat stand out where they sit on the page and the rest is faded. Nothing scrolls: the page is fitted to the space and turns by itself.
+   Tapping an ayah ends the portion there, earlier or later than suggested. */
+const endPage=(s,a)=>a<M(s)[4]?(PAGES[PG[s+':'+(a+1)]-1].flat().some(x=>x&&x[0]===s&&x[1]===a)?PG[s+':'+(a+1)]:PG[s+':'+(a+1)]-1):PAGES.findIndex((L,i)=>i>=PG[s+':'+a]-1&&!(PAGES[i+1]||[]).flat().some(x=>x&&x[0]===s&&x[1]===a))+1;
+function fitWhole(el){const b=el.querySelector('.mls');if(!b)return;b.style.maxWidth='';fit(el);const W=b.clientWidth,f0=parseFloat(b.style.fontSize);let f=f0;
+  while(el.scrollHeight>el.clientHeight+1&&f>11){f*=.97;b.style.fontSize=f+'px';b.style.maxWidth=W*f/f0+'px'}}
+async function lessonPage(s){
+  const lb=$('#lb'),me=L,at=L.i,test=s.type==='reciteAll',n=s.s,first=s.ayat[0].a,here=()=>L===me&&L.i===at&&box.isConnected;
+  const end=()=>s.ayat[s.ayat.length-1].a,all=()=>[...(s.join?[{...s.join,j:1}]:[]),...s.ayat];
+  const p0=PG[n+':'+(s.join?s.join.a:first)],p1=Math.min(endPage(n,end())+(s.stopAt?1:0),endPage(n,M(n)[4]));
+  const R=test||s.review?1:(s.rounds||reps());let round=s.round||0,playing=false;portionPlaying=false;let hide=test||!!s.review;
+  lb.classList.add('pg');
+  lb.innerHTML=`<div class="lph"><div><span class="nm"><b id="lpt"></b><small id="lps"></small></span><span class="reps" id="rounds">${test?'':[...Array(R).keys()].map(()=>'<i></i>').join('')}</span>${test?'':s.review?'<button id="lpe" aria-label="Show or hide the text">👁</button>':'<button id="lpe" aria-label="Show the meaning">EN</button>'}</div></div><div class="qpages" id="lpp">${Array(p1-p0+1).fill('<div class="mpg"></div>').join('')}</div>`;
+  const box=$('#lpp'),turn=(p,smooth)=>{s.pg=p;box.scrollTo({left:-(p-p0)*box.clientWidth,behavior:smooth?'smooth':'instant'})};
+  const say=t=>{const x=$('#lps');if(x)x.textContent=t};
+  const rest=()=>say(test?'Recite it from memory':s.review?'Recite along from memory':st.tapped?'':'Tap an ayah to stop there');
+  const paintL=()=>{$('#lpt').textContent=`${M(n)[1]} ${first}${end()>first?' to '+end():''}`;box.classList.toggle('blur',hide);
+    box.querySelectorAll('i[data-k]').forEach(i=>{const[a,b]=i.dataset.k.split(':').map(Number),t=a===n&&b>=first&&b<=end(),j=a===n&&s.join&&b===s.join.a;i.classList.toggle('td',t);i.classList.toggle('jn',!!j);i.classList.toggle('off',!t&&!j)})};
+  const mark=a=>{box.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));if(a)box.querySelectorAll(`[data-k="${n}:${a}"]`).forEach(x=>x.classList.add('on'))};
+  const halt=()=>{stopList();playing=false;portionPlaying=false;mark()};
+  const dots=()=>$$('#rounds i').forEach((x,i)=>x.classList.toggle('on',i<round));
+  const idle=()=>{dots();rest();
+    if(test){foot(hide?'<button class="go" id="c">Reveal and check</button>':'<div class="lrow"><button class="go red" id="no">Still shaky</button><button class="go green" id="yes">I got it</button></div>');
+      if(hide)$('#c').onclick=()=>{hide=false;paintL();idle();say('How did it go?')};
+      else{$('#yes').onclick=()=>{sfx.right();nextStep()};$('#no').onclick=()=>{L.mistakes++;toast('No problem. Tomorrow starts with it again.');L.shaky=1;nextStep()}}return}
+    if(round>=R){say('Mashallah!');foot(s.review?'<button class="go green" id="fin">Finish</button>':'<div class="lrow"><button class="ghost" id="pr">▶ Again</button><button class="ghost" id="tst">Test me</button><button class="go green" id="fin">Finish</button></div>','ok');
+      if($('#tst'))$('#tst').onclick=()=>{halt();L.steps.splice(L.i+1,0,{type:'reciteAll',s:n,ayat:s.ayat});L.total++;nextStep()}}
+    else{const r=s.reach||0,done=s.stopAt&&(round>0||r>=end()),stop=s.stopAt&&!done&&r>=first;
+      foot(`<div class="lrow"><button class="go" id="pr">▶ ${R>1?`Round ${round+1} of ${R}`:'Play and recite along'}</button>${done?'<button class="go green" id="fin">Finish</button>':stop?`<button class="ghost" id="fin">Stop at ayah ${r}</button>`:''}</div>`);
+      if(stop)$('#fin').onclick=()=>{halt();s.stopAt(r);nextStep()}}
+    if($('#fin')&&!$('#fin').onclick)$('#fin').onclick=()=>{halt();nextStep()};if($('#pr'))$('#pr').onclick=go};
+  const count=()=>{halt();round++;s.round=round;if(round>=R)sfx.right();idle()};
+  const go=()=>{if(playing)return;playing=true;portionPlaying=true;const A=all();
+    foot(`<div class="lrow"><button class="ghost" id="pz">⏸ Pause</button><button class="ghost" id="cnt">${R>1?'I finished this round':'I recited it all'}</button></div>`);
+    $('#pz').onclick=()=>{halt();idle()};$('#cnt').onclick=count;
+    playList(A.map(x=>({s:n,a:x.a})),i=>{const x=A[i];if(!x||!here())return;mark(x.a);say(`Ayah ${x.a}`);const p=PG[n+':'+x.a];if(p!==s.pg)turn(p,true);if(!x.j)s.reach=Math.max(s.reach||0,x.a)},ok=>{if(!here())return;
+      if(ok)count();else{halt();idle();say('The recitation could not play. Recite it yourself.');foot('<button class="go" id="pr">I recited it</button>');$('#pr').onclick=count}})};
+  if($('#lpe'))$('#lpe').onclick=()=>{if(s.review){hide=!hide;paintL();return}halt();st.memList=true;save();render()};
+  box.onclick=e=>{const i=e.target.closest('i[data-k]');if(!i||!s.stopAt)return;const[a,b]=i.dataset.k.split(':').map(Number);if(a!==n||b<first)return;
+    const was=end();halt();st.tapped=1;save();s.stopAt(b);if(b>was){s.round=round=0;s.pg=PG[n+':'+b];render();return}paintL();idle()};
+  let sc;box.onscroll=()=>{clearTimeout(sc);sc=setTimeout(()=>{if(here())s.pg=p0+Math.round(-box.scrollLeft/box.clientWidth)},120)};
+  surahAudio(n).catch(()=>{});paintL();idle();
+  try{
+    await Promise.race([Promise.all([font(1),...Array(p1-p0+1).fill(0).map((_,i)=>font(p0+i))]),new Promise((_,x)=>setTimeout(()=>x(1),9000))]);if(!here())return;
+    [...box.children].forEach((el,i)=>{const p=p0+i,P=PAGES[p-1];if(![...document.fonts].some(f=>f.family.replace(/"/g,'')===fam(p)&&f.status==='loaded'))throw 0;
+      el.innerHTML=`<div class="mls${P.length<15?' few':''}" style="font-family:${fam(p)}">${P.map(l=>lineHtml(l,p)).join('')}</div>`;
+      let cur=ayatOn(p)[0][0];[...el.firstChild.children].forEach((c,j)=>{if(typeof P[j]==='number'&&P[j]>0)cur=P[j];if(typeof P[j]==='number'&&cur!==n)c.classList.add('off')});fitWhole(el)});
+    paintL();turn(s.pg||PG[n+':'+first]);
+    let h=box.clientHeight,w=box.clientWidth;new ResizeObserver((_,o)=>{if(!here()){o.disconnect();return}if(box.clientHeight===h&&box.clientWidth===w)return;h=box.clientHeight;w=box.clientWidth;[...box.children].forEach(fitWhole);turn(s.pg)}).observe(box)
+  }catch(e){if(!here())return;halt();if(colour){await noColour();if(!here())return}else me.list=1;if(colour)me.list=1;render()}}
