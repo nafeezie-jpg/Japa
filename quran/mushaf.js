@@ -1,42 +1,55 @@
 /* The Quran tab: the 604 pages of the Madinah mushaf, line for line as printed.
    data/mushaf/pages.json: per page, its lines. A number above 0 is a surah heading, 0 is the basmala, and a list is a line of [surah, ayah, "word|word"].
-   Every word is one glyph group in that page's own King Fahd Complex font (data/mushaf/pN.woff2, free to use and share, never to be changed or sold). */
+   Every word is one glyph group in that page's own font. Two editions, each with its own page and line breaks:
+   - tajweed (default): pages-tajweed.json with the QCF V4 colour fonts, loaded from Quran Foundation's documented address. Allowed with an active Developer Console
+     account and a credit in the app; the files may not be offered separately, so they are not kept in this repository.
+   - plain: pages.json with the King Fahd Complex QCF V1 fonts in data/mushaf/pN.woff2 (free to use and share, never to be changed or sold). Used when tajweed is off,
+     or when the colour fonts cannot be reached. */
 const JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
 const juzOf=p=>JUZ.filter(x=>x<=p).length;
 const OFTEN=[[67,1,'Al-Mulk'],[36,1,'Ya-Sin'],[18,1,'Al-Kahf'],[2,255,'Ayat al-Kursi'],[55,1,'Ar-Rahman'],[56,1,"Al-Waqi'ah"],[32,1,'As-Sajdah']];
 let PAGES=null,PG={},page=Math.min(604,Math.max(1,st.page||1)),sel=null,qPlaying=false;
 const qp=$('#qpages');
-const pagesP=fetch('/quran/data/mushaf/pages.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{PAGES=j;j.forEach((L,i)=>L.forEach(l=>Array.isArray(l)&&l.forEach(([s,a])=>{PG[s+':'+a]=PG[s+':'+a]||i+1})))});
+let colour=tjOn();const ED={};
+const edition=c=>ED[c]=ED[c]||fetch('/quran/data/mushaf/pages'+(c?'-tajweed':'')+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const g={};j.forEach((L,i)=>L.forEach(l=>Array.isArray(l)&&l.forEach(([s,a])=>{g[s+':'+a]=g[s+':'+a]||i+1})));return{j,g}}).catch(e=>{delete ED[c];throw e});
+const pagesP=edition(colour).catch(()=>{colour=!colour;return edition(colour)}).then(e=>{PAGES=e.j;PG=e.g});
+/* change edition and stay on the same ayah */
+async function setColour(c){if(c===colour||!PAGES)return;let e;try{e=await edition(c)}catch(x){return}const at=sel||ayatOn(page)[0].join(':');colour=c;PAGES=e.j;PG=e.g;page=PG[at];st.page=page;save();if(reading)place();redrawPages(true)}
+window.tajweedChanged=()=>setColour(tjOn());
+let toldOff=false;function noColour(){setColour(false);if(!toldOff){toldOff=true;toast('Tajweed colours need the internet. Showing the plain mushaf.')}}
+addEventListener('online',()=>{if(tjOn()&&!colour)setColour(true)});
 const ayatOn=p=>{const o=[],k=new Set();PAGES[p-1].forEach(l=>Array.isArray(l)&&l.forEach(([s,a])=>{if(!k.has(s+':'+a)){k.add(s+':'+a);o.push([s,a])}}));return o};
 /* the surah named at the top of a page: the one its first ayah belongs to */
 const surahOn=p=>ayatOn(p)[0][0];
 
 /* ---------- page fonts, loaded as pages come near ---------- */
 const FF={};
-function font(p){if(!FF[p]){const f=new FontFace('mu'+p,`url(/quran/data/mushaf/p${p}.woff2)`);FF[p]={f,p:f.load().then(()=>{document.fonts.add(f)}).catch(e=>{delete FF[p];throw e})}}return FF[p].p}
-function dropFonts(){for(const k in FF){const n=+k;if(n!==1&&Math.abs(n-page)>6){try{document.fonts.delete(FF[k].f)}catch(e){}delete FF[k]}}}
+const FOX=/Firefox/.test(navigator.userAgent);/* Firefox reads the colours from a different font format */
+const fam=p=>(colour?'mt':'mu')+p;
+function font(p){const k=fam(p);if(!FF[k]){const f=new FontFace(k,`url(${colour?'https://verses.quran.foundation/fonts/quran/hafs/v4/'+(FOX?'ot-svg/light':'colrv1')+'/woff2':'/quran/data/mushaf'}/p${p}.woff2)`);FF[k]={f,p:f.load().then(()=>{document.fonts.add(f)}).catch(e=>{delete FF[k];throw e})}}return FF[k].p}
+function dropFonts(){for(const k in FF){const n=+k.slice(2);if(n!==1&&Math.abs(n-page)>6){try{document.fonts.delete(FF[k].f)}catch(e){}delete FF[k]}}}
 
 /* ---------- drawing ---------- */
 const themeAt=(s,a)=>themesOf(s).find(g=>a>=g[0]&&a<=g[1]);
 const hasRefl=(s,g)=>(st.reflections||[]).some(r=>r.s===s&&(r.b||r.a)>=g[0]&&r.a<=g[1]);
 function lineHtml(l,p){
-  if(l===0)return`<div class="ml mb" style="font-family:mu1">${PAGES[0].flat().find(x=>x[0]===1&&x[1]===1)[2].split('|').map(w=>`<i>${w.split(' ')[0]}</i>`).join('')}</div>`;
+  if(l===0)return`<div class="ml mb" style="font-family:${fam(1)}">${PAGES[0].flat().find(x=>x[0]===1&&x[1]===1)[2].split('|').map(w=>`<i>${w.split(' ')[0]}</i>`).join('')}</div>`;
   if(!Array.isArray(l))return`<div class="ms"><span class="qr">سُورَةُ ${esc(M(l)[3])}</span></div>`;
   let hearts='';
   const w=l.map(([s,a,t])=>{const g=themeAt(s,a);if(g&&g[1]===a&&lastLine(p,s,a)===l)hearts=`<button class="mh" data-heart="${s}:${a}" aria-label="Reflect on ${esc(M(s)[1])} ${g[0]} to ${g[1]}">${hasRefl(s,g)?'♥':'♡'}</button>`;return t.split('|').map(x=>`<i data-k="${s}:${a}">${x}</i>`).join('')}).join('');
   return`<div class="ml">${w}${hearts}</div>`}
 const lastLine=(p,s,a)=>PAGES[p-1].filter(l=>Array.isArray(l)&&l.some(x=>x[0]===s&&x[1]===a)).pop();
-async function fill(p){const el=qp.children[p-1];if(!el||el.dataset.v===String(!!st.tr))return;const v=String(!!st.tr);el.dataset.v=v;
+async function fill(p){const el=qp.children[p-1],v=`${!!st.tr} ${colour}`;if(!el||el.dataset.v===v)return;const c=colour;el.dataset.v=v;
   const top=`<div class="mt"><span class="qr">${esc(M(surahOn(p))[3])}</span><span class="qr">الجزء ${arNum(juzOf(p))}</span></div>`,num=`<div class="mn">${arNum(p)}</div>`;
   try{
-    if(st.tr){const A=ayatOn(p),D={};for(const[s]of A)D[s]=D[s]||await surah(s);if(el.dataset.v!==v)return;
+    if(st.tr){const A=ayatOn(p),D={};for(const[s]of A)if(!D[s]){D[s]=await surah(s);await tjWait(s)}if(el.dataset.v!==v)return;
       el.innerHTML=top+A.map(([s,a])=>`${a===1?`<div class="ms"><span class="qr">سُورَةُ ${esc(M(s)[3])}</span></div>`:''}<div class="mv" data-k="${s}:${a}"><div class="ayah qr">${arOf(s,a,D[s][a-1][0])} <span class="an">﴿${arNum(a)}﴾</span></div><p>${esc(D[s][a-1][1])}</p></div>`).join('')+num}
     else{await Promise.all([font(p),font(1),themesP]);if(el.dataset.v!==v)return;
       /* the glyph codes mean nothing in any other font, so a page is never drawn without its own */
-      if(![...document.fonts].some(f=>f.family.replace(/"/g,'')==='mu'+p&&f.status==='loaded'))throw 0;
-      el.innerHTML=top+`<div class="mls${PAGES[p-1].length<15?' few':''}" style="font-family:mu${p}">${PAGES[p-1].map(l=>lineHtml(l,p)).join('')}</div>`+num;fit(el)}
+      if(![...document.fonts].some(f=>f.family.replace(/"/g,'')===fam(p)&&f.status==='loaded'))throw 0;
+      el.innerHTML=top+`<div class="mls${PAGES[p-1].length<15?' few':''}" style="font-family:${fam(p)}">${PAGES[p-1].map(l=>lineHtml(l,p)).join('')}</div>`+num;fit(el)}
     paint()
-  }catch(e){delete el.dataset.v;el.innerHTML='<div class="mw">This page needs the internet the first time.<br><button class="ghost" data-again>Try again</button></div>'}}
+  }catch(e){if(c&&!st.tr){if(colour)noColour();return}delete el.dataset.v;el.innerHTML='<div class="mw">This page needs the internet the first time.<br><button class="ghost" data-again>Try again</button></div>'}}
 /* one letter size for the whole page, so the longest line fills the width; short closing lines sit in the middle, as in print */
 function fit(el){const box=el.querySelector('.mls');if(!box)return;const W=box.clientWidth,L=[...box.querySelectorAll('.ml')];if(!W||!L.length)return;
   box.style.fontSize='20px';const need=L.map(l=>[...l.querySelectorAll('i')].reduce((t,i)=>t+i.getBoundingClientRect().width,0)+(l.querySelectorAll('i').length-1)*1.5),mx=Math.max(...need);
@@ -48,7 +61,7 @@ function near(){for(let i=page-1;i<=page+1;i++)if(i>0&&i<605)fill(i);
   $('#qName').textContent=M(surahOn(page))[1];$('#qPg').textContent=`Page ${page} · Juz ${juzOf(page)}`}
 function place(smooth){qp.scrollTo({left:-(page-1)*qp.clientWidth,behavior:smooth?'smooth':'instant'})}
 function goPage(p,k){page=Math.min(604,Math.max(1,p));st.page=page;save();sel=k||null;ayahBar();place();near();paint()}
-function redrawPages(){[...qp.children].forEach(c=>delete c.dataset.v);near()}
+function redrawPages(all){[...qp.children].forEach(c=>{delete c.dataset.v;if(all)c.innerHTML=''});if(reading)near()}
 
 /* ---------- one ayah: its meaning, listening, reflecting ---------- */
 async function ayahBar(){const b=$('#qbar');if(!sel||qPlaying){b.hidden=true;return}const k=sel,[s,a]=k.split(':').map(Number),d=await surah(s).catch(()=>null);if(sel!==k||qPlaying)return;
