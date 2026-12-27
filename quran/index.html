@@ -93,7 +93,13 @@ body.tabbed{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.tabbed 
 .qpane{position:fixed;inset:0 0 calc(60px + env(safe-area-inset-bottom)) 0;z-index:9;background:var(--page);color:var(--pageink);display:flex;flex-direction:column}.qpane[hidden]{display:none}
 .qtop{display:flex;align-items:center;gap:4px;background:var(--bg);color:var(--ink);padding:calc(6px + env(safe-area-inset-top)) 8px 6px 14px}
 .qtop button{border:0;background:none;color:var(--ink);min-width:44px;min-height:44px;font-size:16px;border-radius:12px}
-#qIdx{flex:1;text-align:start;padding:0;line-height:1.2}#qIdx b{font-family:var(--title);font-weight:var(--tw);font-size:22px}#qIdx i{font-style:normal;color:var(--acc);font-size:13px}#qIdx small{display:block;color:var(--soft);font-size:12px}
+#qIdx{flex:1;text-align:start;padding:0;line-height:1.2;display:flex;align-items:center;gap:10px}#qIdx>span:first-child{font-size:30px;color:var(--acc);line-height:1}#qIdx b{font-family:var(--title);font-weight:var(--tw);font-size:22px}
+.qlist{position:absolute;inset:0;z-index:2;overflow-y:auto;background:var(--bg);color:var(--ink);padding:calc(14px + env(safe-area-inset-top)) max(4vw,18px) 24px}.qlist[hidden]{display:none}.qlist>*{max-width:600px;margin-inline:auto}
+.qlh{display:flex;justify-content:space-between;align-items:center}.qlh b{font-family:var(--title);font-weight:var(--tw);font-size:28px}.qlh button{border:0;background:var(--chip);color:var(--ink);width:44px;height:44px;border-radius:50%;font-size:18px}
+.qcont{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:18px;padding:12px 16px;margin:10px auto 6px}.qcont small{display:block;color:var(--acc);font-size:13px;font-weight:600}.qcont b{font-family:var(--title);font-weight:var(--tw);font-size:22px}.qcont span{color:var(--soft);font-size:14px;margin-left:8px}
+.qlist .chips{margin:4px calc(-1 * max(4vw,18px)) 8px;max-width:none}.qlist .list{list-style:none;padding:0;margin:0 auto}
+.qr1{display:flex;align-items:center;border-bottom:1px solid var(--line)}.qr1 .go1{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;color:var(--ink);text-align:start;padding:10px 0;min-height:60px}.qr1 .n{width:28px;color:var(--soft);font-size:14px;text-align:center;flex:none}.qr1 .nm{flex:1;font-size:17px}.qr1 .nm small{display:block;color:var(--soft);font-size:13px}.qr1 .qr{font-size:21px;line-height:1.6}
+.qr1 .pl{flex:none;width:48px;height:48px;border:0;background:none;color:var(--acc);font-size:17px}#qIdx small{display:block;color:var(--soft);font-size:12px}
 #qTr[aria-pressed=true]{background:var(--chipon);color:var(--chipink)}#qTr{font-weight:700;font-size:14px}
 .qpages{flex:1;min-height:0;display:flex;direction:rtl;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}.qpages::-webkit-scrollbar{display:none}
 .mpg{flex:none;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;display:flex;flex-direction:column;padding:4px 20px 0;scrollbar-width:none}
@@ -282,7 +288,7 @@ footer .link{font-size:12px;color:var(--soft)}
 </footer>
 
 <div class="jpane" id="jpane" hidden></div>
-<section class="qpane" id="qpane" aria-label="The Quran"><div class="qtop"><button id="qIdx"><b id="qName">My Quran</b> <i>▾</i><small id="qPg"></small></button><button id="qTr" aria-pressed="false" aria-label="Show the translation">EN</button><button id="qPlay" aria-label="Play from here">▶</button><button id="qAud" aria-label="Reciter and speed">🎧</button></div><div class="qpages" id="qpages" tabindex="-1"></div><div class="qbar" id="qbar" hidden></div></section>
+<section class="qpane" id="qpane" aria-label="The Quran"><div class="qlist" id="qlist"></div><div class="qtop"><button id="qIdx" aria-label="Back to the surah list"><span aria-hidden="true">‹</span><span><b id="qName">My Quran</b><small id="qPg"></small></span></button><button id="qTr" aria-pressed="false" aria-label="Show the translation">EN</button><button id="qPlay" aria-label="Play from here">▶</button><button id="qAud" aria-label="Reciter and speed">🎧</button></div><div class="qpages" id="qpages" tabindex="-1"></div><div class="qbar" id="qbar" hidden></div></section>
 <nav class="tabs" id="tabs" aria-label="Sections"><button data-tab="quran" aria-current="page"><i>📖</i>Quran</button><button data-tab="mem"><i>🔥</i>Memorize</button><button data-tab="jamila" hidden><i id="jdot"><img src="/lantern/jamila-192.png" alt=""></i>Jamila</button></nav>
 
 <div id="lesson" hidden>
@@ -548,7 +554,7 @@ function drawTabs(){const k=jamKey();$('[data-tab=jamila]').hidden=!k;if(!k)retu
   let lit=false;try{lit=!!((JSON.parse(localStorage.getItem('lantern.v1'))||{}).lit||{})[k]}catch(e){}$('#jdot').classList.toggle('new',!lit)}
 let jFrame=null,jDay=null;
 const jWin=()=>{try{return jFrame&&jFrame.contentWindow}catch(e){return null}};
-function showTab(t){const on=t==='jamila',pane=$('#jpane');if(t!=='quran'&&window.hush)hush();$('#qpane').hidden=t!=='quran';if(t==='quran'&&window.place)place();
+function showTab(t){const on=t==='jamila',pane=$('#jpane');if(t!=='quran'&&window.hush)hush();$('#qpane').hidden=t!=='quran';if(t==='quran'&&window.qView)qView(!!(history.state&&history.state.pg));
   $$('#tabs button').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   pane.hidden=!on;document.body.classList.toggle('injam',t!=='mem');
   if(!on){try{jWin().jamilaHush()}catch(e){}drawTabs();return}
@@ -557,13 +563,13 @@ function showTab(t){const on=t==='jamila',pane=$('#jpane');if(t!=='quran'&&windo
   jDay=jamKey();pane.innerHTML='';jFrame=document.createElement('iframe');jFrame.title="Jamila's Lantern";jFrame.allow='autoplay; web-share; clipboard-write';jFrame.src='/lantern/?in=quran';
   jFrame.onload=()=>{let ok=false;try{ok=!!jWin().jamilaHello}catch(e){}if(!ok){jFrame=null;pane.innerHTML='<p>Jamila needs the internet to visit. Please try again when you are connected.</p>';return}if(!pane.hidden)jWin().jamilaHello()};
   pane.append(jFrame)}
-$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b||b.hasAttribute('aria-current'))return;
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.hasAttribute('aria-current')){if(b.dataset.tab==='quran'&&history.state&&history.state.pg)history.back();return}
   goTab(b.dataset.tab)};
 /* the Quran tab is home: the phone's back button returns to it from the others */
-function goTab(t){const at=history.state&&history.state.tab;if(t==='quran'){if(at)history.back();else showTab('quran');return}
-  if(at)history.replaceState({tab:t},'');else history.pushState({tab:t},'');showTab(t)}
+function goTab(t){const at=history.state&&history.state.tab;if(t==='quran'){if(at&&window.reading){history.replaceState({pg:1},'');showTab('quran')}else if(at)history.back();else showTab('quran');return}
+  if(history.state&&(at||history.state.pg))history.replaceState({tab:t},'');else history.pushState({tab:t},'');showTab(t)}
 addEventListener('popstate',()=>showTab(history.state&&history.state.tab||'quran'));
-if(history.state&&history.state.tab)history.replaceState(null,'');
+if(history.state&&(history.state.tab||history.state.pg))history.replaceState(null,'');
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawTabs();else try{jWin().jamilaHush()}catch(e){}});
 addEventListener('storage',e=>{if(e.key==='lantern.v1')drawTabs()});/* she writes from inside the tab */
 drawTabs();
