@@ -1,0 +1,102 @@
+/* The Quran tab: the 604 pages of the Madinah mushaf, line for line as printed.
+   data/mushaf/pages.json: per page, its lines. A number above 0 is a surah heading, 0 is the basmala, and a list is a line of [surah, ayah, "word|word"].
+   Every word is one glyph group in that page's own King Fahd Complex font (data/mushaf/pN.woff2, free to use and share, never to be changed or sold). */
+const JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+const juzOf=p=>JUZ.filter(x=>x<=p).length;
+const OFTEN=[[67,1,'Al-Mulk'],[36,1,'Ya-Sin'],[18,1,'Al-Kahf'],[2,255,'Ayat al-Kursi'],[55,1,'Ar-Rahman'],[56,1,"Al-Waqi'ah"],[32,1,'As-Sajdah']];
+let PAGES=null,PG={},page=Math.min(604,Math.max(1,st.page||1)),sel=null,qPlaying=false;
+const qp=$('#qpages');
+const pagesP=fetch('/quran/data/mushaf/pages.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{PAGES=j;j.forEach((L,i)=>L.forEach(l=>Array.isArray(l)&&l.forEach(([s,a])=>{PG[s+':'+a]=PG[s+':'+a]||i+1})))});
+const ayatOn=p=>{const o=[],k=new Set();PAGES[p-1].forEach(l=>Array.isArray(l)&&l.forEach(([s,a])=>{if(!k.has(s+':'+a)){k.add(s+':'+a);o.push([s,a])}}));return o};
+/* the surah named at the top of a page: the one its first ayah belongs to */
+const surahOn=p=>ayatOn(p)[0][0];
+
+/* ---------- page fonts, loaded as pages come near ---------- */
+const FF={};
+function font(p){if(!FF[p]){const f=new FontFace('mu'+p,`url(/quran/data/mushaf/p${p}.woff2)`);FF[p]={f,p:f.load().then(()=>{document.fonts.add(f)}).catch(e=>{delete FF[p];throw e})}}return FF[p].p}
+function dropFonts(){for(const k in FF){const n=+k;if(n!==1&&Math.abs(n-page)>6){try{document.fonts.delete(FF[k].f)}catch(e){}delete FF[k]}}}
+
+/* ---------- drawing ---------- */
+const themeAt=(s,a)=>themesOf(s).find(g=>a>=g[0]&&a<=g[1]);
+const hasRefl=(s,g)=>(st.reflections||[]).some(r=>r.s===s&&(r.b||r.a)>=g[0]&&r.a<=g[1]);
+function lineHtml(l,p){
+  if(l===0)return`<div class="ml mb" style="font-family:mu1">${PAGES[0].flat().find(x=>x[0]===1&&x[1]===1)[2].split('|').map(w=>`<i>${w.split(' ')[0]}</i>`).join('')}</div>`;
+  if(!Array.isArray(l))return`<div class="ms"><span class="qr">سُورَةُ ${esc(M(l)[3])}</span></div>`;
+  let hearts='';
+  const w=l.map(([s,a,t])=>{const g=themeAt(s,a);if(g&&g[1]===a&&lastLine(p,s,a)===l)hearts=`<button class="mh" data-heart="${s}:${a}" aria-label="Reflect on ${esc(M(s)[1])} ${g[0]} to ${g[1]}">${hasRefl(s,g)?'♥':'♡'}</button>`;return t.split('|').map(x=>`<i data-k="${s}:${a}">${x}</i>`).join('')}).join('');
+  return`<div class="ml">${w}${hearts}</div>`}
+const lastLine=(p,s,a)=>PAGES[p-1].filter(l=>Array.isArray(l)&&l.some(x=>x[0]===s&&x[1]===a)).pop();
+async function fill(p){const el=qp.children[p-1];if(!el||el.dataset.v===String(!!st.tr))return;const v=String(!!st.tr);el.dataset.v=v;
+  const top=`<div class="mt"><span class="qr">${esc(M(surahOn(p))[3])}</span><span class="qr">الجزء ${arNum(juzOf(p))}</span></div>`,num=`<div class="mn">${arNum(p)}</div>`;
+  try{
+    if(st.tr){const A=ayatOn(p),D={};for(const[s]of A)D[s]=D[s]||await surah(s);if(el.dataset.v!==v)return;
+      el.innerHTML=top+A.map(([s,a])=>`${a===1?`<div class="ms"><span class="qr">سُورَةُ ${esc(M(s)[3])}</span></div>`:''}<div class="mv" data-k="${s}:${a}"><div class="ayah qr">${arOf(s,a,D[s][a-1][0])} <span class="an">﴿${arNum(a)}﴾</span></div><p>${esc(D[s][a-1][1])}</p></div>`).join('')+num}
+    else{await Promise.all([font(p),font(1),themesP]);if(el.dataset.v!==v)return;
+      /* the glyph codes mean nothing in any other font, so a page is never drawn without its own */
+      if(![...document.fonts].some(f=>f.family.replace(/"/g,'')==='mu'+p&&f.status==='loaded'))throw 0;
+      el.innerHTML=top+`<div class="mls${PAGES[p-1].length<15?' few':''}" style="font-family:mu${p}">${PAGES[p-1].map(l=>lineHtml(l,p)).join('')}</div>`+num;fit(el)}
+    paint()
+  }catch(e){delete el.dataset.v;el.innerHTML='<div class="mw">This page needs the internet the first time.<br><button class="ghost" data-again>Try again</button></div>'}}
+/* one letter size for the whole page, so the longest line fills the width; short closing lines sit in the middle, as in print */
+function fit(el){const box=el.querySelector('.mls');if(!box)return;const W=box.clientWidth,L=[...box.querySelectorAll('.ml')];if(!W||!L.length)return;
+  box.style.fontSize='20px';const need=L.map(l=>[...l.querySelectorAll('i')].reduce((t,i)=>t+i.getBoundingClientRect().width,0)+(l.querySelectorAll('i').length-1)*1.5),mx=Math.max(...need);
+  const few=box.classList.contains('few'),fs=Math.min(20*W/mx*(few?.8:1),box.clientHeight/(few?8:15)/1.6>21?box.clientHeight/(few?8:15)/1.6:99,40);
+  box.style.fontSize=fs+'px';L.forEach((l,i)=>l.classList.toggle('mid',few||l.classList.contains('mb')||need[i]<mx*.82))}
+function paint(){$$('#qpages .on').forEach(x=>x.classList.remove('on'));if(sel)$$(`#qpages [data-k="${sel}"]`).forEach(x=>x.classList.add('on'))}
+function near(){for(let i=page-1;i<=page+1;i++)if(i>0&&i<605)fill(i);
+  [...qp.children].forEach((c,i)=>{if(c.dataset.v&&Math.abs(i+1-page)>3){c.innerHTML='';delete c.dataset.v}});dropFonts();if(page<603&&!st.tr)font(page+2).catch(()=>{});
+  $('#qName').textContent=M(surahOn(page))[1];$('#qPg').textContent=`Page ${page} · Juz ${juzOf(page)}`}
+function place(smooth){qp.scrollTo({left:-(page-1)*qp.clientWidth,behavior:smooth?'smooth':'instant'})}
+function goPage(p,k){page=Math.min(604,Math.max(1,p));st.page=page;save();sel=k||null;ayahBar();place();near();paint()}
+function redrawPages(){[...qp.children].forEach(c=>delete c.dataset.v);near()}
+
+/* ---------- one ayah: its meaning, listening, reflecting ---------- */
+async function ayahBar(){const b=$('#qbar');if(!sel||qPlaying){b.hidden=true;return}const k=sel,[s,a]=k.split(':').map(Number),d=await surah(s).catch(()=>null);if(sel!==k||qPlaying)return;
+  b.innerHTML=`<div class="qbh"><b>${esc(M(s)[1])} ${a}</b><button data-x aria-label="Close">✕</button></div><p>${d?esc(d[a-1][1]):''}</p><div class="qbb"><button class="ghost" data-lis>▶ Listen</button><button class="ghost" data-refl>♡ Reflect</button><button class="ghost" data-mem>Memorize</button></div>`;b.hidden=false}
+$('#qbar').onclick=e=>{const[s,a]=(sel||'1:1').split(':').map(Number);
+  if(e.target.closest('[data-x]')){sel=null;ayahBar();paint()}
+  if(e.target.closest('[data-lis]'))listen(s,a);
+  if(e.target.closest('[data-refl]'))reflectOn(s,a);
+  if(e.target.closest('[data-mem]')){if(full(s)){toast(`You already carry ${M(s)[1]}.`);return}st.cur=s;save();drawHome();goTab('mem');toast(`${M(s)[1]} is your next portion.`)}};
+async function reflectOn(s,a){await themesP;const g=themeAt(s,a),sh=document.createElement('div');sh.className='sheet';
+  const draw=()=>{const R=(st.reflections||[]).filter(r=>r.s===s&&(r.b||r.a)>=g[0]&&r.a<=g[1]);
+    sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="ref" style="margin:0">${esc(M(s)[1])} · ${g[1]>g[0]?`ayat ${g[0]} to ${g[1]}`:`ayah ${g[0]}`}</div><button class="go" data-ok style="padding:8px 16px;min-height:0">Done</button></div>
+      <div class="pq" style="margin:14px 0">${esc(g[2])}</div>${R.map(r=>`<div class="mgr">${r.q!==g[2]?`<div class="rq">${esc(r.q)}</div>`:''}<p>${esc(r.x)}</p><div class="ref" style="margin:0">${esc(r.d)}</div></div>`).join('')}
+      <textarea class="rxx" placeholder="Write your reflection or your prayer, if you like."></textarea><button class="go green" data-save style="width:100%;margin-top:10px">Save reflection</button></div>`};
+  draw();document.body.append(sh);
+  sh.onclick=e=>{if(e.target===sh||e.target.closest('[data-ok]')){sh.remove();return}
+    if(e.target.closest('[data-save]')){const x=sh.querySelector('textarea').value.trim();if(!x){toast('Write a few words first.');return}st.reflections.push({s,a:g[0],b:g[1],q:g[2],x,d:today()});save();draw();toast('Saved to your reflections.');redrawPages()}}}
+
+/* ---------- listening: from an ayah onward, turning the pages along, until paused ---------- */
+function listen(s,a){qPlaying=true;$('#qPlay').textContent='⏸';$('#qPlay').setAttribute('aria-label','Pause');$('#qbar').hidden=true;
+  const it=[];for(let i=a;i<=M(s)[4];i++)it.push({s,a:i});surahAudio(s).catch(()=>{});
+  playList(it,i=>{if(!qPlaying)return;sel=s+':'+it[i].a;const p=PG[sel];if(p!==page){page=p;st.page=p;save();place(true);near()}paint();if(st.tr){const e=$(`#qpages [data-k="${sel}"]`);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}},
+    ok=>{if(!qPlaying)return;if(ok&&s<114)return listen(s+1,1);hush();if(!ok)toast('The recitation could not play. Check your connection.')})}
+function hush(){if(!qPlaying)return;qPlaying=false;stopList();$('#qPlay').textContent='▶';$('#qPlay').setAttribute('aria-label','Play from here')}
+$('#qPlay').onclick=()=>{if(qPlaying){hush();return}const A=ayatOn(page),c=sel&&PG[sel]===page?sel.split(':').map(Number):A[0];listen(c[0],c[1])};
+
+/* ---------- finding a place ---------- */
+const plain=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9:\u0621-\u064a]/g,'').replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u');
+function indexSheet(){const sh=document.createElement('div');sh.className='sheet';
+  const row=(go,n,a,b,c)=>`<li class="s" data-go="${go}" role="button" tabindex="0" style="cursor:pointer"><span class="n">${n}</span><span class="nm">${a}<small>${b}</small></span><span class="qr" style="font-size:20px;line-height:1.6">${c}</span></li>`;
+  const list=q=>{const w=plain(q),m=/^(\d+):(\d+)$/.exec(w),n=/^\d+$/.test(w)?+w:0;let h='';
+    if(m&&+m[1]<115&&+m[1]&&+m[2]&&+m[2]<=M(+m[1])[4])return row(`${+m[1]}:${+m[2]}`,+m[1],`${esc(M(+m[1])[1])} ${+m[2]}`,`Page ${PG[+m[1]+':'+ +m[2]]}`,esc(M(+m[1])[3]));
+    if(n&&n<605)h+=row('p'+n,'',`Page ${n}`,esc(M(surahOn(n))[1]),'');if(n&&n<31)h+=row('p'+JUZ[n-1],'',`Juz ${n}`,`Page ${JUZ[n-1]}`,'');
+    return h+META.filter(x=>!w||x[0]===n||(!n&&(plain(x[1]).includes(w)||plain(x[2]).includes(w)||plain(x[3]).includes(w)||OFTEN.some(o=>o[0]===x[0]&&plain(o[2]).includes(w))))).map(x=>row(x[0]+':1',x[0],esc(x[1]),`${esc(x[2])} · ${x[4]} ayat`,esc(x[3]))).join('')||'<p class="hint">Nothing by that name.</p>'};
+  sh.innerHTML=`<div style="height:88vh"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Go to</h3><button class="go" data-ok style="padding:8px 16px;min-height:0">Close</button></div><input class="find" type="search" placeholder="Surah, page, or 2:255" aria-label="Find a surah, page or ayah"><div class="chips">${OFTEN.map(o=>`<button data-go="${o[0]}:${o[1]}">${o[2]}</button>`).join('')}</div><ul class="list">${list('')}</ul></div>`;
+  document.body.append(sh);sh.oninput=e=>{sh.querySelector('.list').innerHTML=list(e.target.value)};
+  const go=e=>{const l=e.target.closest('[data-go]');if(l){const g=l.dataset.go;sh.remove();hush();g[0]==='p'?goPage(+g.slice(1)):goPage(PG[g],/:1$/.test(g)?null:g)}else if(e.target===sh||e.target.closest('[data-ok]'))sh.remove()};sh.onclick=go;sh.onkeydown=e=>{if(e.key==='Enter')go(e)}}
+$('#qIdx').onclick=()=>{if(PAGES)indexSheet()};
+$('#qTr').onclick=()=>{st.tr=!st.tr;save();$('#qTr').setAttribute('aria-pressed',!!st.tr);redrawPages()};
+$('#qAud').onclick=()=>audioSheet();
+
+/* ---------- turning pages ---------- */
+qp.onclick=e=>{if(e.target.closest('[data-again]')){redrawPages();return}
+  const h=e.target.closest('[data-heart]');if(h){const[s,a]=h.dataset.heart.split(':').map(Number);reflectOn(s,a);return}
+  const w=e.target.closest('[data-k]');if(qPlaying){if(w){const[s,a]=w.dataset.k.split(':').map(Number);listen(s,a)}return}
+  sel=w&&w.dataset.k!==sel?w.dataset.k:null;paint();ayahBar()};
+let qt;qp.onscroll=()=>{clearTimeout(qt);qt=setTimeout(()=>{if($('#qpane').hidden||!qp.clientWidth)return;const p=Math.min(604,Math.max(1,Math.round(-qp.scrollLeft/qp.clientWidth)+1));if(p!==page){page=p;st.page=p;save();if(!qPlaying){sel=null;ayahBar()}near()}},110)};
+addEventListener('keydown',e=>{if($('#qpane').hidden||$('.sheet')||!$('#lesson').hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'&&page<604){page++;place(true)}else if(e.key==='ArrowRight'&&page>1){page--;place(true)}else return;st.page=page;save();near()});
+let rw=0;addEventListener('resize',()=>{if(qp.clientWidth&&qp.clientWidth!==rw){rw=qp.clientWidth;place();$$('#qpages .mpg').forEach(fit)}});
+$('#qTr').setAttribute('aria-pressed',!!st.tr);
+pagesP.then(()=>{qp.innerHTML='<div class="mpg"></div>'.repeat(604);rw=qp.clientWidth;place();near()}).catch(()=>{qp.innerHTML='<div class="mpg"><div class="mw">The Quran could not load. Check your connection and open the app again.</div></div>'});

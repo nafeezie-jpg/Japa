@@ -86,10 +86,29 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .jpane iframe{width:100%;height:100%;border:0;display:block}
 .jpane p{color:#f6efe0;text-align:center;padding:30vh 24px 0;margin:0}
 body.tabbed{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.tabbed .toast{bottom:calc(76px + env(safe-area-inset-bottom))}body.injam{overflow:hidden}
-.goto{margin:16px 0 0}.gh{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--soft)}.gh .link{min-height:36px;font-size:14px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px calc(-1 * max(4vw,18px)) 0;padding:0 max(4vw,18px)}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;font:500 18px/1 "EB Garamond",Georgia,serif}
-.pickb{display:block;width:100%;text-align:start;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:16px;padding:14px 16px;margin-top:10px}.pickb b{display:block;font-size:17px}.pickb small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+/* the mushaf */
+.qpane{position:fixed;inset:0 0 calc(60px + env(safe-area-inset-bottom)) 0;z-index:9;background:var(--page);color:var(--pageink);display:flex;flex-direction:column}.qpane[hidden]{display:none}
+.qtop{display:flex;align-items:center;gap:4px;background:var(--bg);color:var(--ink);padding:calc(6px + env(safe-area-inset-top)) 8px 6px 14px}
+.qtop button{border:0;background:none;color:var(--ink);min-width:44px;min-height:44px;font-size:16px;border-radius:12px}
+#qIdx{flex:1;text-align:start;padding:0;line-height:1.2}#qIdx b{font-family:var(--title);font-weight:var(--tw);font-size:22px}#qIdx i{font-style:normal;color:var(--acc);font-size:13px}#qIdx small{display:block;color:var(--soft);font-size:12px}
+#qTr[aria-pressed=true]{background:var(--chipon);color:var(--chipink)}#qTr{font-weight:700;font-size:14px}
+.qpages{flex:1;min-height:0;display:flex;direction:rtl;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}.qpages::-webkit-scrollbar{display:none}
+.mpg{flex:none;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;display:flex;flex-direction:column;padding:4px 20px 0;scrollbar-width:none}
+.mpg>*{width:100%;max-width:620px;margin-inline:auto}
+.mt{display:flex;justify-content:space-between;font-size:14px;color:var(--pagesoft);flex:none}.mt .qr{font-size:14px;line-height:2}
+.mls{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;position:relative}.mls.few{justify-content:center;gap:6px}
+.ml{display:flex;justify-content:space-between;white-space:nowrap;line-height:1.62;position:relative}.ml.mid{justify-content:center;gap:.22em}.ml i{font-style:normal;cursor:pointer;border-radius:4px}
+.ml i.on{background:var(--hl)}.mv.on{background:var(--hl);border-radius:12px}
+.ms{border:1px solid #b9822a;border-radius:6px;box-shadow:inset 0 0 0 2px var(--page),inset 0 0 0 3px #b9822a66;text-align:center;margin:2px 0;flex:none}.ms .qr{font-size:19px;line-height:1.75;color:var(--pageink)}
+.mh{position:absolute;left:-20px;top:50%;transform:translateY(-50%);width:20px;height:40px;border:0;background:none;padding:0;color:#b9822a;font-size:13px;line-height:1}
+.mn{text-align:center;font-size:14px;color:var(--pagesoft);flex:none;padding:2px 0 6px}.mw{margin:auto;text-align:center;color:var(--pagesoft)}.mw button{margin-top:12px;color:inherit}
+.mv{padding:6px 8px;cursor:pointer;direction:ltr}.mv .ayah{direction:rtl;text-align:right;font-size:25px;margin:0;color:var(--pageink)}.mv p{margin:0 0 6px;font:400 18px/1.4 "EB Garamond",Georgia,serif}.mv .an{color:#b9822a}
+.qbar{position:absolute;left:10px;right:10px;bottom:10px;max-width:600px;margin:0 auto;background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:10px 14px 14px;box-shadow:0 10px 30px #0005;max-height:50%;overflow:auto}.qbar[hidden]{display:none}
+.qbh{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--acc)}.qbh button{border:0;background:none;color:var(--soft);min-width:44px;min-height:40px;margin-right:-12px}
+.qbar p{margin:0 0 12px;font:400 19px/1.4 "EB Garamond",Georgia,serif}.qbb{display:flex;gap:8px}.qbb .ghost{flex:1;padding:11px 6px}
+.lt #lau{font-size:19px}
 .find{width:100%;font:inherit;font-size:16px;padding:0 14px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);margin:6px 0 4px}
 .tiles{display:flex;gap:10px;margin:14px 0 4px}.tiles>*{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
 .tiles>*{flex:1;border-radius:calc(var(--r) * .8);padding:12px 10px;background:var(--card2);border:1px solid var(--line);text-align:start;font-size:12px;color:var(--soft);line-height:1.3}
@@ -227,7 +246,7 @@ footer .link{font-size:12px;color:var(--soft)}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:50;max-width:90vw;text-align:center}
 </style>
 </head>
-<body>
+<body class="tabbed injam">
 <script>try{var _t=(JSON.parse(localStorage.getItem('quran.v1'))||{}).theme;document.documentElement.classList.add('t-'+(_t==='b'||_t==='c'?_t:'a'))}catch(e){document.documentElement.classList.add('t-a')}</script>
 <header class="wrap hd">
   <div class="top"><div class="brand">My Quran</div><button class="ico" id="gear" aria-label="Settings">⚙︎</button></div>
@@ -252,8 +271,6 @@ footer .link{font-size:12px;color:var(--soft)}
     <button class="go" id="mGo">Begin</button>
   </section>
 
-  <section class="goto" aria-label="Go to a surah"><div class="gh"><span>Go to a surah</span><button class="link" id="allS">All surahs</button></div><div class="chips" id="chips"></div></section>
-
   <div id="mSub"></div>
   <div class="pbar"><i id="mBar"></i></div>
   <div class="links"><button class="ghost" id="mySurahs">My surahs</button><button class="ghost" id="myRef"><span style="color:var(--acc)">♡</span> Reflections</button></div>
@@ -264,11 +281,11 @@ footer .link{font-size:12px;color:var(--soft)}
 </footer>
 
 <div class="jpane" id="jpane" hidden></div>
-<nav class="tabs" id="tabs" aria-label="Sections" hidden><button data-tab="quran" aria-current="page"><i>📖</i>My Quran</button><button data-tab="jamila"><i id="jdot"><img src="/lantern/jamila-192.png" alt=""></i>Jamila</button></nav>
+<section class="qpane" id="qpane" aria-label="The Quran"><div class="qtop"><button id="qIdx"><b id="qName">My Quran</b> <i>▾</i><small id="qPg"></small></button><button id="qTr" aria-pressed="false" aria-label="Show the translation">EN</button><button id="qPlay" aria-label="Play from here">▶</button><button id="qAud" aria-label="Reciter and speed">🎧</button></div><div class="qpages" id="qpages" tabindex="-1"></div><div class="qbar" id="qbar" hidden></div></section>
+<nav class="tabs" id="tabs" aria-label="Sections"><button data-tab="quran" aria-current="page"><i>📖</i>Quran</button><button data-tab="mem"><i>🔥</i>Memorize</button><button data-tab="jamila" hidden><i id="jdot"><img src="/lantern/jamila-192.png" alt=""></i>Jamila</button></nav>
 
 <div id="lesson" hidden>
-  <div class="lt"><button id="lx" aria-label="Close lesson">✕</button><div class="pbar"><i id="lbar"></i></div></div>
-  <div class="lac" id="lac"></div>
+  <div class="lt"><button id="lx" aria-label="Close lesson">✕</button><div class="pbar"><i id="lbar"></i></div><button id="lau" aria-label="Reciter, speed and repeat">🎧</button></div>
   <div class="lb" id="lb"></div>
   <div class="lf" id="lf"></div>
 </div>
@@ -292,7 +309,7 @@ let st={reflections:[],streak:0,best:0,last:null,shields:0,days:{},shieldDays:{}
 try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 /* bring over what was marked on the earlier hifz page */
 try{if(!localStorage.getItem(KEY)){const h=JSON.parse(localStorage.getItem('hifz.v1'));if(h&&h.s)for(const n in h.s)if(h.s[n].k>0)st.mem[n]={k:h.s[n].k,r:h.s[n].r||null,p:0}}}catch(e){}
-delete st.goal;delete st.stop;
+delete st.goal;delete st.stop;delete st.place;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}cloudSoon()}
 
 /* ---------- cloud save (supabase/quran_saves.sql): progress is copied to the cloud under a private code ---------- */
@@ -526,13 +543,13 @@ const segTxt=seg=>seg.map(([s,a,b])=>`${M(s)[1]} ${a===1&&b===M(s)[4]?'(whole su
    A gold dot shows until today's lantern is lit. Her voice stops when the reader goes back to the Quran, and recitation stops when she opens. */
 function jamKey(){try{const p={};new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(new Date().setHours(12,0,0,0))).forEach(x=>p[x.type]=parseInt(x.value));
   return p.month>=7&&(p.month<10||(p.month===10&&p.day<=3))?p.year+'-'+p.month+'-'+p.day:null}catch(e){return null}}
-function drawTabs(){const k=jamKey();$('#tabs').hidden=!k;document.body.classList.toggle('tabbed',!!k);if(!k)return;
+function drawTabs(){const k=jamKey();$('[data-tab=jamila]').hidden=!k;if(!k)return;
   let lit=false;try{lit=!!((JSON.parse(localStorage.getItem('lantern.v1'))||{}).lit||{})[k]}catch(e){}$('#jdot').classList.toggle('new',!lit)}
 let jFrame=null,jDay=null;
 const jWin=()=>{try{return jFrame&&jFrame.contentWindow}catch(e){return null}};
-function showTab(t){const on=t==='jamila',pane=$('#jpane');
+function showTab(t){const on=t==='jamila',pane=$('#jpane');if(t!=='quran'&&window.hush)hush();$('#qpane').hidden=t!=='quran';if(t==='quran'&&window.place)place();
   $$('#tabs button').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  pane.hidden=!on;document.body.classList.toggle('injam',on);
+  pane.hidden=!on;document.body.classList.toggle('injam',t!=='mem');
   if(!on){try{jWin().jamilaHush()}catch(e){}drawTabs();return}
   stopList();
   if(jFrame&&jDay===jamKey()){try{jWin().jamilaHello()}catch(e){}return}
@@ -540,9 +557,12 @@ function showTab(t){const on=t==='jamila',pane=$('#jpane');
   jFrame.onload=()=>{let ok=false;try{ok=!!jWin().jamilaHello}catch(e){}if(!ok){jFrame=null;pane.innerHTML='<p>Jamila needs the internet to visit. Please try again when you are connected.</p>';return}if(!pane.hidden)jWin().jamilaHello()};
   pane.append(jFrame)}
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b||b.hasAttribute('aria-current'))return;
-  if(b.dataset.tab==='jamila'){history.pushState({jamila:1},'');showTab('jamila')}else if(history.state&&history.state.jamila)history.back();else showTab('quran')};
-addEventListener('popstate',()=>showTab(history.state&&history.state.jamila?'jamila':'quran'));
-if(history.state&&history.state.jamila)history.replaceState(null,'');
+  goTab(b.dataset.tab)};
+/* the Quran tab is home: the phone's back button returns to it from the others */
+function goTab(t){const at=history.state&&history.state.tab;if(t==='quran'){if(at)history.back();else showTab('quran');return}
+  if(at)history.replaceState({tab:t},'');else history.pushState({tab:t},'');showTab(t)}
+addEventListener('popstate',()=>showTab(history.state&&history.state.tab||'quran'));
+if(history.state&&history.state.tab)history.replaceState(null,'');
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawTabs();else try{jWin().jamilaHush()}catch(e){}});
 addEventListener('storage',e=>{if(e.key==='lantern.v1')drawTabs()});/* she writes from inside the tab */
 drawTabs();
@@ -606,7 +626,10 @@ async function reviewLesson(n,fa,fb){/* fa/fb: a chosen range; otherwise the nex
   const ayat=[];for(let i=a;i<=b;i++)ayat.push({a:i,ar:d[i-1][0],en:d[i-1][1]});
   start('rev',[{type:'portion',s:n,ayat,join:null,rounds:1,review:true}],M(n)[1],()=>{r.r=today();if(!fa)r.p=b>=k?0:b});
 }
-function start(kind,steps,title,onDone){$('#lac').innerHTML=audioControls();L={kind,steps,i:0,mistakes:0,title,onDone,total:steps.length};$('#lesson').hidden=false;document.body.style.overflow='hidden';render()}
+/* reciter, speed and repeat live behind one 🎧 button, so the ayat get the room */
+function audioSheet(){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3>Recitation</h3><button class="go" data-ok style="padding:8px 16px;min-height:0">Done</button></div>${audioControls()}</div>`;document.body.append(sh);sh.onclick=e=>{if(e.target===sh||e.target.closest('[data-ok]'))sh.remove()}}
+$('#lau').onclick=()=>audioSheet();
+function start(kind,steps,title,onDone){L={kind,steps,i:0,mistakes:0,title,onDone,total:steps.length};$('#lesson').hidden=false;document.body.style.overflow='hidden';render()}
 function close(){stopList();$('#lesson').hidden=true;document.body.style.overflow='';L=null;drawHome()}
 $('#lx').onclick=()=>{if(!L||L.i>=L.steps.length||confirm('Leave this lesson? Your streak only counts finished lessons.'))close()};
 const foot=(html,cls='')=>{$('#lf').className='lf '+cls;$('#lf').innerHTML=html};
@@ -744,44 +767,18 @@ const reflectGroups=(n,k)=>themesOf(n).filter(g=>g[0]<=k).map(g=>[g[0],Math.min(
 /* the theme a lesson completes, or null: a lesson only asks when a theme is whole and has no reflection yet */
 function themeDone(n,a,b){const g=themesOf(n).filter(g=>g[1]>=a&&g[1]<=b).pop();return g&&!(st.reflections||[]).some(r=>r.s===n&&(r.b||r.a)===g[1])?g:null}
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);/* ayah numbers beside Arabic text */
-/* ---------- go to a surah: the ones people read often, or any of the 114. Read all of it and reflect, or put it next on the memorizing path ---------- */
-const OFTEN=[[67,'Al-Mulk'],[36,'Ya-Sin'],[18,'Al-Kahf'],[55,'Ar-Rahman'],[56,"Al-Waqi'ah"],[32,'As-Sajdah']];
-$('#chips').innerHTML=OFTEN.map(([n,l])=>`<button data-go="${n}">${l}</button>`).join('');
-$('#chips').onclick=e=>{const b=e.target.closest('[data-go]');if(b)surahPick(+b.dataset.go)};
-$('#allS').onclick=()=>{const sh=document.createElement('div');sh.className='sheet';
-  const plain=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9\u0621-\u064a]/g,'').replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u');
-  const list=q=>{const w=plain(q);return META.filter(x=>!w||String(x[0])===w||plain(x[1]).includes(w)||plain(x[2]).includes(w)||plain(x[3]).includes(w)||OFTEN.some(o=>o[0]===x[0]&&plain(o[1]).includes(w))).map(x=>`<li class="s" data-go="${x[0]}" role="button" tabindex="0" style="cursor:pointer"><span class="n">${x[0]}</span><span class="nm">${esc(x[1])}<small>${esc(x[2])} · ${x[4]} ayat</small></span><span class="qr" style="font-size:20px;line-height:1.6">${esc(x[3])}</span></li>`).join('')||'<p class="hint">No surah by that name. Try its number.</p>'};
-  sh.innerHTML=`<div style="height:88vh"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Go to a surah</h3><button class="go" data-ok style="padding:8px 16px;min-height:0">Close</button></div><input class="find" type="search" placeholder="Name or number" aria-label="Find a surah"><ul class="list">${list('')}</ul></div>`;
-  document.body.append(sh);sh.oninput=e=>{sh.querySelector('.list').innerHTML=list(e.target.value)};
-  const go=e=>{const l=e.target.closest('[data-go]');if(l){sh.remove();surahPick(+l.dataset.go)}else if(e.target===sh||e.target.closest('[data-ok]'))sh.remove()};sh.onclick=go;sh.onkeydown=e=>{if(e.key==='Enter')go(e)}};
-function surahPick(n){const x=M(n),k=known(n),f=full(n),at=(st.place||{})[n],cur=curMem()===n,sh=document.createElement('div');sh.className='sheet';
-  sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h3 style="margin:0">${esc(x[1])} <span class="qr" style="font-size:24px">${esc(x[3])}</span></h3><div class="hint" style="margin:0">${esc(x[2])} · ${x[4]} ayat</div></div><button class="go" data-ok style="padding:8px 16px;min-height:0">Close</button></div>
-   <button class="pickb" data-do="read"><b>Read and reflect</b>${at?`<small>From ayah ${at}</small>`:''}</button>
-   <button class="pickb" data-do="mem"><b>${f?'Review it from memory':cur?'Continue memorizing':'Memorize this next'}</b>${!f&&k?`<small>From ayah ${k+1}</small>`:''}</button></div>`;
-  document.body.append(sh);
-  sh.onclick=e=>{const b=e.target.closest('[data-do]');if(!b){if(e.target===sh||e.target.closest('[data-ok]'))sh.remove();return}
-    sh.remove();if(b.dataset.do==='read'){memRead(n,true);return}
-    const bad=()=>toast('Could not load the lesson. Check your connection.');
-    if(f){reviewLesson(n,1,k).catch(bad);return}
-    if(cur){memLesson().catch(bad);return}
-    st.cur=n;save();drawHome();scrollTo({top:0,behavior:'smooth'});toast(`${x[1]} is your next portion.`)}}
-/* whole: the full surah for reading, opening where the reader last stopped (st.place). Otherwise only the ayat already memorized. */
-async function memRead(n,whole){
+async function memRead(n){
   await themesP;await tjWait(n);let d;try{d=await surah(n)}catch(e){toast('Could not load the surah. Check your connection.');return}
-  const k=whole?M(n)[4]:known(n),groups=reflectGroups(n,k);
+  const k=known(n),groups=reflectGroups(n,k);
   const sh=document.createElement('div');sh.className='sheet';
   /* a reflection shows once, under the passage it overlaps most (older ones were saved on shorter passages) */
   const over=(r,g)=>Math.min(g[1],r.b||r.a)-Math.max(g[0],r.a)+1;
   const refl=(g)=>(st.reflections||[]).filter(r=>r.s===n&&over(r,g)>0&&groups.reduce((m,x)=>over(r,x)>over(r,m)?x:m,groups[0])===g);
-  const draw=()=>{sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h3 style="margin:0">${esc(M(n)[1])} <span class="qr" style="font-size:22px">${esc(M(n)[3])}</span></h3><div class="hint" style="margin:0">${k>=M(n)[4]?'All '+k+' ayat':'Ayat 1 to '+k}</div></div><div style="display:flex;gap:6px">${whole?'':'<button class="ghost" id="rvw">↺ Review</button>'}<button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div></div>
+  const draw=()=>{sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h3 style="margin:0">${esc(M(n)[1])} <span class="qr" style="font-size:22px">${esc(M(n)[3])}</span></h3><div class="hint" style="margin:0">${k>=M(n)[4]?'All '+k+' ayat':'Ayat 1 to '+k}</div></div><div style="display:flex;gap:6px"><button class="ghost" id="rvw">↺ Review</button><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div></div>
     ${groups.map((g,gi)=>`<div class="mg">${d.slice(g[0]-1,g[1]).map((r,i)=>`<div class="ayah qr" style="font-size:25px;margin:6px 0 0">${arOf(n,g[0]+i,r[0])} <span class="an">﴿${arNum(g[0]+i)}﴾</span></div><p class="mge"><span class="num">${g[0]+i}</span> ${esc(r[1])}</p>`).join('')}
       ${refl(g).map(r=>`<div class="mgr"><div class="rq">${esc(r.q)}</div><p>${esc(r.x)}</p><div class="ref" style="margin:0">${esc(r.d)}</div></div>`).join('')}
       <div class="mgf" data-g="${gi}">${g[1]<g[3]?`<span class="hint">Your reflection opens when this passage is complete, at ayah ${g[3]}.</span>`:`<button class="link" data-reflect="${gi}">${refl(g).length?'Add another reflection':`🤍 Reflect on ${g[1]>g[0]?'these ayat':'this ayah'}`}</button>`}</div></div>`).join('')}</div>`};
   draw();document.body.append(sh);
-  if(whole){const at=(st.place||{})[n],box=sh.firstChild,ay=()=>[...sh.querySelectorAll('.mg>.ayah')];
-    if(at>1){const e=ay()[at-1];box.scrollTop=e.getBoundingClientRect().top-box.getBoundingClientRect().top-16;toast(`Back where you stopped, ayah ${at}.`)}
-    let t;const mark=()=>{const top=box.getBoundingClientRect().top+8,j=ay().findIndex(m=>m.getBoundingClientRect().top>=top),end=box.scrollTop+box.clientHeight>box.scrollHeight-40;st.place=st.place||{};if(j>0&&!end)st.place[n]=j+1;else delete st.place[n];save()};
-    box.onscroll=()=>{clearTimeout(t);t=setTimeout(()=>sh.isConnected&&mark(),250)}}
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}
     if(e.target.id==='rvw'){sh.remove();reviewLesson(n,1,k).catch(()=>toast('Could not load the lesson. Check your connection.'));return}
     const b=e.target.closest('[data-reflect]');if(b){const gi=+b.dataset.reflect,g=groups[gi],q=g[2],box=b.parentNode;
@@ -842,7 +839,7 @@ function settingsSheet(){
    <h4>Recitation</h4>${audioControls()}
    <h4>Tajweed colours</h4><div class="ac"><span><button data-tj="1" aria-pressed="${tjOn()}">On</button><button data-tj="0" aria-pressed="${!tjOn()}">Off</button></span></div><div class="tjk open">${TJ_KEY.map(([k,l])=>`<div><i class="tj-${k}">●</i> ${l}</div>`).join('')}</div>
    <h4>Your progress</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sCloud">☁️ Cloud save and code</button><button class="ghost" id="sSur">My surahs</button><button class="ghost" id="exp">Backup file</button><button class="ghost" id="imp">Restore a backup</button></div>
-   <h4>About</h4><p class="hint">Arabic: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation and tajweed text: Quran data provided by Quran Foundation, and EveryAyah.</p><p class="hint"><a class="link" href="/quran/privacy/">Privacy</a> · <a class="link" href="/quran/terms/">Terms</a></p>
+   <h4>About</h4><p class="hint">Mushaf pages and lettering: King Fahd Glorious Quran Printing Complex, Madinah. Arabic text: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation and tajweed text: Quran data provided by Quran Foundation, and EveryAyah.</p><p class="hint"><a class="link" href="/quran/privacy/">Privacy</a> · <a class="link" href="/quran/terms/">Terms</a></p>
    <h4>More from Nafeezie</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="ghost" href="/lantern/" style="text-decoration:none">🏮 Jamila's Lantern</a><a class="ghost" href="/" style="text-decoration:none">Now You Have Landed</a></div></div>`};
   draw();document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}
@@ -876,6 +873,7 @@ $('#cloud').onclick=cloudSheet;$('#gear').onclick=settingsSheet;applyLook();$('#
 drawHome();lessonsP.then(drawHome);cloudLine();cloudNow();loadReciters();
 try{if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('/quran/sw.js',{scope:'/quran/'}).catch(()=>{})}catch(e){}
 </script>
+<script src="/quran/mushaf.js"></script>
 <script src="/install.js"></script>
 <script data-goatcounter="https://nowyouhavelanded.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
