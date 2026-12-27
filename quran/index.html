@@ -87,17 +87,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .jpane p{color:#f6efe0;text-align:center;padding:30vh 24px 0;margin:0}
 body.tabbed{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.tabbed .toast{bottom:calc(76px + env(safe-area-inset-bottom))}body.injam{overflow:hidden}
 .rem{display:flex;gap:10px;align-items:center}.rem select{font:600 16px/1 inherit;font-family:inherit;padding:0 12px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);color:var(--ink)}.rem .go,.rem .ghost{flex:1;min-height:48px;padding:10px 16px}
-.chs{display:block;margin:10px auto 0;min-height:36px;font-size:14px}[hidden].chs{display:none}
-.goals{display:flex;flex-wrap:wrap;gap:8px}.goals button{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;font-weight:600;font-size:15px}.goals button[aria-pressed=true]{background:var(--chipon);border-color:var(--chipon);color:var(--chipink)}
-.stps{display:flex;flex-direction:column;gap:6px}.stp{display:block;width:100%;text-align:start;background:none;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
-.stp .qr{display:block;direction:rtl;text-align:right;font-size:23px;line-height:2}.stp small{display:block;font:400 16px/1.35 "EB Garamond",Georgia,serif;color:var(--soft)}
-.stp.in{background:var(--card2)}.stp.end{border:2px solid var(--acc)}.stp b{display:block;color:var(--acc);font-size:13px;margin-top:4px}
 .goto{margin:16px 0 0}.gh{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--soft)}.gh .link{min-height:36px;font-size:14px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px calc(-1 * max(4vw,18px)) 0;padding:0 max(4vw,18px)}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;font:500 18px/1 "EB Garamond",Georgia,serif}
 .pickb{display:block;width:100%;text-align:start;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:16px;padding:14px 16px;margin-top:10px}.pickb b{display:block;font-size:17px}.pickb small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
 .find{width:100%;font:inherit;font-size:16px;padding:0 14px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);margin:6px 0 4px}
-.tiles{display:flex;gap:10px;margin:14px 0 4px}
+.tiles{display:flex;gap:10px;margin:14px 0 4px}.tiles>*{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
 .tiles>*{flex:1;border-radius:calc(var(--r) * .8);padding:12px 10px;background:var(--card2);border:1px solid var(--line);text-align:start;font-size:12px;color:var(--soft);line-height:1.3}
 .tiles button{font:inherit;color:var(--soft);cursor:pointer}
 .tiles b{display:block;font-family:var(--title);font-weight:var(--tw);font-size:26px;color:var(--ink);line-height:1.15}
@@ -256,7 +251,6 @@ footer .link{font-size:12px;color:var(--soft)}
     <div class="k">Today's portion</div>
     <div class="nm" id="mNext"></div>
     <button class="go" id="mGo">Begin</button>
-    <button class="link chs" id="mStop">Choose where to stop</button>
   </section>
 
   <section class="goto" aria-label="Go to a surah"><div class="gh"><span>Go to a surah</span><button class="link" id="allS">All surahs</button></div><div class="chips" id="chips"></div></section>
@@ -299,6 +293,7 @@ let st={reflections:[],streak:0,best:0,last:null,shields:0,days:{},shieldDays:{}
 try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 /* bring over what was marked on the earlier hifz page */
 try{if(!localStorage.getItem(KEY)){const h=JSON.parse(localStorage.getItem('hifz.v1'));if(h&&h.s)for(const n in h.s)if(h.s[n].k>0)st.mem[n]={k:h.s[n].k,r:h.s[n].r||null,p:0}}}catch(e){}
+delete st.goal;delete st.stop;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}cloudSoon()}
 
 /* ---------- cloud save (supabase/quran_saves.sql): progress is copied to the cloud under a private code ---------- */
@@ -365,28 +360,7 @@ const isEnd=(n,a)=>!ENDS||a===M(n)[4]||(ENDS[n]||[]).includes(a);
 let HALVES=null;const halvesP=fetch('data/halves.json').then(r=>r.json()).then(j=>{HALVES=j;if(typeof drawHome==='function')drawHome()}).catch(()=>{});
 function halfTarget(n,k){const H=[...(HALVES&&HALVES[n]||[]),M(n)[4]].filter(h=>h>k).sort((a,b)=>a-b);
   if(!H.length)return M(n)[4];let h=H[0];if(h-k<2&&H[1])h=H[1];return h}
-const tidyEnd=(n,k,want)=>{let b=snapEnd(n,k,want);if(M(n)[4]-b<=2)b=M(n)[4];return b};
-/* the reader decides where to stop: st.goal is the everyday amount, st.stop {s,b} is one chosen ayah for the next lesson only */
-const GOALS={one:['1 ayah','one ayah'],few:['A few ayat','a few ayat'],half:['Half a page','half a page'],page:['A page','a page'],surah:['Whole surah','to the end of the surah']};
-const goal=()=>GOALS[st.goal]?st.goal:'half';
-function goalEnd(n,k,g){const T=M(n)[4];if(g==='one')return Math.min(T,k+1);if(g==='surah')return T;if(g==='few')return Math.min(T,snapEnd(n,k,3));
-  if(!HALVES)return tidyEnd(n,k,memStep(n)*(g==='page'?2:1));const h=halfTarget(n,k);return tidyEnd(n,k,(g==='page'&&h<T?halfTarget(n,h):h)-k)}
-const chosen=(n,k)=>st.stop&&st.stop.s===n&&st.stop.b>k&&st.stop.b<=M(n)[4]?st.stop.b:0;
-const portionEnd=(n,k)=>chosen(n,k)||goalEnd(n,k,goal());
-/* the picker: tap an amount for every day, or tap the ayah to stop at this time */
-async function stopSheet(done){const n=curMem();if(!n)return;await endsP;await halvesP;const d=await surah(n),k=known(n),T=M(n)[4];
-  const sh=document.createElement('div');sh.className='sheet';let shown=Math.min(T,Math.max(portionEnd(n,k)+12,k+20));
-  const draw=()=>{const b=portionEnd(n,k),c=chosen(n,k);let rows='';for(let a=k+1;a<=shown;a++)rows+=`<button class="stp${a<=b?' in':''}${a===b?' end':''}" data-stop="${a}" aria-pressed="${a===b}"><span class="qr">${arOf(n,a,d[a-1][0])} <span class="an">﴿${arNum(a)}﴾</span></span><small>${esc(d[a-1][1])}</small>${a===b?'<b>You stop here</b>':''}</button>`;
-    sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>Where will you stop?</h3><button class="go" data-ok style="padding:8px 16px;min-height:0">Done</button></div>
-     <div class="goals" style="margin:14px 0">${Object.entries(GOALS).map(([g,l])=>`<button data-goal="${g}" aria-pressed="${!c&&g===goal()}">${l[0]}</button>`).join('')}</div>
-     <div class="stps">${rows}</div>${shown<T?'<button class="ghost" data-more style="width:100%;margin-top:10px">Show more ayat</button>':''}</div>`};
-  draw();document.body.append(sh);
-  sh.onclick=e=>{const y=sh.firstChild.scrollTop,re=()=>{draw();sh.firstChild.scrollTop=y};
-    if(e.target===sh||e.target.closest('[data-ok]')){sh.remove();drawHome();if(done)done();return}
-    const g=e.target.closest('[data-goal]'),a=e.target.closest('[data-stop]');
-    if(g){st.goal=g.dataset.goal;delete st.stop;save();shown=Math.max(shown,Math.min(T,portionEnd(n,k)+3,k+60));re();return}
-    if(a){st.stop={s:n,b:+a.dataset.stop};save();re();return}
-    if(e.target.closest('[data-more]')){shown=Math.min(T,shown+30);re()}}}
+const portionEnd=(n,k)=>{const want=HALVES?halfTarget(n,k)-k:memStep(n);let b=snapEnd(n,k,want);if(M(n)[4]-b<=2)b=M(n)[4];return b};
 const lessonsP=fetch('data/lessons.json').then(r=>r.json()).then(j=>LESSONS=j);
 const words=t=>t.split(/\s+/).filter(Boolean);
 const bare=w=>w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08F0-\u08F2]/g,'').replace(/[ٱأإآ]/g,'ا');
@@ -629,8 +603,8 @@ function drawHome(){$('#hac').innerHTML=audioControls();
   const part=Object.keys(st.mem).filter(n=>known(n)>0&&!full(+n)).length;
   $('#mSub').innerHTML=`<div class="tiles"><button data-tiles aria-expanded="${memOpen}"><b>${sur}</b>surahs memorized<i>${memOpen?'▴ close':'▾ open'}</i></button><button data-tiles aria-expanded="${memOpen}"><b>${part}</b>in progress<i>${memOpen?'▴ close':'▾ open'}</i></button><div><b>${(a/6236*100).toFixed(a&&a<62?1:0)}%</b>of the Quran</div></div>${memOpen?memListHtml():''}<div class="subnote">${a.toLocaleString()} of 6,236 ayat in your heart</div>`;
   const c=curMem();
-  if(c){const k=known(c);const b=portionEnd(c,k);$('#mNext').innerHTML=`<span class="qr">${esc(M(c)[3])}</span>${esc(M(c)[1])}<small>Ayat ${k+1}${b>k+1?' to '+b:''} of ${M(c)[4]} · ${chosen(c,k)?'your choice':b===M(c)[4]?'to the end':GOALS[goal()][1]}${partials().length?`<br>Finishing what you started: ${partials().length} surah${partials().length>1?'s':''} left`:''}</small>`;$('#mGo').textContent=st.days[t]?'One more lesson':'Begin';$('#mGo').disabled=false;$('#mStop').hidden=false}
-  else{$('#mNext').textContent='The whole Quran is in your heart. Alhamdulillah.';$('#mGo').disabled=true;$('#mStop').hidden=true}
+  if(c){const k=known(c);const b=portionEnd(c,k);$('#mNext').innerHTML=`<span class="qr">${esc(M(c)[3])}</span>${esc(M(c)[1])}<small>Ayat ${k+1}${b>k+1?' to '+b:''} of ${M(c)[4]} · half a page${partials().length?`<br>Finishing what you started: ${partials().length} surah${partials().length>1?'s':''} left`:''}</small>`;$('#mGo').textContent=st.days[t]?'One more lesson':'Begin';$('#mGo').disabled=false;}
+  else{$('#mNext').textContent='The whole Quran is in your heart. Alhamdulillah.';$('#mGo').disabled=true}
 }
 
 /* ---------- lessons ---------- */
@@ -654,10 +628,13 @@ async function readLesson(){
   start('read',steps,`Lesson ${st.read+1}`,()=>{st.read++});
 }
 async function memLesson(){
-  const n=curMem();if(!n)return;await endsP;await halvesP;await themesP;await tjWait(n);const d=await surah(n),k=known(n);const b=portionEnd(n,k);
+  const n=curMem();if(!n)return;await endsP;await halvesP;await themesP;await tjWait(n);const d=await surah(n),k=known(n);let b=portionEnd(n,k);
   const ayat=[];for(let a=k+1;a<=b;a++)ayat.push({a,ar:d[a-1][0],en:d[a-1][1]});
-  const steps=[{type:'portion',s:n,a:k+1,ayat,join:k>0?{a:k,ar:d[k-1][0]}:null},{type:'pause',s:n,ayat,more:(()=>{if(isEnd(n,b))return[];const m=[];for(let a=b+1;a<=M(n)[4];a++){m.push({a,en:d[a-1][1]});if(isEnd(n,a)||m.length>=4)break}return m})()}];
-  start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};if(!L.shaky)r.k=Math.max(r.k,b);delete st.stop;r.r=today();if(full(n)){st._finished=n;st.cur=null}});
+  const moreOf=()=>{if(isEnd(n,b))return[];const m=[];for(let a=b+1;a<=M(n)[4];a++){m.push({a,en:d[a-1][1]});if(isEnd(n,a)||m.length>=4)break}return m};
+  const steps=[{type:'portion',s:n,a:k+1,ayat,join:k>0?{a:k,ar:d[k-1][0]}:null},{type:'pause',s:n,ayat,more:moreOf()}];
+  /* the reader can stop at any ayah along the way: the lesson, its quiet moment and what is saved all end there */
+  steps[0].stopAt=x=>{b=x;ayat.length=x-k;steps[1].more=moreOf()};
+  start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};if(!L.shaky)r.k=Math.max(r.k,b);r.r=today();if(full(n)){st._finished=n;st.cur=null}});
 }
 async function reviewLesson(n,fa,fb){/* fa/fb: a chosen range; otherwise the next chunk of the rotation */
   await endsP;await tjWait(n);const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=snapEnd(n,a-1,size,k);if(k-b<=2)b=k;if(fa){a=fa;b=Math.min(fb,k)}
@@ -678,25 +655,27 @@ function render(){
   if(s.type==='portion'){
     surahAudio(s.s).catch(()=>{});const R=s.review?1:(s.rounds||reps());let round=s.round||0,playing=false;portionPlaying=false;
     const lbl=()=>round>=R?'Extra round':R>1?`Round ${round+1} of ${R}`:'Playing';const all=[...(s.join?[{...s.join,j:1}]:[]),...s.ayat];
-    $('#lb').innerHTML=`<div class="q">${s.review?'Keep it warm: recite along from memory':`Today's portion: recite along, ${R===1?'once':R+' times'}`}</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}${s.join?` · starting from ayah ${s.join.a} so it joins on`:''}</div>${s.review||round>0?'':'<div style="text-align:center"><button class="link chs" id="lstop">Choose where to stop</button></div>'}
+    $('#lb').innerHTML=`<div class="q">${s.review?'Keep it warm: recite along from memory':`Today's portion: recite along, ${R===1?'once':R+' times'}`}</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}${s.join?` · starting from ayah ${s.join.a} so it joins on`:''}</div>
       <div class="amode" id="amode"></div><div class="reps" id="rounds">${[...Array(R).keys()].map(i=>`<i class="${i<round?'on':''}"></i>`).join('')}</div>
       ${s.review?'<div style="text-align:center;margin-bottom:6px"><button class="ghost" id="tx">👁 Show the text</button></div>':''}<div id="por" class="${s.review?'noen hidetext':''}">${all.map((x,i)=>`<div class="pa${x.j?' pj':''}" data-i="${i}"><div class="ayah qr">${arOf(s.s,x.a,x.ar)} <span class="an">﴿${arNum(x.a)}﴾</span></div>${x.j?'':`<div class="en pe">${esc(x.en)}</div>`}</div>`).join('')}</div>
       <div style="text-align:center">${s.review?'':'<button class="link" id="tm">Hide the meaning</button>'}</div>${tjKeyHtml()}`;
     if($('#tx'))$('#tx').onclick=()=>{const h=$('#por').classList.toggle('hidetext');$('#tx').textContent=h?'👁 Show the text':'🙈 Hide the text'};
     if($('#tm'))$('#tm').onclick=()=>{const h=$('#por').classList.toggle('noen');$('#tm').textContent=h?'Show the meaning':'Hide the meaning'};
-    if($('#lstop'))$('#lstop').onclick=()=>{if(playing)$('#pz').click();const was=portionEnd(s.s,known(s.s));stopSheet(()=>{if(portionEnd(s.s,known(s.s))!==was){stopList();memLesson()}})};
+    /* furthest ayah recited in this lesson, offered as a stopping place until the whole portion has been recited once */
+    const last=s.ayat[s.ayat.length-1].a,stopBtn=()=>s.stopAt&&round===0&&s.reach&&s.reach<last?`<button class="link" id="stp" style="display:block;margin:12px auto 0;min-height:36px">Stop at ayah ${s.reach}</button>`:'';
+    const wireStop=()=>{const x=$('#stp');if(x)x.onclick=()=>{stopList();playing=false;portionPlaying=false;s.stopAt(s.reach);nextStep()}};
     showMode();const mark=i=>$$('.pa').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
     const after=()=>{$$('#rounds i').forEach((x,i)=>x.classList.toggle('on',i<round));
       if(round>=R){mark(-1);sfx.right();foot(s.review?`<div class="msg">Kept warm. Mashallah!</div><button class="go green" id="fin">Finish</button>`:`<div class="msg">${round>R?'Extra rounds done':R===1?'Recited through':R+' times through'}. Mashallah!</div><button class="ghost" id="again" style="width:100%;margin-bottom:10px">▶ Play once more</button><div style="display:flex;gap:10px"><button class="go" id="tst" style="flex:1;background:var(--card);box-shadow:0 4px 0 var(--line)">Test myself</button><button class="go green" id="fin" style="flex:1">Finish</button></div>`,'ok');
         $('#fin').onclick=()=>{stopList();nextStep()};if($('#again'))$('#again').onclick=go;
         if($('#tst'))$('#tst').onclick=()=>{stopList();L.steps.splice(L.i+1,0,{type:'reciteAll',s:s.s,ayat:s.ayat});L.total++;nextStep()};return}
-      foot(`<button class="go" id="pr">▶ ${R>1?`Play round ${round+1} of ${R}`:'Play and recite along'}</button>`);$('#pr').onclick=go};
-    const count=()=>{stopList();playing=false;portionPlaying=false;round++;s.round=round;if($('#lstop'))$('#lstop').remove();after()};
+      foot(`<button class="go" id="pr">▶ ${R>1?`Play round ${round+1} of ${R}`:'Play and recite along'}</button>${stopBtn()}`);$('#pr').onclick=go;wireStop()};
+    const count=()=>{stopList();playing=false;portionPlaying=false;round++;s.round=round;after()};
     const go=()=>{if(playing)return;playing=true;portionPlaying=true;
-      foot(`<button class="go" id="pr" disabled>${lbl()} · recite along</button><div style="display:flex;gap:10px;margin-top:10px"><button class="ghost" id="pz" style="flex:1">⏸ Pause</button><button class="ghost" id="cnt" style="flex:1">${R>1?'I finished this round':'I recited it all'}</button></div>`);
+      foot(`<button class="go" id="pr" disabled>${lbl()} · recite along</button><div style="display:flex;gap:10px;margin-top:10px"><button class="ghost" id="pz" style="flex:1">⏸ Pause</button><button class="ghost" id="cnt" style="flex:1">${R>1?'I finished this round':'I recited it all'}</button></div><div id="stw"></div>`);
       $('#pz').onclick=()=>{stopList();playing=false;portionPlaying=false;mark(-1);after()};$('#cnt').onclick=count;
-      playList(all.map(x=>({s:s.s,a:x.a})),i=>{mark(i);const e=$$('.pa')[i];if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});const b=$('#pr');if(b)b.textContent=`${lbl()} · ayah ${i+1} of ${all.length}`},ok=>{playing=false;portionPlaying=false;
-        if(ok){round++;s.round=round;if($('#lstop'))$('#lstop').remove();after()}
+      playList(all.map(x=>({s:s.s,a:x.a})),i=>{mark(i);const e=$$('.pa')[i];if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});const b=$('#pr');if(b)b.textContent=`${lbl()} · ayah ${i+1} of ${all.length}`;if(all[i]&&!all[i].j){s.reach=Math.max(s.reach||0,all[i].a);const w=$('#stw');if(w){w.innerHTML=stopBtn();wireStop()}}},ok=>{playing=false;portionPlaying=false;
+        if(ok){round++;s.round=round;after()}
         else{mark(-1);foot(`<div class="msg" style="color:var(--ink)">The recitation could not play.<small>Recite the portion out loud yourself, then tap below.</small></div><button class="go" id="pr">I recited it${R>1?` (round ${round+1} of ${R})`:''}</button>`);$('#pr').onclick=count}})};
     after();
   }else if(s.type==='pause'){
@@ -780,7 +759,7 @@ function surahSheet(){
 }
 
 $('#rGo').onclick=()=>readLesson().catch(()=>toast('Could not load the lesson. Check your connection.'));
-$('#mStop').onclick=()=>stopSheet();$('#mGo').onclick=()=>memLesson().catch(()=>toast('Could not load the lesson. Check your connection.'));
+$('#mGo').onclick=()=>memLesson().catch(()=>toast('Could not load the lesson. Check your connection.'));
 $('#mySurahs').onclick=surahSheet;
 /* ---------- my memorized surahs: read what you carry and reflect on it ---------- */
 function memList(){
@@ -821,7 +800,7 @@ function surahPick(n){const x=M(n),k=known(n),f=full(n),at=(st.place||{})[n],cur
     const bad=()=>toast('Could not load the lesson. Check your connection.');
     if(f){reviewLesson(n,1,k).catch(bad);return}
     if(cur){memLesson().catch(bad);return}
-    st.cur=n;delete st.stop;save();drawHome();scrollTo({top:0,behavior:'smooth'});toast(`${x[1]} is your next portion.`)}}
+    st.cur=n;save();drawHome();scrollTo({top:0,behavior:'smooth'});toast(`${x[1]} is your next portion.`)}}
 /* whole: the full surah for reading, opening where the reader last stopped (st.place). Otherwise only the ayat already memorized. */
 async function memRead(n,whole){
   await themesP;await tjWait(n);let d;try{d=await surah(n)}catch(e){toast('Could not load the surah. Check your connection.');return}
