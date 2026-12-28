@@ -646,9 +646,9 @@ async function memLesson(){
 async function reviewLesson(n,fa,fb){/* fa/fb: a chosen range; otherwise the next chunk of the rotation */
   await pagesReady();await endsP;await themesP;await tjWait(n);const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=snapEnd(n,a-1,size,k);if(k-b<=2||toTheEnd(n,a-1))b=k;if(fa){a=fa;b=Math.min(fb,k)}
   const ayat=[];for(let i=a;i<=b;i++)ayat.push({a:i,ar:d[i-1][0],en:d[i-1][1]});
-  /* a review ends with a quiet moment on the first theme it reached that has no reflection yet, one per review so it never piles up */
-  const g=THEMES&&themesDone(n,a,b)[0],steps=[{type:'portion',s:n,ayat,join:null,rounds:1,review:true}];
-  if(g)steps.push({type:'pause',s:n,ayat:d.slice(g[0]-1,g[1]).map((x,i)=>({a:g[0]+i,ar:x[0],en:x[1]})),more:[]});
+  /* a review ends with the same quiet moment as a lesson, on the whole themes it reached */
+  const G=THEMES?themesDone(n,a,b):[],steps=[{type:'portion',s:n,ayat,join:null,rounds:1,review:true}];
+  if(G.length){const g0=G[0][0],g1=G[G.length-1][1];steps.push({type:'pause',s:n,ayat:d.slice(g0-1,g1).map((x,i)=>({a:g0+i,ar:x[0],en:x[1]})),more:[]})}
   start('rev',steps,M(n)[1],()=>{r.r=today();if(!fa)r.p=b>=k?0:b});
 }
 /* reciter, speed and repeat live behind one 🎧 button, so the ayat get the room */
@@ -700,7 +700,7 @@ function render(){
     const tail=s.ayat.filter(x=>x.a>=from);if(tail.length||(s.more||[]).length)parts.push({w:tail});
     $('#lb').innerHTML=`<div class="pause"><div class="q">A quiet moment</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div>
       ${parts.map((p,j)=>`<div class="pm">${p.w.map(x=>bothHtml(s.s,x.a,x.ar,x.en)).join('')}${j===parts.length-1&&(s.more||[]).length?`<div class="more"><div class="ref">Where the thought lands, in the next ayat:</div>${s.more.map(x=>bothHtml(s.s,x.a,x.ar,x.en)).join('')}</div>`:''}</div>
-      ${p.g?`<div class="pq">${esc(p.g[2])}</div><textarea class="rx" data-g="${p.i}" placeholder="Write your reflection or your prayer, if you like."></textarea>`:''}`).join('')}
+      ${p.g?`<div class="pq">${esc(p.g[2])}</div>${written(s.s,p.g).map(r=>`<div class="mgr"><p>${esc(r.x)}</p><div class="ref" style="margin:0">${esc(r.d||'')}</div></div>`).join('')||`<textarea class="rx" data-g="${p.i}" placeholder="Write your reflection or your prayer, if you like."></textarea>`}`:''}`).join('')}
       ${G.length?`<p class="ref" style="text-align:center;margin-top:10px">In the spirit of Imam al-Ghazali's inner acts of recitation.</p>`:''}</div>`;
         foot(`<button class="go green" id="c">Alhamdulillah</button>`);
     $('#c').onclick=()=>{$$('#lb .rx').forEach(t=>{const g=G[+t.dataset.g],x=t.value.trim();if(x)st.reflections.push({s:s.s,a:g[0],b:g[1],q:g[2],x,d:today()})});save();nextStep()};
@@ -794,8 +794,8 @@ let THEMES=null;const themesP=fetch('/quran/themes.json').then(r=>r.json()).then
 function themesOf(n){let a=1;return (THEMES&&THEMES[n]||[[M(n)[4],PROMPTS[n%PROMPTS.length]]]).map(([e,q])=>{const g=[a,e,q];a=e+1;return g})}
 /* passages up to ayah k: [first, last known, question, last ayah of the whole theme] */
 const reflectGroups=(n,k)=>themesOf(n).filter(g=>g[0]<=k).map(g=>[g[0],Math.min(g[1],k),g[2],g[1]]);
-/* the themes a lesson completes: a lesson only asks when a theme is whole and has no reflection yet */
-const themesDone=(n,a,b)=>themesOf(n).filter(g=>g[1]>=a&&g[1]<=b&&!(st.reflections||[]).some(r=>r.s===n&&(r.b||r.a)===g[1]));
+/* the themes a lesson or review completes. Their questions always show; a theme already reflected on shows what was written instead of an empty box */
+const themesDone=(n,a,b)=>themesOf(n).filter(g=>g[1]>=a&&g[1]<=b),written=(n,g)=>(st.reflections||[]).filter(r=>r.s===n&&(r.b||r.a)===g[1]);
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);/* ayah numbers beside Arabic text */
 /* one ayah in Arabic with its meaning under it, wherever people reflect */
 const bothHtml=(s,a,ar,en)=>`<div class="both"><div class="ayah qr">${arOf(s,a,ar)} <span class="an">﴿${arNum(a)}﴾</span></div><p class="mge">${esc(en)}</p></div>`;
