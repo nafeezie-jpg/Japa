@@ -119,16 +119,13 @@ body.tabbed{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.tabbed 
 .qbar p{margin:0 0 12px;font:400 19px/1.4 "EB Garamond",Georgia,serif}.qbb{display:flex;gap:8px}.qbb .ghost{flex:1;padding:11px 6px}
 .lt #lau{font-size:19px}
 .find{width:100%;font:inherit;font-size:16px;padding:0 14px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);margin:6px 0 4px}
-.tiles{display:flex;gap:10px;margin:14px 0 4px}.tiles>*{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
-.tiles>*{flex:1;border-radius:calc(var(--r) * .8);padding:12px 10px;background:var(--card2);border:1px solid var(--line);text-align:start;font-size:12px;color:var(--soft);line-height:1.3}
-.tiles button{font:inherit;color:var(--soft);cursor:pointer}
-.tiles b{display:block;font-family:var(--title);font-weight:var(--tw);font-size:26px;color:var(--ink);line-height:1.15}
-.tiles i{display:block;font-style:normal;font-size:11px;color:var(--acc);margin-top:3px}
 .pbar{height:6px;background:var(--track);border-radius:3px;overflow:hidden;margin:10px 0 4px}
 .pbar i{display:block;height:100%;background:var(--acc);border-radius:3px}
 .subnote{color:var(--soft);font-size:13px}
-.links{display:flex;gap:10px;margin:14px 0 6px}
-.links .ghost{flex:1;text-align:center}
+.scene{display:block;width:calc(100% + 24px);margin:-6px -12px 8px;height:auto}@media(max-height:740px){.scene{height:92px;margin-bottom:2px}}@media(max-height:660px){.scene{height:64px}.today .go{min-height:48px;padding-block:10px}}.t-a{--glow:#f0c35c;--cover:#0a5a45}.t-b{--glow:#9fd3bd;--cover:#2f8a6b}.t-c{--glow:#e6b79f;--cover:#1f2340}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 10px}.pics button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:112px;padding:12px 6px 11px;border:1px solid var(--line);border-radius:calc(var(--r)*.8);background:var(--card2);color:var(--ink);font:600 14px/1.25 "DM Sans",system-ui,sans-serif;position:relative}.pics svg{width:62px;height:50px;margin-bottom:8px}
+.pics b{position:absolute;top:9px;right:9px;min-width:25px;height:25px;padding:0 7px;border-radius:13px;background:var(--acc);color:var(--btnink);font-size:13px;line-height:25px;text-align:center}
+.tabs{--tabf:none}.tabs [aria-current=page]{--tabf:color-mix(in srgb,var(--acc) 28%,transparent)}.tabs i svg{width:28px;height:26px;display:block}
 .ghost{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:calc(var(--r) * .65);padding:11px 14px;font-size:14px;font-weight:500}
 .link{border:0;background:none;color:var(--acc);text-decoration:underline;padding:0;font-size:14px}
 .mlist{margin:6px 0 10px}.mlist .s{gap:8px}
@@ -284,14 +281,22 @@ footer .link{font-size:12px;color:var(--soft)}
   </section>
 
   <section class="today">
-    <div class="k">Your place</div>
+    <svg class="scene" viewBox="0 -14 320 146" aria-hidden="true"><defs><radialGradient id="scg" cx=".5" cy=".46" r=".46"><stop offset="0" stop-color="var(--glow)" stop-opacity=".55"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient></defs>
+      <rect y="-14" width="320" height="146" fill="url(#scg)"/>
+      <g fill="none" stroke="var(--acc)"><path opacity=".5" stroke-width="1.6" d="M52 132V62C52 30 104 24 160 -8C216 24 268 30 268 62V132"/><path opacity=".25" stroke-width="1.2" d="M64 132V66C64 38 112 32 160 5C208 32 256 38 256 66V132"/></g>
+      <g fill="var(--acc)" opacity=".7"><path d="M26 40l2.6 5.4 5.4 2.6-5.4 2.6-2.6 5.4-2.6-5.4-5.4-2.6 5.4-2.6z"/><path d="M294 40l2.6 5.4 5.4 2.6-5.4 2.6-2.6 5.4-2.6-5.4-5.4-2.6 5.4-2.6z"/><path opacity=".6" d="M36 84l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z"/><path opacity=".6" d="M284 84l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z"/></g>
+      <ellipse cx="160" cy="126" rx="74" ry="5" fill="#000" opacity=".14"/>
+      <g stroke="#7a4a1e" stroke-width="1" stroke-linejoin="round"><path fill="#a8703a" d="M92 78 L104 74 L222 120 L212 127Z"/><path fill="#c08748" d="M228 78 L216 74 L98 120 L108 127Z"/></g>
+      <path fill="var(--cover)" d="M160 92 C144 80 114 75 78 80 L78 36 L242 36 L242 80 C206 75 176 80 160 92Z"/>
+      <g stroke="#c9a25a" stroke-width="1.4" stroke-linejoin="round" fill="#fdf6e2"><path d="M160 84 C146 72 118 68 84 73 L84 32 C118 27 146 31 160 44Z"/><path d="M160 84 C174 72 202 68 236 73 L236 32 C202 27 174 31 160 44Z"/></g>
+      <g fill="none" stroke="#8a7a55" stroke-width="1.5" stroke-linecap="round" opacity=".55"><path d="M94 42 C116 38 138 40 151 49"/><path d="M226 42 C204 38 182 40 169 49"/><path d="M94 51 C116 47 138 49 151 58"/><path d="M226 51 C204 47 182 49 169 58"/><path d="M94 60 C116 56 138 58 151 67"/><path d="M226 60 C204 56 182 58 169 67"/></g><path d="M160 44V84" stroke="#c9a25a" stroke-width="1.4"/><path d="M160 84 q3 12 -3 24 l5 -3 4 4 q4 -14 0 -26z" fill="var(--acc)"/></svg>
     <div class="nm" id="mNext"></div>
     <button class="go" id="mGo">Begin</button>
   </section>
 
+  <div class="pics"><button data-tiles id="tMem"><svg viewBox="0 0 64 52" aria-hidden="true"><ellipse cx="32" cy="48" rx="25" ry="3" fill="#000" opacity=".12"/><g stroke-linejoin="round"><path fill="#1f7a5c" d="M8 35h46a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8z"/><path fill="#fdf6e2" d="M11 38h44v6H11z"/><path fill="#b5543a" d="M12 22h44v0H15a6 6 0 0 0 0 12h41v-3H15a3 3 0 0 1 0-6h41v-3z"/><path fill="#fdf6e2" d="M15 25h40v6H15a3 3 0 0 1 0-6z"/><path fill="#e0ab42" d="M14 9h40a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H14z"/><path fill="#fdf6e2" d="M17 12h38v6H17z"/><path fill="#b5543a" d="M42 12h5v14l-2.500-2.500L42 26z"/></g></svg><b id="tMemN">0</b><span>Memorized</span></button><button id="mySurahs"><svg viewBox="0 0 64 52" aria-hidden="true"><ellipse cx="32" cy="48" rx="21" ry="3" fill="#000" opacity=".12"/><path fill="#1f7a5c" d="M15 4h31a5 5 0 0 1 5 5v33a5 5 0 0 1-5 5H15a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/><path fill="#17624a" d="M11 8a4 4 0 0 1 4-4h3v43h-3a4 4 0 0 1-4-4z"/><path fill="none" stroke="#e8b64c" stroke-width="1.6" d="M23 9h22v33H23z"/><circle cx="34" cy="25.500" r="8.500" fill="#e8b64c"/><path fill="none" stroke="#17483a" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M30 25.800l3 3 5.300-6"/></svg><span>My surahs</span></button><button id="myRef"><svg viewBox="0 0 64 52" aria-hidden="true"><ellipse cx="32" cy="48" rx="21" ry="3" fill="#000" opacity=".12"/><path fill="#fdf6e2" stroke="#d9c28c" stroke-width="1.300" d="M12 6h34a4 4 0 0 1 4 4v33a4 4 0 0 1-4 4H12z"/><path stroke="#c9b98f" stroke-width="2" stroke-linecap="round" d="M19 34h20M19 40h13"/><path fill="#c8553d" d="M29 27.500C20 21.500 18.500 17.500 20 14.300c1.700-3.600 6.800-3.300 9 .8 2.200-4.100 7.300-4.400 9-.8 1.500 3.200 0 7.200-9 13.200z"/><g transform="rotate(38 50 26)"><path fill="#e8b64c" d="M47.500 4h5v31h-5z"/><path fill="#fdf6e2" d="M47.500 35h5L50 42z"/><path fill="#33261a" d="M49.200 39.800h1.600L50 42z"/><path fill="#b5543a" d="M47.500 2.500a2.500 2.500 0 0 1 5 0V6h-5z"/></g></svg><span>Reflections</span></button></div>
   <div id="mSub"></div>
   <div class="pbar"><i id="mBar"></i></div>
-  <div class="links"><button class="ghost" id="mySurahs">My surahs</button><button class="ghost" id="myRef"><span style="color:var(--acc)">♡</span> Reflections</button></div>
 </main>
 
 <footer class="wrap">
@@ -300,7 +305,7 @@ footer .link{font-size:12px;color:var(--soft)}
 
 <div class="jpane" id="jpane" hidden></div>
 <section class="qpane" id="qpane" aria-label="The Quran"><div class="qlist" id="qlist"></div><div class="qtop"><button id="qIdx" aria-label="Back to the surah list"><span aria-hidden="true">‹</span><span><b id="qName">My Quran</b><small id="qPg"></small></span></button><button id="qTr" aria-pressed="false" aria-label="Show the translation">EN</button><button id="qPlay" aria-label="Play from here">▶</button><button id="qAud" aria-label="Reciter and speed">🎧</button></div><div class="qpages" id="qpages" tabindex="-1"></div><div class="qbar" id="qbar" hidden></div></section>
-<nav class="tabs" id="tabs" aria-label="Sections"><button data-tab="quran" aria-current="page"><i>📖</i>Quran</button><button data-tab="mem"><i>🔥</i>Memorize</button><button data-tab="jamila" hidden><i id="jdot"><img src="/lantern/jamila-192.png" alt=""></i>Jamila</button></nav>
+<nav class="tabs" id="tabs" aria-label="Sections"><button data-tab="quran" aria-current="page"><i><svg viewBox="0 0 28 26" aria-hidden="true"><path fill="var(--tabf)" d="M14 8c-2.500-2.300-6-3.300-11-3v15c5-.3 8.500.7 11 3 2.500-2.300 6-3.300 11-3V5c-5-.3-8.500.7-11 3z"/><path fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round" stroke-linecap="round" d="M14 8c-2.500-2.300-6-3.300-11-3v15c5-.3 8.500.7 11 3 2.500-2.300 6-3.300 11-3V5c-5-.3-8.500.7-11 3zM14 8v15"/></svg></i>Quran</button><button data-tab="mem"><i><svg viewBox="0 0 28 26" aria-hidden="true"><path fill="var(--tabf)" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round" d="M14.500 2c.6 4.300 7 6.700 7 13.500A7.500 7.500 0 0 1 14 24a7.500 7.500 0 0 1-7.500-8.300c.3-2.900 1.800-4.500 3-6.200.6 1.500 1.300 2.200 2.300 2.700C11.500 8.500 12.300 5 14.500 2z"/></svg></i>Memorize</button><button data-tab="jamila" hidden><i id="jdot"><img src="/lantern/jamila-192.png" alt=""></i>Jamila</button></nav>
 
 <div id="lesson" hidden>
   <div class="lt"><button id="lx" aria-label="Close lesson">✕</button><div class="pbar"><i id="lbar"></i></div><button id="lau" aria-label="Reciter, speed and repeat">🎧</button></div>
@@ -647,10 +652,10 @@ function drawHome(){$('#hac').innerHTML=audioControls();
     $('#rGo').disabled=i>=LESSONS.length;}
   let a=0,sur=0;for(let n=1;n<=114;n++){a+=Math.min(known(n),M(n)[4]);if(full(n))sur++}
   $('#mBar').style.width=(a/6236*100)+'%';
-  const part=Object.keys(st.mem).filter(n=>known(n)>0&&!full(+n)).length;
-  $('#mSub').innerHTML=`<div class="tiles"><button data-tiles aria-expanded="${memOpen}"><b>${sur}</b>surahs memorized<i>${memOpen?'▴ close':'▾ open'}</i></button><button data-tiles aria-expanded="${memOpen}"><b>${part}</b>in progress<i>${memOpen?'▴ close':'▾ open'}</i></button><div><b>${(a/6236*100).toFixed(a&&a<62?1:0)}%</b>of the Quran</div></div>${memOpen?memListHtml():''}<div class="subnote">${a.toLocaleString()} of 6,236 ayat in your heart</div>`;
+  $('#tMemN').textContent=sur;$('#tMem').setAttribute('aria-expanded',memOpen);
+  $('#mSub').innerHTML=`${memOpen?memListHtml():''}<div class="subnote">${a.toLocaleString()} of 6,236 ayat in your heart</div>`;
   const c=curMem();
-  if(c){const k=known(c);$('#mNext').innerHTML=`<span class="qr">${esc(M(c)[3])}</span>${esc(M(c)[1])}<small>${k?`From ayah ${k+1} of ${M(c)[4]}`:`${M(c)[4]} ayat`}${partials().length?`<br>Finishing what you started: ${partials().length} surah${partials().length>1?'s':''} left`:''}</small>`;$('#mGo').textContent=st.days[t]?'One more lesson':'Begin';$('#mGo').disabled=false;}
+  if(c){const k=known(c);$('#mNext').innerHTML=`<span class="qr">${esc(M(c)[3])}</span>${esc(M(c)[1])}<small>${k?`From ayah ${k+1} of ${M(c)[4]}`:`${M(c)[4]} ayat`}</small>`;$('#mGo').textContent=st.days[t]?'One more lesson':'Begin';$('#mGo').disabled=false;}
   else{$('#mNext').textContent='The whole Quran is in your heart. Alhamdulillah.';$('#mGo').disabled=true}
 }
 
@@ -954,7 +959,7 @@ function settingsSheet(){
 }
 let memOpen=false;
 function memListHtml(){const list=Array.from({length:114},(_,i)=>i+1).filter(n=>known(n)>0);const cnt=n=>(st.reflections||[]).filter(r=>r.s===n).length;
-  if(!list.length)return '<p class="hint" style="margin:6px 0">Once you memorize your first ayat, they will appear here.</p>';
+  if(!list.length)return '<p class="hint" style="margin:6px 0">Nothing here yet. Your surahs show up once you start memorizing them, or when you mark the ones you already know in My surahs.</p>';
   return `<ul class="list mlist">${list.map(n=>{const x=M(n),k=known(n),c=cnt(n);return `<li class="s"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${k>=x[4]?'All '+x[4]+' ayat':'1 to '+k+' of '+x[4]}${c?' · 🤍 '+c:''}</small></span><button class="mini-b" data-read="${n}">Read &amp; reflect</button><button class="mini-b" data-revh="${n}">Review</button></li>`}).join('')}</ul>`}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-tiles]')){memOpen=!memOpen;drawHome();return}
