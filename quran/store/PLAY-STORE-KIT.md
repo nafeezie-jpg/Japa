@@ -49,27 +49,30 @@ Inside the zip there is a file called **assetlinks.json**. Open it and paste its
 My Quran: Daily Hifz
 
 **Short description** (80 characters max)
-Memorize half a page of the Quran a day, then reflect on what it asks of you.
+Memorize the Quran at your own pace, then reflect on what it asks of you.
 
 **Full description**
 
 I built My Quran to help you memorize the Quran and reflect on it too.
 
-You memorize half a page a day. When you finish a passage, the app asks you one question about it. In Surah Yasin, for example, it asks: "He revives the dead earth and brings grain from it. What in you have you called dead that He has not?"
+You open a real mushaf page with tajweed colours, recite along with your reciter and stop wherever you like. The app keeps your place, and tomorrow you go on from the next ayah.
 
-You can write your answer or just sit with it. I often end mine in prayer.
+When you finish a passage, the app asks you one question about it. In Surah Yasin, for example, it asks: "He revives the dead earth and brings grain from it. What in you have you called dead that He has not?"
+
+You can write your answer or just sit with it. I often end mine in prayer. When you come back to review the surah, your words are waiting for you, and you can add what you see in it now.
 
 There are 424 questions across all 114 surahs, written in the spirit of Imam al-Ghazali.
 
 You also get:
+• The whole Quran on standard mushaf pages, to read or listen to
 • Eight reciters, with speed and repeat
-• Tajweed colours and the English meaning
+• The English meaning, one tap away
 • A daily streak with rest days
 • A private journal and cloud save
 
 It is free, with no ads and no sign-up.
 
-Quran data provided by Quran Foundation. Arabic text: King Fahd Complex (QuranEnc). English: Saheeh International (Tanzil). Recitation: Quran Foundation and EveryAyah.
+Quran data and tajweed page fonts provided by Quran Foundation. Mushaf pages and lettering: King Fahd Complex. Arabic text: King Fahd Complex (QuranEnc). English: Saheeh International (Tanzil). Recitation: Quran Foundation and EveryAyah.
 
 **App category:** Education
 **Tags:** Quran, Islam, Hifz, Education

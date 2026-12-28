@@ -2,7 +2,7 @@
   "id": "/quran/",
   "name": "My Quran: Daily Hifz",
   "short_name": "My Quran",
-  "description": "Memorize the Quran half a page a day. Recite along with eight reciters, see tajweed colours, keep a daily streak, and end each lesson with a quiet moment of reflection.",
+  "description": "Memorize the Quran at your own pace. Recite along with eight reciters, see tajweed colours, keep a daily streak, and end each lesson with a quiet moment of reflection.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/quran/?source=app",
