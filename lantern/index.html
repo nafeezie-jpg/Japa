@@ -83,7 +83,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .jamila .say{flex:1;background:#fff;border:2px solid #ecdcad;border-radius:18px;border-top-left-radius:4px;padding:10px 14px}
 .jamila .say p{background:none;border:0;padding:0;border-radius:0}
 /* inside My Quran (?in=quran): same family of type, no links that lead out of the app */
-.inq .sky .top a,.inq .foot a,.inq .remind{display:none!important}
+.inq .sky .top a,.inq .foot a{display:none!important}.inq .remind .row label,.inq .remind select{display:none}
 .inq .foot{font-size:0;padding:14px 0 24px;text-align:center}.inq .foot small{font-size:13px}
 .inq .brand,.inq .date b,.inq .card h1,.inq .month h2,.inq .dua p{font-family:"EB Garamond",Fraunces,serif}
 .inq .en{font-family:"EB Garamond",Fraunces,serif;font-style:normal;font-size:20px;line-height:1.4}.inq .dua p{font-size:20px;line-height:1.4}
@@ -113,6 +113,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .inq .ameen,.inq .salam button,.inq .date .back{background:var(--act);color:var(--actink)}
 .inq .lamp{background:var(--chip);border-color:var(--line)}.inq .lamp.today{border-color:var(--act);box-shadow:none}.inq .lamp.sel{background:var(--act);color:var(--actink)}
 .inq .lamp{color:var(--ink)}.inq .lamp.sel{color:var(--actink)}.inq.t-a .lamp:not(.lit) i{filter:grayscale(1) brightness(1.7) opacity(.6)}
+.inq .remind{background:var(--bub);color:var(--ink);border:1px solid var(--line);border-radius:var(--r)}.inq .remind h2{color:var(--ink);font-family:var(--title)}.inq .remind p,.inq .remind small{color:var(--soft)}.inq .remind button{background:var(--act);color:var(--actink)}
 .inq .toast{background:var(--btn);color:var(--btnink)}
 .inq.t-c .do,.inq.t-c .dua,.inq.t-c .chip,.inq.t-c .lamp,.inq.t-c .ameen,.inq.t-c button{border-radius:8px}
 </style>
@@ -506,6 +507,8 @@ async function turnOnNudge(){
   }catch(e){msg('That did not work. Try again in a moment.');btn.disabled=false}
 }
 function setupRemind(){
+  if(document.documentElement.classList.contains('inq')){/* inside My Quran the reminder belongs to the app, so this is only an invitation */
+    try{if(!H||!M||!parent.quranRemind||parent.quranRemindOn())return;$('#remind').hidden=false;$('#remind p').textContent="Once a day, on your phone.";$('#rbtn').textContent='Choose a time';$('#rbtn').onclick=()=>parent.quranRemind()}catch(e){}return}
   const sec=$('#remind');if(!H||!M||(H.m===10&&H.d>3))return;sec.hidden=false;
   if(st.nudge&&typeof Notification!=='undefined'&&Notification.permission==='granted'){$('#rbtn').textContent='On ✓';$('#rbtn').disabled=true;$('#rmsg').textContent='Jamila will pop up once a day until Eid.';return}
   $('#rbtn').onclick=turnOnNudge;
@@ -581,9 +584,10 @@ drawDate();setupRemind();setupSalam();drawGarden();try{if(H)$('#moon').innerHTML
 if(H&&M){
   if(st.lit[keyOf(H.m,H.d)])$('#fanous').classList.add('lit');
   drawCard(H.m,H.d);drawMonth();
+  if(inQuran&&H.m===10&&H.d===3)$('#card').insertAdjacentHTML('afterend','<p class="note" style="text-align:center;margin:16px 0 0">The lantern rests after today, until Rajab. Your palm will be waiting in Settings. If you turned on my reminder, I will keep nudging you about your Quran.</p>');
   say(todayHello(),'happy');
 }else{
-  $('#card').innerHTML=`<h1>The lantern rests for now</h1><p class="note">Jamila's daily notes run from Rajab to Eid. Come back when Rajab begins, insha'Allah. In the meantime, learn to speak Arabic with her in <a href="/qul/">Qul</a>.</p>`;
+  $('#card').innerHTML=`<h1>The lantern rests for now</h1><p class="note">Jamila's daily notes run from Rajab to Eid. Come back when Rajab begins, insha'Allah.${inQuran?' Your palm is safe here, and it will keep growing.':' In the meantime, learn to speak Arabic with her in <a href="/qul/">Qul</a>.'}</p>`;
   say(`As-salamu alaykum, ${who}. I'll light the lantern again in Rajab.`,'happy');
 }
 }
