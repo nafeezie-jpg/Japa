@@ -704,16 +704,23 @@ function render(){
     after();if(s.res&&round<R){const i=all.findIndex(x=>x.a===s.res);if(i>=0){mark(i);$$('.pa')[i].scrollIntoView({block:'center'})}}
   }else if(s.type==='pause'){
     const G=themesDone(s.s,s.ayat[0].a,s.ayat[s.ayat.length-1].a);
-    /* each question sits right under the ayat it belongs to */
-    const parts=[];let from=s.ayat[0].a;G.forEach((g,i)=>{parts.push({g,i,w:s.ayat.filter(x=>x.a>=from&&x.a<=g[1])});from=g[1]+1});
+    /* one theme at a time: its ayat, then its question. The next theme opens from the button, and only the last one closes the lesson,
+       so nobody leaves before the second reflection by mistake (Nafeezie, Al-Fajr, 27 Dec 2026) */
+    const parts=[];let from=s.ayat[0].a;G.forEach(g=>{parts.push({g,w:s.ayat.filter(x=>x.a>=from&&x.a<=g[1])});from=g[1]+1});
     const tail=s.ayat.filter(x=>x.a>=from);if(tail.length||(s.more||[]).length)parts.push({w:tail});
-    $('#lb').innerHTML=`<div class="pause"><div class="q">A quiet moment</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div>
-      ${parts.map((p,j)=>`<div class="pm">${p.w.map(x=>bothHtml(s.s,x.a,x.ar,x.en)).join('')}${j===parts.length-1&&(s.more||[]).length?`<div class="more"><div class="ref">Where the thought lands, in the next ayat:</div>${s.more.map(x=>bothHtml(s.s,x.a,x.ar,x.en)).join('')}</div>`:''}</div>
-      ${p.g?`<div class="pq">${esc(p.g[2])}</div>${written(s.s,p.g).map(r=>`<div class="mgr">${wordsHtml(r)}<div class="ref" style="margin:0">${esc(r.d||'')}</div></div>`).join('')+(written(s.s,p.g).length?`<div style="text-align:center"><button class="link" data-addrx="${p.i}">Add a new thought</button></div>`:'')||`<textarea class="rx" data-g="${p.i}" placeholder="Write your reflection or your prayer, if you like."></textarea>`}`:''}`).join('')}
-      ${G.length?`<p class="ref" style="text-align:center;margin-top:10px">In the spirit of Imam al-Ghazali's inner acts of recitation.</p>`:''}</div>`;
-        foot(`<button class="go green" id="c">Alhamdulillah</button>`);
-    $$('#lb [data-addrx]').forEach(b=>b.onclick=()=>{const t=document.createElement('textarea');t.className='rx';t.dataset.g=b.dataset.addrx;t.placeholder='What do you see in it today?';b.parentNode.replaceWith(t);t.focus()});
-    $('#c').onclick=()=>{$$('#lb .rx').forEach(t=>{const g=G[+t.dataset.g],x=t.value.trim();if(x)st.reflections.push({s:s.s,a:g[0],b:g[1],q:g[2],x,d:today()})});save();nextStep()};
+    const j=Math.min(s.pi||0,parts.length-1),p=parts[j],end=j===parts.length-1,w0=p.w[0],w1=p.w[p.w.length-1],old=p.g?written(s.s,p.g):[];
+    const box=ph=>`<textarea class="rx" placeholder="${ph}"></textarea>`;
+    $('#lb').innerHTML=`<div class="pause"><div class="q">A quiet moment</div><div class="ref">${esc(M(s.s)[1])}${w0?` · ${w1.a>w0.a?`ayat ${w0.a} to ${w1.a}`:`ayah ${w0.a}`}`:''}${G.length>1&&p.g?` · reflection ${j+1} of ${G.length}`:''}</div>
+      <div class="pm">${p.w.map(x=>bothHtml(s.s,x.a,x.ar,x.en)).join('')}${end&&(s.more||[]).length?`<div class="more"><div class="ref">Where the thought lands, in the next ayat:</div>${s.more.map(x=>bothHtml(s.s,x.a,x.ar,x.en)).join('')}</div>`:''}</div>
+      ${p.g?`<div class="pq">${esc(p.g[2])}</div>${old.map(r=>`<div class="mgr">${wordsHtml(r)}<div class="ref" style="margin:0">${esc(r.d||'')}</div></div>`).join('')}${old.length?'<div style="text-align:center"><button class="link" data-addrx>Add a new thought</button></div>':box('Write your reflection or your prayer, if you like.')}
+      <p class="ref" style="text-align:center;margin-top:10px">In the spirit of Imam al-Ghazali's inner acts of recitation.</p>`:''}
+      ${!end&&parts.length-j>2?'<div style="text-align:center"><button class="link" id="fh">Finish here</button></div>':''}</div>`;
+    const next=parts[j+1];
+    foot(`<div class="lrow">${j?'<button class="ghost" id="bk" style="flex:.5">‹ Back</button>':''}<button class="go green" id="c">${end?'Alhamdulillah':next.g?'Next reflection':'Next ayat'}</button></div>`);
+    const keep=()=>{const t=$('#lb .rx'),x=t&&t.value.trim();if(x){st.reflections.push({s:s.s,a:p.g[0],b:p.g[1],q:p.g[2],x,d:today()});save()}};
+    const ad=$('#lb [data-addrx]');if(ad)ad.onclick=()=>{ad.parentNode.outerHTML=box('What do you see in it today?');$('#lb .rx').focus()};
+    if($('#bk'))$('#bk').onclick=()=>{keep();s.pi=j-1;render()};if($('#fh'))$('#fh').onclick=()=>{keep();nextStep()};
+    $('#c').onclick=()=>{keep();if(end)nextStep();else{s.pi=j+1;render()}};
   }else if(s.type==='reciteAll'){
     $('#lb').innerHTML=`<div class="q">Now recite it from memory</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div><div id="hidp">${s.ayat.map(x=>`<div class="ayah qr hid">${arOf(s.s,x.a,x.ar)} <span class="an">﴿${arNum(x.a)}﴾</span></div>`).join('')}</div><p class="ref" style="text-align:center">It starts: ${esc(words(s.ayat[0].ar).slice(0,2).join(' '))} …</p>`;
     foot(`<button class="go" id="c">Reveal and check</button>`);
