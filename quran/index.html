@@ -235,6 +235,7 @@ footer .link{font-size:12px;color:var(--soft)}
 .refl .rq,.mgr .rq{color:var(--acc);font-family:"EB Garamond",Georgia,serif;font-style:italic;font-size:16px;line-height:1.35}
 .num{font-family:"DM Sans",system-ui,sans-serif;display:inline-block;min-width:22px;height:22px;line-height:22px;border-radius:11px;background:var(--hl);color:var(--pageink);font-size:12px;font-weight:700;text-align:center;margin-right:6px;vertical-align:2px}
 .more{border-top:1px dashed var(--line);margin-top:8px;padding-top:4px;opacity:.75}
+.jz{position:sticky;top:-20px;z-index:2;background:var(--sheet);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 0;margin:4px 0}.jz button{flex:none;min-height:44px;border:0;border-radius:12px;background:var(--chip);color:var(--ink);padding:0 14px;font-weight:600;font-size:14px}
 .mg{border-top:1px solid var(--line);padding:6px 0 12px}
 .mge{margin:2px 0 4px;font-size:15px}
 .more .ref{color:var(--pagesoft)}
@@ -750,13 +751,14 @@ function finish(){
 /* ---------- my surahs ---------- */
 function surahSheet(){
   const row=n=>{const x=M(n),k=known(n),lv=k>=x[4]?2:k>0?1:0;return `<li class="s"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${x[4]} ayat${n===curMem()?' · learning now':lv<2?` · <button class="link" data-learn="${n}">learn this next</button>`:''}${k>0?` · <button class="link" data-rev="${n}">review ${lv===2?'it':'1 to '+k}</button>`:''}</small></span><span class="qr" style="font-size:19px;line-height:1.6">${esc(x[3])}</span></li><li class="seg">${['Not yet','Some','All of it'].map((t,i)=>`<button class="l${i}" aria-pressed="${lv===i}" data-set="${n}" data-lv="${i}">${t}</button>`).join('')}</li>`+(lv===1?`<li class="partial">I know up to ayah <input type="number" min="1" max="${x[4]-1}" value="${k}" data-k="${n}" inputmode="numeric"> of ${x[4]}</li>`:'')};
-  const grp=(t,a)=>`<h3 style="font-size:17px;margin:16px 0 2px">${t}</h3><ul class="list">${a.map(row).join('')}</ul>`;
-  const r=(a,b,step=1)=>{const o=[];for(let n=a;step>0?n<=b:n>=b;n+=step)o.push(n);return o};
+  const grp=(j,a)=>`<h3 id="jz${j}" style="font-size:17px;margin:16px 0 2px;scroll-margin-top:70px">Juz ${j}</h3><ul class="list">${a.map(row).join('')}</ul>`;
+  const JZ=[...new Set(META.map(x=>x[7]))];/* mushaf order, each surah under the juz it begins in */
   const sh=document.createElement('div');sh.className='sheet';
-  sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My surahs</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div><p class="hint">Tap how much you already know.</p>${grp('Juz Amma, 78 to 114',r(78,114))}${grp('Juz Tabarak, 67 to 77',r(67,77))}${grp('Everything else',r(1,66))}</div>`;
+  sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My surahs</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div><p class="hint">Tap how much you already know.</p><div class="jz">${JZ.map(j=>`<button data-jz="${j}">Juz ${j}</button>`).join('')}</div>${JZ.map(j=>grp(j,META.filter(x=>x[7]===j).map(x=>x[0]))).join('')}</div>`;
   document.body.append(sh);
-  const redraw=()=>{const y=sh.firstChild.scrollTop;sh.remove();surahSheet();$('.sheet>div').scrollTop=y};
-  sh.onclick=e=>{const c=e.target.closest('[data-set]'),l=e.target.closest('[data-learn]');
+  const redraw=()=>{const y=sh.firstChild.scrollTop,x=sh.querySelector('.jz').scrollLeft;sh.remove();surahSheet();$('.sheet>div').scrollTop=y;$('.jz').scrollLeft=x};
+  sh.onclick=e=>{const z=e.target.closest('[data-jz]');if(z){sh.querySelector('#jz'+z.dataset.jz).scrollIntoView({block:'start'});return}
+    const c=e.target.closest('[data-set]'),l=e.target.closest('[data-learn]');
     if(e.target===sh||e.target.id==='shx'){sh.querySelectorAll('[data-k]').forEach(i=>{if(i.value)keep(i)});sh.remove();save();drawHome();toast('Saved. Your surahs are marked.');return}
     if(c){const n=+c.dataset.set,x=M(n),r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0},v=+c.dataset.lv,lv=r.k>=x[4]?2:r.k>0?1:0;if(v!==lv){r.k=v===0?0:v===2?x[4]:Math.max(1,Math.floor(x[4]/3))}save();redraw()}
     const rv=e.target.closest('[data-rev]');if(rv){const n=+rv.dataset.rev;sh.remove();save();drawHome();reviewLesson(n,1,known(n)).catch(()=>toast('Could not load the lesson. Check your connection.'));return}
