@@ -228,7 +228,7 @@ footer .link{font-size:12px;color:var(--soft)}
 .pause .pm p{margin:6px 0;font-size:16px}
 .pq{font-family:var(--title);font-weight:var(--tw);font-size:23px;line-height:1.35;text-align:center;color:var(--acc);margin:16px 4px}
 .t-c .pq{font-size:24px}
-.wrds .link{min-height:40px;padding:0 6px 0 0}.redit{width:100%;min-height:96px;border-radius:14px;padding:10px 12px;resize:vertical}
+.wrds .link{min-height:40px;padding:0 14px 0 0}.redit{width:100%;min-height:96px;border-radius:14px;padding:10px 12px;resize:vertical}
 .rx{width:100%;min-height:96px;border-radius:14px;padding:10px 12px;resize:vertical}
 .rxx{width:100%;min-height:90px;border-radius:12px;padding:10px}
 .refl{border-top:1px solid var(--line);padding:10px 0}
@@ -802,8 +802,11 @@ const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);/* ayah num
 /* one ayah in Arabic with its meaning under it, wherever people reflect */
 const bothHtml=(s,a,ar,en)=>`<div class="both"><div class="ayah qr">${arOf(s,a,ar)} <span class="an">﴿${arNum(a)}﴾</span></div><p class="mge">${esc(en)}</p></div>`;
 /* what the reader wrote, with Edit beside it, the same everywhere reflections show. Changes save as they are typed; emptying the box keeps the old words. */
-const wordsHtml=r=>`<div class="wrds" data-ri="${st.reflections.indexOf(r)}"><p>${esc(r.x)}</p><button class="link" data-edit>Edit</button></div>`;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-edit],[data-edone]');if(!b)return;const w=b.closest('.wrds'),r=st.reflections[+w.dataset.ri];if(!r)return;
+const wordsHtml=r=>`<div class="wrds" data-ri="${st.reflections.indexOf(r)}"><p>${esc(r.x)}</p><button class="link" data-edit>Edit</button> <button class="link" data-del>Delete</button></div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-edit],[data-edone],[data-del]');if(!b)return;const w=b.closest('.wrds'),ri=+w.dataset.ri,r=st.reflections[ri];if(!r)return;
+  if('del' in b.dataset){if(!confirm('Delete this reflection? It cannot be brought back.'))return;
+    st.reflections.splice(ri,1);save();w.closest('.mgr,.refl').remove();$$('.wrds').forEach(x=>{if(+x.dataset.ri>ri)x.dataset.ri=x.dataset.ri-1});
+    if(window.reading&&!L)redrawPages();toast('Deleted.');return}
   if('edone' in b.dataset){w.outerHTML=wordsHtml(r);toast('Saved.');return}
   w.innerHTML='<textarea class="redit" aria-label="Edit your reflection"></textarea><button class="ghost" data-edone style="margin-top:8px">Save</button>';const t=w.firstChild;t.value=r.x;t.focus();
   t.oninput=()=>{const x=t.value.trim();if(x){r.x=x;save()}}});
