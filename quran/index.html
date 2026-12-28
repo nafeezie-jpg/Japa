@@ -471,18 +471,29 @@ function timingFrom(url){return fetch(url,url.includes('supabase')?{headers:{api
 function surahAudio(n){const id=QDC[recKey()],k=tkey(n);if(tdata[k])return Promise.resolve(tdata[k]);
   /* first the official Quran Foundation API through our Supabase function (supabase/functions/quran-timing), then Quran.com's older public route */
   if(!tfetch[k])tfetch[k]=timingFrom(`${SB_URL}/functions/v1/quran-timing?reciter=${recKey()}&chapter=${n}`)
-    .catch(e=>{if(!id)throw e;return timingFrom(`https://api.qurancdn.com/api/qdc/audio/reciters/${id}/audio_files?chapter=${n}&segments=false`)})
+    .catch(e=>{if(!id)throw e;return timingFrom(`https://api.qurancdn.com/api/qdc/audio/reciters/${id}/audio_files?chapter=${n}&segments=true`)})
     .then(d=>{audioWhy='';return tdata[k]=d}).catch(e=>{audioWhy='the timing could not load';delete tfetch[k];throw e});
   return tfetch[k]}
 function showMode(){const el=$('#amode');if(!el)return;el.textContent=audioMode==='continuous'?'🎧 Continuous recitation':audioMode==='ayah'?`🎧 Ayah by ayah${audioWhy?' ('+audioWhy+')':''}`:''}
 let audioMode='';
-function playList(items,onAyah,onDone,waited){
+/* The whole-surah recordings start at ayah 1 without the Bismillah, so the reciter's own (his 1:1) is played first whenever a surah is recited
+   from its beginning. Not for Al-Faatiha, where it is ayah 1, nor At-Tawba, which has none. If it cannot load, the surah simply starts. */
+const needsBism=it=>it[0]&&it[0].a===1&&it[0].s!==1&&it[0].s!==9;
+function bismThen(items,go){
+  clearPlayer();const tok=++listToken,y=P[act],x=P[1-act],s=items[0].s;surahAudio(s).catch(()=>{});
+  const next=()=>{if(tok!==listToken)return;clearPlayer();act=1-act;go()};
+  if(y._key!=='1:1'||!(y._srcs||[]).includes(srcsFor(1,1)[0]))prepare(y,1,1);else{try{y.currentTime=0}catch(e){}}
+  y.muted=false;y._unlocked=true;begin(y,next,next);
+  unlock(x).then(()=>surahAudio(s)).then(d=>{if(tok===listToken&&x._key!==d.url){x._key=d.url;x._srcs=null;x.src=d.url;x.load()}}).catch(()=>{});
+}
+function playList(items,onAyah,onDone,waited,led){
+  if(!led&&!waited&&needsBism(items))return bismThen(items,()=>playList(items,onAyah,onDone,false,true));
   const s=items[0]&&items[0].s,d=tdata[tkey(s)];
   const ok=d&&items.every((x,i)=>x.s===s&&x.a===items[0].a+i&&d.t[x.a]);
   if(!ok&&!waited&&s){/* the timing is still on its way: unlock both players during this tap, then wait up to 4 seconds for it */
     unlock(P[0]);unlock(P[1]);const tok=++listToken;
     Promise.race([surahAudio(s),new Promise((_,no)=>setTimeout(()=>no(0),4000))]).catch(()=>{if(!audioWhy)audioWhy='the timing was slow to load'})
-      .then(()=>{if(tok===listToken)playList(items,onAyah,onDone,true)});return}
+      .then(()=>{if(tok===listToken)playList(items,onAyah,onDone,true,led)});return}
   if(!ok){audioMode='ayah';showMode();if(s)surahAudio(s).catch(()=>{});return playListAyat(items,onAyah,onDone)}
   audioMode='continuous';audioWhy='';showMode();clearPlayer();const tok=++listToken,x=P[act];
   const from=d.t[items[0].a][0],to=d.t[items[items.length-1].a][1]+0.25;let cur=-1,done=false,last=Date.now(),lastT=-1;
@@ -490,7 +501,8 @@ function playList(items,onAyah,onDone,waited){
     if(good)onDone(true);else{tdata[tkey(s)]=null;audioMode='ayah';audioWhy=audioWhy||'the recording could not play';showMode();playListAyat(items,onAyah,onDone)}};
   x.onerror=()=>{audioWhy='the recording could not load';finish(false)};x.onended=()=>finish(true);
   const seek=()=>{try{x.currentTime=from}catch(e){}};
-  x.muted=true;const unmute=()=>{x.muted=false};x.addEventListener('seeked',unmute,{once:true});setTimeout(unmute,1500);
+  /* silent only while jumping to a later ayah, so the first word of a surah is never clipped */
+  if(from>0.05||(x._key===d.url&&x.currentTime>0.05)){x.muted=true;const unmute=()=>{x.muted=false};x.addEventListener('seeked',unmute,{once:true});setTimeout(unmute,1500)}else x.muted=false;
   if(x._key!==d.url){x._key=d.url;x._srcs=null;x.src=d.url;x.addEventListener('loadedmetadata',seek,{once:true})}else seek();
   applySpeed();x.play().catch(err=>{if(err&&err.name==='NotAllowedError')finish(false)});
   clearInterval(watch);watch=setInterval(()=>{if(tok!==listToken||done)return clearInterval(watch);const t=x.currentTime;

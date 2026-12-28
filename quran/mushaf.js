@@ -81,7 +81,7 @@ async function reflectOn(s,a){await themesP;await tjWait(s);const d=await surah(
     if(e.target.closest('[data-save]')){const x=sh.querySelector('.rxx').value.trim();if(!x){toast('Write a few words first.');return}st.reflections.push({s,a:g[0],b:g[1],q:g[2],x,d:today()});save();draw();toast('Saved to your reflections.');redrawPages()}}}
 
 /* ---------- listening: from an ayah onward, turning the pages along, until paused ---------- */
-function listen(s,a){qPlaying=true;$('#qPlay').textContent='⏸';$('#qPlay').setAttribute('aria-label','Pause');$('#qbar').hidden=true;
+function listen(s,a){qPlaying=true;sel=s+':'+a;$('#qPlay').textContent='⏸';$('#qPlay').setAttribute('aria-label','Pause');$('#qbar').hidden=true;
   const it=[];for(let i=a;i<=M(s)[4];i++)it.push({s,a:i});surahAudio(s).catch(()=>{});
   playList(it,i=>{if(!qPlaying)return;sel=s+':'+it[i].a;const p=PG[sel];if(p!==page){page=p;st.page=p;save();place(true);near()}paint();if(st.tr){const e=$(`#qpages [data-k="${sel}"]`);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}},
     ok=>{if(!qPlaying)return;if(ok&&s<114)return listen(s+1,1);hush();if(!ok)toast('The recitation could not play. Check your connection.')})}
@@ -172,7 +172,7 @@ async function lessonPage(s){
     else foot(`<div class="lrow"><button class="go" id="pr">▶ ${s.res?'Continue':R>1?`Round ${round+1} of ${R}`:'Play and recite along'}</button>${s.review?'':'<button class="go green" id="fin">Finish</button>'}</div>`);
     if($('#fin'))$('#fin').onclick=()=>{halt();nextStep()};if($('#pr'))$('#pr').onclick=go};
   const count=()=>{halt();s.res=0;pk=0;s.open=false;round++;s.round=round;if(round>=R)sfx.right();paintL();idle()};
-  const go=()=>{if(playing)return;playing=true;portionPlaying=true;pk=0;const L0=all(),A=L0.slice(Math.max(0,L0.findIndex(x=>x.a===s.res)));s.cur=A[0].a;mark();
+  const go=()=>{if(playing)return;playing=true;portionPlaying=true;pk=0;const L0=all(),A=L0.slice(Math.max(0,L0.findIndex(x=>x.a===s.res)));s.cur=A[0].a;mark();if(needsBism([{s:n,a:s.cur}]))say('Bismillah');else say(`Ayah ${s.cur}`);
     foot(`<div class="lrow"><button class="ghost" id="pz">⏸ Pause</button>${s.open?'<button class="go green" id="stp" hidden></button>':`<button class="ghost" id="cnt">${R>1?'I finished this round':'I recited it all'}</button>`}</div>`);
     $('#pz').onclick=hold;if(s.open)$('#stp').onclick=()=>stop(s.cur);else $('#cnt').onclick=count;
     playList(A.map(x=>({s:n,a:x.a})),i=>{const x=A[i];if(!x||!here())return;s.cur=x.a;if(!x.j)s.reach=Math.max(s.reach||0,x.a);if(s.open)paintL();mark(x.a);say(`Ayah ${x.a}`);const p=PG[n+':'+x.a];if(p!==s.pg)turn(p,true);
