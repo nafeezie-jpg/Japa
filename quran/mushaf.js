@@ -86,7 +86,7 @@ function listen(s,a){qPlaying=true;$('#qPlay').textContent='⏸';$('#qPlay').set
   playList(it,i=>{if(!qPlaying)return;sel=s+':'+it[i].a;const p=PG[sel];if(p!==page){page=p;st.page=p;save();place(true);near()}paint();if(st.tr){const e=$(`#qpages [data-k="${sel}"]`);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}},
     ok=>{if(!qPlaying)return;if(ok&&s<114)return listen(s+1,1);hush();if(!ok)toast('The recitation could not play. Check your connection.')})}
 function hush(){if(!qPlaying)return;qPlaying=false;stopList();$('#qPlay').textContent='▶';$('#qPlay').setAttribute('aria-label','Play from here')}
-$('#qPlay').onclick=()=>{if(qPlaying){hush();return}const A=ayatOn(page),c=sel&&PG[sel]===page?sel.split(':').map(Number):A[0];listen(c[0],c[1])};
+$('#qPlay').onclick=()=>{if(qPlaying){hush();ayahBar();return}const A=ayatOn(page),c=sel&&PG[sel]===page?sel.split(':').map(Number):A[0];listen(c[0],c[1])};
 
 /* ---------- finding a place ---------- */
 const plain=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9:\u0621-\u064a]/g,'').replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u');
@@ -113,7 +113,7 @@ $('#qAud').onclick=()=>audioSheet();
 /* ---------- turning pages ---------- */
 qp.onclick=e=>{if(e.target.closest('[data-again]')){redrawPages();return}
   const h=e.target.closest('[data-heart]');if(h){const[s,a]=h.dataset.heart.split(':').map(Number);reflectOn(s,a);return}
-  const w=e.target.closest('[data-k]');if(qPlaying){if(w){const[s,a]=w.dataset.k.split(':').map(Number);listen(s,a)}return}
+  const w=e.target.closest('[data-k]');if(qPlaying){hush();ayahBar();return}/* a touch pauses; ▶ goes on from the same ayah */
   sel=w&&w.dataset.k!==sel?w.dataset.k:null;paint();ayahBar()};
 let qt;qp.onscroll=()=>{clearTimeout(qt);qt=setTimeout(()=>{if($('#qpane').hidden||!reading||!qp.clientWidth)return;const p=Math.min(604,Math.max(1,Math.round(-qp.scrollLeft/qp.clientWidth)+1));if(p!==page){page=p;st.page=p;save();if(!qPlaying){sel=null;ayahBar()}near()}},110)};
 addEventListener('keydown',e=>{if($('#qpane').hidden||!reading||$('.sheet')||!$('#lesson').hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'&&page<604){page++;place(true)}else if(e.key==='ArrowRight'&&page>1){page--;place(true)}else return;st.page=page;save();near()});
@@ -123,7 +123,8 @@ pagesP.then(()=>{qp.innerHTML='<div class="mpg"></div>'.repeat(604);rw=qp.client
 
 /* ---------- a lesson on the mushaf page ----------
    Today's ayat stand out where they sit on the page and the rest is faded. Nothing scrolls: the page is fitted to the space and turns by itself.
-   Tapping an ayah ends the portion there, earlier or later than suggested. */
+   A tap while the reciter is reading pauses, and Continue picks up from the same ayah. When it is quiet, tapping an ayah offers to stop there or go on to it;
+   nothing changes until that button is pressed, so a stray touch never loses the place. */
 const endPage=(s,a)=>a<M(s)[4]?(PAGES[PG[s+':'+(a+1)]-1].flat().some(x=>x&&x[0]===s&&x[1]===a)?PG[s+':'+(a+1)]:PG[s+':'+(a+1)]-1):PAGES.findIndex((L,i)=>i>=PG[s+':'+a]-1&&!(PAGES[i+1]||[]).flat().some(x=>x&&x[0]===s&&x[1]===a))+1;
 function fitWhole(el){const b=el.querySelector('.mls');if(!b)return;b.style.maxWidth='';fit(el);const W=b.clientWidth,f0=parseFloat(b.style.fontSize);let f=f0;
   while(el.scrollHeight>el.clientHeight+1&&f>11){f*=.97;b.style.fontSize=f+'px';b.style.maxWidth=W*f/f0+'px'}}
@@ -140,27 +141,32 @@ async function lessonPage(s){
   const paintL=()=>{$('#lpt').textContent=`${M(n)[1]} ${first}${end()>first?' to '+end():''}`;box.classList.toggle('blur',hide);
     box.querySelectorAll('i[data-k]').forEach(i=>{const[a,b]=i.dataset.k.split(':').map(Number),t=a===n&&b>=first&&b<=end(),j=a===n&&s.join&&b===s.join.a;i.classList.toggle('td',t);i.classList.toggle('jn',!!j);i.classList.toggle('off',!t&&!j)})};
   const mark=a=>{box.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));if(a)box.querySelectorAll(`[data-k="${n}:${a}"]`).forEach(x=>x.classList.add('on'))};
-  const halt=()=>{stopList();playing=false;portionPlaying=false;mark()};
+  let pk=0;/* the ayah the reader tapped */
+  const halt=()=>{if(playing&&s.cur)s.res=s.cur;stopList();playing=false;portionPlaying=false;mark()};
+  const hold=()=>{halt();pk=0;idle();mark(s.res);say(`Paused at ayah ${s.res}`)};
   const dots=()=>$$('#rounds i').forEach((x,i)=>x.classList.toggle('on',i<round));
   const idle=()=>{dots();rest();
     if(test){foot(hide?'<button class="go" id="c">Reveal and check</button>':'<div class="lrow"><button class="go red" id="no">Still shaky</button><button class="go green" id="yes">I got it</button></div>');
       if(hide)$('#c').onclick=()=>{hide=false;paintL();idle();say('How did it go?')};
       else{$('#yes').onclick=()=>{sfx.right();nextStep()};$('#no').onclick=()=>{L.mistakes++;toast('No problem. Tomorrow starts with it again.');L.shaky=1;nextStep()}}return}
+    if(pk&&pk!==end()){mark(pk);const longer=pk>end(),heard=!longer&&(round>0||(s.reach||0)>=pk);
+      foot(`<div class="lrow"><button class="go" id="pr">▶ ${s.res?'Continue':round>=R?'Again':R>1?`Round ${round+1} of ${R}`:'Play'}</button><button class="go green" id="set">${longer?'Go on to':heard?'Stop at':'End at'} ayah ${pk}</button></div>`);
+      $('#pr').onclick=go;$('#set').onclick=()=>{const was=end(),x=pk;pk=0;s.stopAt(x);if(s.res>x)s.res=0;
+        if(heard){halt();nextStep()}else if(longer){if(round>=R){s.round=R-1;s.res=was+1}s.pg=PG[n+':'+x];render()}else{mark(s.res);paintL();idle()}};return}
     if(round>=R){say('Mashallah!');foot(s.review?'<button class="go green" id="fin">Finish</button>':'<div class="lrow"><button class="ghost" id="pr">▶ Again</button><button class="ghost" id="tst">Test me</button><button class="go green" id="fin">Finish</button></div>','ok');
       if($('#tst'))$('#tst').onclick=()=>{halt();L.steps.splice(L.i+1,0,{type:'reciteAll',s:n,ayat:s.ayat});L.total++;nextStep()}}
     else{const r=s.reach||0,done=s.stopAt&&(round>0||r>=end()),stop=s.stopAt&&!done&&r>=first;
-      foot(`<div class="lrow"><button class="go" id="pr">▶ ${R>1?`Round ${round+1} of ${R}`:'Play and recite along'}</button>${done?'<button class="go green" id="fin">Finish</button>':stop?`<button class="ghost" id="fin">Stop at ayah ${r}</button>`:''}</div>`);
+      foot(`<div class="lrow"><button class="go" id="pr">▶ ${s.res?'Continue':R>1?`Round ${round+1} of ${R}`:'Play and recite along'}</button>${done?'<button class="go green" id="fin">Finish</button>':stop?`<button class="ghost" id="fin">Stop at ayah ${r}</button>`:''}</div>`);
       if(stop)$('#fin').onclick=()=>{halt();s.stopAt(r);nextStep()}}
     if($('#fin')&&!$('#fin').onclick)$('#fin').onclick=()=>{halt();nextStep()};if($('#pr'))$('#pr').onclick=go};
-  const count=()=>{halt();round++;s.round=round;if(round>=R)sfx.right();idle()};
-  const go=()=>{if(playing)return;playing=true;portionPlaying=true;const A=all();
+  const count=()=>{halt();s.res=0;pk=0;round++;s.round=round;if(round>=R)sfx.right();idle()};
+  const go=()=>{if(playing)return;playing=true;portionPlaying=true;pk=0;const L0=all(),A=L0.slice(Math.max(0,L0.findIndex(x=>x.a===s.res)));s.cur=A[0].a;mark();
     foot(`<div class="lrow"><button class="ghost" id="pz">⏸ Pause</button><button class="ghost" id="cnt">${R>1?'I finished this round':'I recited it all'}</button></div>`);
-    $('#pz').onclick=()=>{halt();idle()};$('#cnt').onclick=count;
-    playList(A.map(x=>({s:n,a:x.a})),i=>{const x=A[i];if(!x||!here())return;mark(x.a);say(`Ayah ${x.a}`);const p=PG[n+':'+x.a];if(p!==s.pg)turn(p,true);if(!x.j)s.reach=Math.max(s.reach||0,x.a)},ok=>{if(!here())return;
+    $('#pz').onclick=hold;$('#cnt').onclick=count;
+    playList(A.map(x=>({s:n,a:x.a})),i=>{const x=A[i];if(!x||!here())return;s.cur=x.a;mark(x.a);say(`Ayah ${x.a}`);const p=PG[n+':'+x.a];if(p!==s.pg)turn(p,true);if(!x.j)s.reach=Math.max(s.reach||0,x.a)},ok=>{if(!here())return;
       if(ok)count();else{halt();idle();say('The recitation could not play. Recite it yourself.');foot('<button class="go" id="pr">I recited it</button>');$('#pr').onclick=count}})};
   if($('#lpe'))$('#lpe').onclick=()=>{if(s.review){hide=!hide;paintL();return}halt();st.memList=true;save();render()};
-  box.onclick=e=>{const i=e.target.closest('i[data-k]');if(!i||!s.stopAt)return;const[a,b]=i.dataset.k.split(':').map(Number);if(a!==n||b<first)return;
-    const was=end();halt();st.tapped=1;save();s.stopAt(b);if(b>was){s.round=round=0;s.pg=PG[n+':'+b];render();return}paintL();idle()};
+  box.onclick=e=>{if(playing){hold();return}const i=e.target.closest('i[data-k]');if(!i||!s.stopAt)return;const[a,b]=i.dataset.k.split(':').map(Number);if(a!==n||b<first)return;st.tapped=1;save();pk=pk===b?0:b;mark(s.res||0);idle()};
   let sc;box.onscroll=()=>{clearTimeout(sc);sc=setTimeout(()=>{if(here())s.pg=p0+Math.round(-box.scrollLeft/box.clientWidth)},120)};
   surahAudio(n).catch(()=>{});paintL();idle();
   try{

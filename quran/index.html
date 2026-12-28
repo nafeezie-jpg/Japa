@@ -154,7 +154,7 @@ footer .link{font-size:12px;color:var(--soft)}
 .sheet .hint{color:var(--soft);font-size:14px;margin:0 0 8px}
 .sheet .s{border-bottom:0;padding-bottom:4px}
 .partial{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--soft);padding:0 0 10px 36px}
-.partial input,.cin,#rx,.rxx{background:var(--input);color:var(--inputink);border:1px solid var(--line);font:inherit}
+.partial input,.cin,.rx,.rxx{background:var(--input);color:var(--inputink);border:1px solid var(--line);font:inherit}
 .partial input{width:70px;border-radius:8px;padding:4px 8px}
 .looks{display:flex;gap:10px}
 .looks button{flex:1;border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--card2);text-align:center;font-size:13px;font-weight:500}
@@ -228,7 +228,7 @@ footer .link{font-size:12px;color:var(--soft)}
 .pause .pm p{margin:6px 0;font-size:16px}
 .pq{font-family:var(--title);font-weight:var(--tw);font-size:23px;line-height:1.35;text-align:center;color:var(--acc);margin:16px 4px}
 .t-c .pq{font-size:24px}
-#rx{width:100%;min-height:96px;border-radius:14px;padding:10px 12px;resize:vertical}
+.rx{width:100%;min-height:96px;border-radius:14px;padding:10px 12px;resize:vertical}
 .rxx{width:100%;min-height:90px;border-radius:12px;padding:10px}
 .refl{border-top:1px solid var(--line);padding:10px 0}
 .refl p,.mgr p{margin:4px 0;white-space:pre-wrap}
@@ -392,7 +392,10 @@ const isEnd=(n,a)=>!ENDS||a===M(n)[4]||(ENDS[n]||[]).includes(a);
 let HALVES=null;const halvesP=fetch('data/halves.json').then(r=>r.json()).then(j=>{HALVES=j;if(typeof drawHome==='function')drawHome()}).catch(()=>{});
 function halfTarget(n,k){const H=[...(HALVES&&HALVES[n]||[]),M(n)[4]].filter(h=>h>k).sort((a,b)=>a-b);
   if(!H.length)return M(n)[4];let h=H[0];if(h-k<2&&H[1])h=H[1];return h}
-const portionEnd=(n,k)=>{const want=HALVES?halfTarget(n,k)-k:memStep(n);let b=snapEnd(n,k,want);if(M(n)[4]-b<=2)b=M(n)[4];return b};
+/* never cut a surah close to its end: once 12 mushaf lines or fewer are left after ayah TAIL[n], the portion runs to the end (0 = the whole surah in one go).
+   The reader chooses where to stop; the app does not. Counted from pages-tajweed.json. */
+const TAIL=[0,283,195,172,115,158,198,71,123,103,115,106,36,44,84,120,102,100,84,128,103,73,107,61,68,210,86,82,62,53,29,22,65,45,41,72,158,71,70,78,48,48,78,42,28,29,32,26,12,34,45,34,38,37,57,73,25,17,18,10,7,5,6,11,6,8,20,39,26,27,15,17,14,31,13,18,27,20,22,9,0,0,15,0,0,0,0,0,11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],toTheEnd=(n,k)=>k>=TAIL[n-1];
+const portionEnd=(n,k)=>{if(toTheEnd(n,k))return M(n)[4];const want=HALVES?halfTarget(n,k)-k:memStep(n);let b=snapEnd(n,k,want);if(M(n)[4]-b<=2)b=M(n)[4];return b};
 const lessonsP=fetch('data/lessons.json').then(r=>r.json()).then(j=>LESSONS=j);
 const words=t=>t.split(/\s+/).filter(Boolean);
 const bare=w=>w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08F0-\u08F2]/g,'').replace(/[ٱأإآ]/g,'ا');
@@ -604,7 +607,7 @@ function drawHome(){$('#hac').innerHTML=audioControls();
   const part=Object.keys(st.mem).filter(n=>known(n)>0&&!full(+n)).length;
   $('#mSub').innerHTML=`<div class="tiles"><button data-tiles aria-expanded="${memOpen}"><b>${sur}</b>surahs memorized<i>${memOpen?'▴ close':'▾ open'}</i></button><button data-tiles aria-expanded="${memOpen}"><b>${part}</b>in progress<i>${memOpen?'▴ close':'▾ open'}</i></button><div><b>${(a/6236*100).toFixed(a&&a<62?1:0)}%</b>of the Quran</div></div>${memOpen?memListHtml():''}<div class="subnote">${a.toLocaleString()} of 6,236 ayat in your heart</div>`;
   const c=curMem();
-  if(c){const k=known(c);const b=portionEnd(c,k);$('#mNext').innerHTML=`<span class="qr">${esc(M(c)[3])}</span>${esc(M(c)[1])}<small>Ayat ${k+1}${b>k+1?' to '+b:''} of ${M(c)[4]} · half a page${partials().length?`<br>Finishing what you started: ${partials().length} surah${partials().length>1?'s':''} left`:''}</small>`;$('#mGo').textContent=st.days[t]?'One more lesson':'Begin';$('#mGo').disabled=false;}
+  if(c){const k=known(c);const b=portionEnd(c,k);$('#mNext').innerHTML=`<span class="qr">${esc(M(c)[3])}</span>${esc(M(c)[1])}<small>Ayat ${k+1}${b>k+1?' to '+b:''} of ${M(c)[4]} · ${b<M(c)[4]?'half a page':k?'to the end of the surah':'the whole surah'}${partials().length?`<br>Finishing what you started: ${partials().length} surah${partials().length>1?'s':''} left`:''}</small>`;$('#mGo').textContent=st.days[t]?'One more lesson':'Begin';$('#mGo').disabled=false;}
   else{$('#mNext').textContent='The whole Quran is in your heart. Alhamdulillah.';$('#mGo').disabled=true}
 }
 
@@ -641,7 +644,7 @@ async function memLesson(){
   start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};if(!L.shaky)r.k=Math.max(r.k,b);r.r=today();if(full(n)){st._finished=n;st.cur=null}});
 }
 async function reviewLesson(n,fa,fb){/* fa/fb: a chosen range; otherwise the next chunk of the rotation */
-  await pagesReady();await endsP;await tjWait(n);const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=snapEnd(n,a-1,size,k);if(k-b<=2)b=k;if(fa){a=fa;b=Math.min(fb,k)}
+  await pagesReady();await endsP;await tjWait(n);const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=snapEnd(n,a-1,size,k);if(k-b<=2||toTheEnd(n,a-1))b=k;if(fa){a=fa;b=Math.min(fb,k)}
   const ayat=[];for(let i=a;i<=b;i++)ayat.push({a:i,ar:d[i-1][0],en:d[i-1][1]});
   start('rev',[{type:'portion',s:n,ayat,join:null,rounds:1,review:true}],M(n)[1],()=>{r.r=today();if(!fa)r.p=b>=k?0:b});
 }
@@ -667,7 +670,7 @@ function render(){
       ${s.review||L.list?'':'<div style="text-align:center;margin:6px 0"><button class="ghost" id="tpg">📖 Mushaf page</button></div>'}<div class="amode" id="amode"></div><div class="reps" id="rounds">${[...Array(R).keys()].map(i=>`<i class="${i<round?'on':''}"></i>`).join('')}</div>
       ${s.review?'<div style="text-align:center;margin-bottom:6px"><button class="ghost" id="tx">👁 Show the text</button></div>':''}<div id="por" class="${s.review?'noen hidetext':''}">${all.map((x,i)=>`<div class="pa${x.j?' pj':''}" data-i="${i}"><div class="ayah qr">${arOf(s.s,x.a,x.ar)} <span class="an">﴿${arNum(x.a)}﴾</span></div>${x.j?'':`<div class="en pe">${esc(x.en)}</div>`}</div>`).join('')}</div>
       <div style="text-align:center">${s.review?'':'<button class="link" id="tm">Hide the meaning</button>'}</div>${tjKeyHtml()}`;
-    if($('#tpg'))$('#tpg').onclick=()=>{stopList();portionPlaying=false;delete st.memList;save();render()};
+    if($('#tpg'))$('#tpg').onclick=()=>{if(playing)s.res=s.cur;stopList();portionPlaying=false;delete st.memList;save();render()};
     if($('#tx'))$('#tx').onclick=()=>{const h=$('#por').classList.toggle('hidetext');$('#tx').textContent=h?'👁 Show the text':'🙈 Hide the text'};
     if($('#tm'))$('#tm').onclick=()=>{const h=$('#por').classList.toggle('noen');$('#tm').textContent=h?'Show the meaning':'Hide the meaning'};
     /* furthest ayah recited in this lesson, offered as a stopping place until the whole portion has been recited once */
@@ -678,24 +681,26 @@ function render(){
       if(round>=R){mark(-1);sfx.right();foot(s.review?`<div class="msg">Kept warm. Mashallah!</div><button class="go green" id="fin">Finish</button>`:`<div class="msg">${round>R?'Extra rounds done':R===1?'Recited through':R+' times through'}. Mashallah!</div><button class="ghost" id="again" style="width:100%;margin-bottom:10px">▶ Play once more</button><div style="display:flex;gap:10px"><button class="go" id="tst" style="flex:1;background:var(--card);box-shadow:0 4px 0 var(--line)">Test myself</button><button class="go green" id="fin" style="flex:1">Finish</button></div>`,'ok');
         $('#fin').onclick=()=>{stopList();nextStep()};if($('#again'))$('#again').onclick=go;
         if($('#tst'))$('#tst').onclick=()=>{stopList();L.steps.splice(L.i+1,0,{type:'reciteAll',s:s.s,ayat:s.ayat});L.total++;nextStep()};return}
-      foot(`<button class="go" id="pr">▶ ${R>1?`Play round ${round+1} of ${R}`:'Play and recite along'}</button>${stopBtn()}`);$('#pr').onclick=go;wireStop()};
-    const count=()=>{stopList();playing=false;portionPlaying=false;round++;s.round=round;after()};
+      foot(`<button class="go" id="pr">▶ ${s.res?`Continue from ayah ${s.res}`:R>1?`Play round ${round+1} of ${R}`:'Play and recite along'}</button>${stopBtn()}`);$('#pr').onclick=go;wireStop()};
+    const count=()=>{stopList();playing=false;portionPlaying=false;round++;s.round=round;s.res=0;after()};
     const go=()=>{if(playing)return;playing=true;portionPlaying=true;
       foot(`<button class="go" id="pr" disabled>${lbl()} · recite along</button><div style="display:flex;gap:10px;margin-top:10px"><button class="ghost" id="pz" style="flex:1">⏸ Pause</button><button class="ghost" id="cnt" style="flex:1">${R>1?'I finished this round':'I recited it all'}</button></div><div id="stw"></div>`);
-      $('#pz').onclick=()=>{stopList();playing=false;portionPlaying=false;mark(-1);after()};$('#cnt').onclick=count;
-      playList(all.map(x=>({s:s.s,a:x.a})),i=>{mark(i);const e=$$('.pa')[i];if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});const b=$('#pr');if(b)b.textContent=`${lbl()} · ayah ${i+1} of ${all.length}`;if(all[i]&&!all[i].j){s.reach=Math.max(s.reach||0,all[i].a);const w=$('#stw');if(w){w.innerHTML=stopBtn();wireStop()}}},ok=>{playing=false;portionPlaying=false;
-        if(ok){round++;s.round=round;after()}
+      $('#pz').onclick=()=>{stopList();playing=false;portionPlaying=false;s.res=s.cur;after()};$('#cnt').onclick=count;const f=Math.max(0,all.findIndex(x=>x.a===s.res));
+      playList(all.slice(f).map(x=>({s:s.s,a:x.a})),i=>{i+=f;s.cur=all[i].a;mark(i);const e=$$('.pa')[i];if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});const b=$('#pr');if(b)b.textContent=`${lbl()} · ayah ${i+1} of ${all.length}`;if(all[i]&&!all[i].j){s.reach=Math.max(s.reach||0,all[i].a);const w=$('#stw');if(w){w.innerHTML=stopBtn();wireStop()}}},ok=>{playing=false;portionPlaying=false;
+        if(ok){round++;s.round=round;s.res=0;after()}
         else{mark(-1);foot(`<div class="msg" style="color:var(--ink)">The recitation could not play.<small>Recite the portion out loud yourself, then tap below.</small></div><button class="go" id="pr">I recited it${R>1?` (round ${round+1} of ${R})`:''}</button>`);$('#pr').onclick=count}})};
     after();
   }else if(s.type==='pause'){
-    const g=themeDone(s.s,s.ayat[0].a,s.ayat[s.ayat.length-1].a);
+    const G=themesDone(s.s,s.ayat[0].a,s.ayat[s.ayat.length-1].a);
+    /* each question sits right under the ayat it belongs to */
+    const parts=[];let from=s.ayat[0].a;G.forEach((g,i)=>{parts.push({g,i,w:s.ayat.filter(x=>x.a>=from&&x.a<=g[1])});from=g[1]+1});
+    const tail=s.ayat.filter(x=>x.a>=from);if(tail.length||(s.more||[]).length)parts.push({w:tail});
     $('#lb').innerHTML=`<div class="pause"><div class="q">A quiet moment</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div>
-      <div class="pm">${s.ayat.map(x=>bothHtml(s.s,x.a,x.ar,x.en)).join('')}${(s.more||[]).length?`<div class="more"><div class="ref">Where the thought lands, in the next ayat:</div>${s.more.map(x=>bothHtml(s.s,x.a,x.ar,x.en)).join('')}</div>`:''}</div>
-      ${g?`<div class="pq" id="pq">${esc(g[2])}</div>
-      <textarea id="rx" placeholder="Write your reflection or your prayer, if you like."></textarea>
-      <p class="ref" style="text-align:center;margin-top:10px">In the spirit of Imam al-Ghazali's inner acts of recitation.</p>`:''}</div>`;
+      ${parts.map((p,j)=>`<div class="pm">${p.w.map(x=>bothHtml(s.s,x.a,x.ar,x.en)).join('')}${j===parts.length-1&&(s.more||[]).length?`<div class="more"><div class="ref">Where the thought lands, in the next ayat:</div>${s.more.map(x=>bothHtml(s.s,x.a,x.ar,x.en)).join('')}</div>`:''}</div>
+      ${p.g?`<div class="pq">${esc(p.g[2])}</div><textarea class="rx" data-g="${p.i}" placeholder="Write your reflection or your prayer, if you like."></textarea>`:''}`).join('')}
+      ${G.length?`<p class="ref" style="text-align:center;margin-top:10px">In the spirit of Imam al-Ghazali's inner acts of recitation.</p>`:''}</div>`;
         foot(`<button class="go green" id="c">Alhamdulillah</button>`);
-    $('#c').onclick=()=>{const x=g&&$('#rx').value.trim();if(x){st.reflections.push({s:s.s,a:g[0],b:g[1],q:g[2],x,d:today()});save()}nextStep()};
+    $('#c').onclick=()=>{$$('#lb .rx').forEach(t=>{const g=G[+t.dataset.g],x=t.value.trim();if(x)st.reflections.push({s:s.s,a:g[0],b:g[1],q:g[2],x,d:today()})});save();nextStep()};
   }else if(s.type==='reciteAll'){
     $('#lb').innerHTML=`<div class="q">Now recite it from memory</div><div class="ref">${esc(M(s.s)[1])} · ayat ${s.ayat[0].a}${s.ayat.length>1?' to '+s.ayat[s.ayat.length-1].a:''}</div><div id="hidp">${s.ayat.map(x=>`<div class="ayah qr hid">${arOf(s.s,x.a,x.ar)} <span class="an">﴿${arNum(x.a)}﴾</span></div>`).join('')}</div><p class="ref" style="text-align:center">It starts: ${esc(words(s.ayat[0].ar).slice(0,2).join(' '))} …</p>`;
     foot(`<button class="go" id="c">Reveal and check</button>`);
@@ -786,8 +791,8 @@ let THEMES=null;const themesP=fetch('/quran/themes.json').then(r=>r.json()).then
 function themesOf(n){let a=1;return (THEMES&&THEMES[n]||[[M(n)[4],PROMPTS[n%PROMPTS.length]]]).map(([e,q])=>{const g=[a,e,q];a=e+1;return g})}
 /* passages up to ayah k: [first, last known, question, last ayah of the whole theme] */
 const reflectGroups=(n,k)=>themesOf(n).filter(g=>g[0]<=k).map(g=>[g[0],Math.min(g[1],k),g[2],g[1]]);
-/* the theme a lesson completes, or null: a lesson only asks when a theme is whole and has no reflection yet */
-function themeDone(n,a,b){const g=themesOf(n).filter(g=>g[1]>=a&&g[1]<=b).pop();return g&&!(st.reflections||[]).some(r=>r.s===n&&(r.b||r.a)===g[1])?g:null}
+/* the themes a lesson completes: a lesson only asks when a theme is whole and has no reflection yet */
+const themesDone=(n,a,b)=>themesOf(n).filter(g=>g[1]>=a&&g[1]<=b&&!(st.reflections||[]).some(r=>r.s===n&&(r.b||r.a)===g[1]));
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);/* ayah numbers beside Arabic text */
 /* one ayah in Arabic with its meaning under it, wherever people reflect */
 const bothHtml=(s,a,ar,en)=>`<div class="both"><div class="ayah qr">${arOf(s,a,ar)} <span class="an">﴿${arNum(a)}﴾</span></div><p class="mge">${esc(en)}</p></div>`;
