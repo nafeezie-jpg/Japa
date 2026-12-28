@@ -122,58 +122,70 @@ $('#qTr').setAttribute('aria-pressed',!!st.tr);
 pagesP.then(()=>{qp.innerHTML='<div class="mpg"></div>'.repeat(604);rw=qp.clientWidth;font(1).catch(()=>{});font(page).catch(()=>{});drawCont()}).catch(()=>{$('#qlist .list').innerHTML='<li class="hint">The Quran could not load. Check your connection and open the app again.</li>';qp.innerHTML='<div class="mpg"><div class="mw">The Quran could not load. Check your connection and open the app again.</div></div>'});
 
 /* ---------- a lesson on the mushaf page ----------
-   Today's ayat stand out where they sit on the page and the rest is faded. Nothing scrolls: the page is fitted to the space and turns by itself.
-   A tap while the reciter is reading pauses, and Continue picks up from the same ayah. When it is quiet, tapping an ayah offers to stop there or go on to it;
-   nothing changes until that button is pressed, so a stray touch never loses the place. */
+   Nothing is chosen for the reader: the whole page stays lit, the recitation starts from their place and runs on (to the end of the surah if they let it),
+   the ayat they have recited are softly tinted, and the portion is whatever they reached when they press "Stop at ayah N" (s.open until then).
+   With more than one round set, the rounds after that repeat the portion they made. Nothing scrolls down: pages are fitted, load a few at a time and turn by themselves.
+   A tap while the reciter is reading pauses, and Continue picks up from the same ayah. When it is quiet, tapping an ayah offers to stop there. */
 const endPage=(s,a)=>a<M(s)[4]?(PAGES[PG[s+':'+(a+1)]-1].flat().some(x=>x&&x[0]===s&&x[1]===a)?PG[s+':'+(a+1)]:PG[s+':'+(a+1)]-1):PAGES.findIndex((L,i)=>i>=PG[s+':'+a]-1&&!(PAGES[i+1]||[]).flat().some(x=>x&&x[0]===s&&x[1]===a))+1;
 function fitWhole(el){const b=el.querySelector('.mls');if(!b)return;b.style.maxWidth='';fit(el);const W=b.clientWidth,f0=parseFloat(b.style.fontSize);let f=f0;
   while(el.scrollHeight>el.clientHeight+1&&f>11){f*=.97;b.style.fontSize=f+'px';b.style.maxWidth=W*f/f0+'px'}}
 async function lessonPage(s){
   const lb=$('#lb'),me=L,at=L.i,test=s.type==='reciteAll',n=s.s,first=s.ayat[0].a,here=()=>L===me&&L.i===at&&box.isConnected;
   const end=()=>s.ayat[s.ayat.length-1].a,all=()=>[...(s.join?[{...s.join,j:1}]:[]),...s.ayat];
-  const p0=PG[n+':'+(s.join?s.join.a:first)],p1=Math.min(endPage(n,end())+(s.stopAt?1:0),endPage(n,M(n)[4]));
+  const p0=PG[n+':'+(s.join?s.join.a:first)],p1=endPage(n,s.stopAt?M(n)[4]:end());
   const R=test||s.review?1:(s.rounds||reps());let round=s.round||0,playing=false;portionPlaying=false;let hide=test||!!s.review;
   lb.classList.add('pg');
-  lb.innerHTML=`<div class="lph"><div><span class="nm"><b id="lpt"></b><small id="lps"></small></span><span class="reps" id="rounds">${test?'':[...Array(R).keys()].map(()=>'<i></i>').join('')}</span>${test?'':s.review?'<button id="lpe" aria-label="Show or hide the text">👁</button>':'<button id="lpe" aria-label="Show the meaning">EN</button>'}</div></div><div class="qpages" id="lpp">${Array(p1-p0+1).fill('<div class="mpg"></div>').join('')}</div>`;
-  const box=$('#lpp'),turn=(p,smooth)=>{s.pg=p;box.scrollTo({left:-(p-p0)*box.clientWidth,behavior:smooth?'smooth':'instant'})};
+  lb.innerHTML=`<div class="lph"><div><span class="nm"><b id="lpt"></b><small id="lps"></small></span><span class="reps" id="rounds">${test||R<2?'':[...Array(R).keys()].map(()=>'<i></i>').join('')}</span>${test?'':s.review?'<button id="lpe" aria-label="Show or hide the text">👁</button>':'<button id="lpe" aria-label="Show the meaning">EN</button>'}</div></div><div class="qpages" id="lpp">${Array(p1-p0+1).fill('<div class="mpg"></div>').join('')}</div>`;
+  const box=$('#lpp'),turn=(p,smooth)=>{s.pg=p;box.scrollTo({left:-(p-p0)*box.clientWidth,behavior:smooth?'smooth':'instant'});around(p)};
   const say=t=>{const x=$('#lps');if(x)x.textContent=t};
-  const rest=()=>say(test?'Recite it from memory':s.review?'Recite along from memory':st.tapped?'':'Tap an ayah to stop there');
-  const paintL=()=>{$('#lpt').textContent=`${M(n)[1]} ${first}${end()>first?' to '+end():''}`;box.classList.toggle('blur',hide);
-    box.querySelectorAll('i[data-k]').forEach(i=>{const[a,b]=i.dataset.k.split(':').map(Number),t=a===n&&b>=first&&b<=end(),j=a===n&&s.join&&b===s.join.a;i.classList.toggle('td',t);i.classList.toggle('jn',!!j);i.classList.toggle('off',!t&&!j)})};
-  const mark=a=>{box.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));if(a)box.querySelectorAll(`[data-k="${n}:${a}"]`).forEach(x=>x.classList.add('on'))};
+  const rest=()=>say(test?'Recite it from memory':s.review?'Recite along from memory':s.open?(st.tapped?'':'Stop wherever you like'):'');
+  const paintL=()=>{$('#lpt').textContent=s.open?M(n)[1]+(first>1?` from ${first}`:''):`${M(n)[1]} ${first}${end()>first?' to '+end():''}`;box.classList.toggle('blur',hide);
+    const to=s.open?(s.reach||0):end();
+    box.querySelectorAll('i[data-k]').forEach(i=>{const[a,b]=i.dataset.k.split(':').map(Number);i.classList.toggle('td',a===n&&b>=first&&b<=end());i.classList.toggle('rec',!test&&!s.review&&a===n&&b>=first&&b<=to)})};
+  const mark=a=>{box.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));s.lit=a||0;if(a)box.querySelectorAll(`[data-k="${n}:${a}"]`).forEach(x=>x.classList.add('on'))};
+  /* pages are drawn a few at a time, always with their own font */
+  const draw=async p=>{const el=box.children[p-p0];if(!el||el.dataset.ok)return;el.dataset.ok=1;
+    try{await Promise.race([Promise.all([font(1),font(p)]),new Promise((_,x)=>setTimeout(()=>x(1),9000))]);if(!here())return;
+      if(![...document.fonts].some(f=>f.family.replace(/"/g,'')===fam(p)&&f.status==='loaded'))throw 0;const P=PAGES[p-1];
+      el.innerHTML=`<div class="mls${P.length<15?' few':''}" style="font-family:${fam(p)}">${P.map(l=>lineHtml(l,p)).join('')}</div>`;fitWhole(el);paintL();if(s.lit)mark(s.lit)}
+    catch(e){delete el.dataset.ok;throw e}};
+  const around=p=>{[p,p+1,p+2,p-1].forEach(x=>draw(x).catch(()=>{const el=box.children[x-p0];if(el&&here()&&!el.firstChild)el.innerHTML='<p class="mwait">This page could not load. <button class="link" data-again>Try again</button></p>'}))};
   let pk=0;/* the ayah the reader tapped */
   const halt=()=>{if(playing&&s.cur)s.res=s.cur;stopList();playing=false;portionPlaying=false;mark()};
   const hold=()=>{halt();pk=0;idle();mark(s.res);say(`Paused at ayah ${s.res}`)};
+  /* the reader stops: this makes the portion */
+  const stop=x=>{halt();s.stopAt(x);s.open=false;s.res=0;s.reach=x;round++;s.round=round;if(round<R){sfx.right();s.pg=PG[n+':'+first];render()}else nextStep()};
   const dots=()=>$$('#rounds i').forEach((x,i)=>x.classList.toggle('on',i<round));
   const idle=()=>{dots();rest();
     if(test){foot(hide?'<button class="go" id="c">Reveal and check</button>':'<div class="lrow"><button class="go red" id="no">Still shaky</button><button class="go green" id="yes">I got it</button></div>');
       if(hide)$('#c').onclick=()=>{hide=false;paintL();idle();say('How did it go?')};
       else{$('#yes').onclick=()=>{sfx.right();nextStep()};$('#no').onclick=()=>{L.mistakes++;toast('No problem. Tomorrow starts with it again.');L.shaky=1;nextStep()}}return}
-    if(pk&&pk!==end()){mark(pk);const longer=pk>end(),heard=!longer&&(round>0||(s.reach||0)>=pk);
-      foot(`<div class="lrow"><button class="go" id="pr">▶ ${s.res?'Continue':round>=R?'Again':R>1?`Round ${round+1} of ${R}`:'Play'}</button><button class="go green" id="set">${longer?'Go on to':heard?'Stop at':'End at'} ayah ${pk}</button></div>`);
-      $('#pr').onclick=go;$('#set').onclick=()=>{const was=end(),x=pk;pk=0;s.stopAt(x);if(s.res>x)s.res=0;
-        if(heard){halt();nextStep()}else if(longer){if(round>=R){s.round=R-1;s.res=was+1}s.pg=PG[n+':'+x];render()}else{mark(s.res);paintL();idle()}};return}
+    if(s.open){const x=pk||((s.reach||0)>=first?s.reach:0);if(pk)mark(pk);
+      foot(`<div class="lrow"><button class="go" id="pr">▶ ${s.res?'Continue':'Play and recite along'}</button>${x?`<button class="go green" id="stp">Stop at ayah ${x}</button>`:''}</div>`);
+      $('#pr').onclick=go;if(x)$('#stp').onclick=()=>stop(x);return}
+    if(pk&&pk!==end()){mark(pk);const longer=pk>end();
+      foot(`<div class="lrow"><button class="go" id="pr">▶ ${s.res?'Continue':round>=R?'Again':`Round ${round+1} of ${R}`}</button><button class="go green" id="set">${longer?'Go on to':'Stop at'} ayah ${pk}</button></div>`);
+      $('#pr').onclick=go;$('#set').onclick=()=>{const was=end(),x=pk;halt();pk=0;s.stopAt(x);if(s.res>x)s.res=0;
+        if(longer){if(round>=R){s.round=R-1;s.res=was+1}s.pg=PG[n+':'+x];render()}else nextStep()};return}
     if(round>=R){say('Mashallah!');foot(s.review?'<button class="go green" id="fin">Finish</button>':'<div class="lrow"><button class="ghost" id="pr">▶ Again</button><button class="ghost" id="tst">Test me</button><button class="go green" id="fin">Finish</button></div>','ok');
       if($('#tst'))$('#tst').onclick=()=>{halt();L.steps.splice(L.i+1,0,{type:'reciteAll',s:n,ayat:s.ayat});L.total++;nextStep()}}
-    else{const r=s.reach||0,done=s.stopAt&&(round>0||r>=end()),stop=s.stopAt&&!done&&r>=first;
-      foot(`<div class="lrow"><button class="go" id="pr">▶ ${s.res?'Continue':R>1?`Round ${round+1} of ${R}`:'Play and recite along'}</button>${done?'<button class="go green" id="fin">Finish</button>':stop?`<button class="ghost" id="fin">Stop at ayah ${r}</button>`:''}</div>`);
-      if(stop)$('#fin').onclick=()=>{halt();s.stopAt(r);nextStep()}}
-    if($('#fin')&&!$('#fin').onclick)$('#fin').onclick=()=>{halt();nextStep()};if($('#pr'))$('#pr').onclick=go};
-  const count=()=>{halt();s.res=0;pk=0;round++;s.round=round;if(round>=R)sfx.right();idle()};
+    else foot(`<div class="lrow"><button class="go" id="pr">▶ ${s.res?'Continue':R>1?`Round ${round+1} of ${R}`:'Play and recite along'}</button>${s.review?'':'<button class="go green" id="fin">Finish</button>'}</div>`);
+    if($('#fin'))$('#fin').onclick=()=>{halt();nextStep()};if($('#pr'))$('#pr').onclick=go};
+  const count=()=>{halt();s.res=0;pk=0;s.open=false;round++;s.round=round;if(round>=R)sfx.right();paintL();idle()};
   const go=()=>{if(playing)return;playing=true;portionPlaying=true;pk=0;const L0=all(),A=L0.slice(Math.max(0,L0.findIndex(x=>x.a===s.res)));s.cur=A[0].a;mark();
-    foot(`<div class="lrow"><button class="ghost" id="pz">⏸ Pause</button><button class="ghost" id="cnt">${R>1?'I finished this round':'I recited it all'}</button></div>`);
-    $('#pz').onclick=hold;$('#cnt').onclick=count;
-    playList(A.map(x=>({s:n,a:x.a})),i=>{const x=A[i];if(!x||!here())return;s.cur=x.a;mark(x.a);say(`Ayah ${x.a}`);const p=PG[n+':'+x.a];if(p!==s.pg)turn(p,true);if(!x.j)s.reach=Math.max(s.reach||0,x.a)},ok=>{if(!here())return;
-      if(ok)count();else{halt();idle();say('The recitation could not play. Recite it yourself.');foot('<button class="go" id="pr">I recited it</button>');$('#pr').onclick=count}})};
+    foot(`<div class="lrow"><button class="ghost" id="pz">⏸ Pause</button>${s.open?'<button class="go green" id="stp" hidden></button>':`<button class="ghost" id="cnt">${R>1?'I finished this round':'I recited it all'}</button>`}</div>`);
+    $('#pz').onclick=hold;if(s.open)$('#stp').onclick=()=>stop(s.cur);else $('#cnt').onclick=count;
+    playList(A.map(x=>({s:n,a:x.a})),i=>{const x=A[i];if(!x||!here())return;s.cur=x.a;if(!x.j)s.reach=Math.max(s.reach||0,x.a);if(s.open)paintL();mark(x.a);say(`Ayah ${x.a}`);const p=PG[n+':'+x.a];if(p!==s.pg)turn(p,true);
+        const b=$('#stp');if(b&&!x.j){b.hidden=false;b.textContent=`Stop at ayah ${x.a}`}},ok=>{if(!here())return;
+      if(ok){count();return}halt();idle();
+      if(s.open)say('The recitation could not play. Recite, then tap the ayah you reached.');
+      else{say('The recitation could not play. Recite it yourself.');foot('<button class="go" id="pr">I recited it</button>');$('#pr').onclick=count}})};
   if($('#lpe'))$('#lpe').onclick=()=>{if(s.review){hide=!hide;paintL();return}halt();st.memList=true;save();render()};
-  box.onclick=e=>{if(playing){hold();return}const i=e.target.closest('i[data-k]');if(!i||!s.stopAt)return;const[a,b]=i.dataset.k.split(':').map(Number);if(a!==n||b<first)return;st.tapped=1;save();pk=pk===b?0:b;mark(s.res||0);idle()};
-  let sc;box.onscroll=()=>{clearTimeout(sc);sc=setTimeout(()=>{if(here())s.pg=p0+Math.round(-box.scrollLeft/box.clientWidth)},120)};
-  surahAudio(n).catch(()=>{});paintL();idle();
-  try{
-    await Promise.race([Promise.all([font(1),...Array(p1-p0+1).fill(0).map((_,i)=>font(p0+i))]),new Promise((_,x)=>setTimeout(()=>x(1),9000))]);if(!here())return;
-    [...box.children].forEach((el,i)=>{const p=p0+i,P=PAGES[p-1];if(![...document.fonts].some(f=>f.family.replace(/"/g,'')===fam(p)&&f.status==='loaded'))throw 0;
-      el.innerHTML=`<div class="mls${P.length<15?' few':''}" style="font-family:${fam(p)}">${P.map(l=>lineHtml(l,p)).join('')}</div>`;
-      let cur=ayatOn(p)[0][0];[...el.firstChild.children].forEach((c,j)=>{if(typeof P[j]==='number'&&P[j]>0)cur=P[j];if(typeof P[j]==='number'&&cur!==n)c.classList.add('off')});fitWhole(el)});
-    paintL();turn(s.pg||PG[n+':'+first]);
+  box.onclick=e=>{if(e.target.closest('[data-again]')){[...box.children].forEach(c=>{if(!c.dataset.ok)c.innerHTML=''});around(s.pg);return}
+    if(playing){hold();return}const i=e.target.closest('i[data-k]');if(!i||!s.stopAt)return;const[a,b]=i.dataset.k.split(':').map(Number);if(a!==n||b<first)return;
+    st.tapped=1;save();pk=pk===b?0:b;mark(s.res||0);idle()};
+  let sc;box.onscroll=()=>{clearTimeout(sc);sc=setTimeout(()=>{if(here()&&box.clientWidth){s.pg=p0+Math.round(-box.scrollLeft/box.clientWidth);around(s.pg)}},120)};
+  surahAudio(n).catch(()=>{});paintL();idle();const start=s.pg||PG[n+':'+first];
+  try{await draw(start);if(!here())return;turn(start);
     let h=box.clientHeight,w=box.clientWidth;new ResizeObserver((_,o)=>{if(!here()){o.disconnect();return}if(box.clientHeight===h&&box.clientWidth===w)return;h=box.clientHeight;w=box.clientWidth;[...box.children].forEach(fitWhole);turn(s.pg)}).observe(box)
-  }catch(e){if(!here())return;halt();if(colour){await noColour();if(!here())return}else me.list=1;if(colour)me.list=1;render()}}
+  }catch(e){if(!here())return;halt();s.pg=0;if(colour){await noColour();if(!here())return;if(colour)me.list=1}else me.list=1;render()}}
