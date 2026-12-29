@@ -543,18 +543,26 @@ function playList(items,onAyah,onDone,waited,led){
       .then(()=>{if(tok===listToken)playList(items,onAyah,onDone,true,led)});return}
   if(!ok){audioMode='ayah';showMode();if(s)surahAudio(s).catch(()=>{});return playListAyat(items,onAyah,onDone)}
   audioMode='continuous';audioWhy='';showMode();clearPlayer();const tok=++listToken,x=P[act];
-  const from=d.t[items[0].a][0],to=d.t[items[items.length-1].a][1]+0.25;let cur=-1,done=false,last=Date.now(),lastT=-1;
-  const finish=good=>{if(done||tok!==listToken)return;done=true;clearInterval(watch);x.onended=x.onerror=null;try{x.pause()}catch(e){}
-    if(good)onDone(true);else{tdata[tkey(s)]=null;audioMode='ayah';audioWhy=audioWhy||'the recording could not play';showMode();playListAyat(items,onAyah,onDone)}};
-  x.onerror=()=>{audioWhy='the recording could not load';finish(false)};x.onended=()=>finish(true);
-  const seek=()=>{try{x.currentTime=from}catch(e){}};
-  /* silent only while jumping to a later ayah, so the first word of a surah is never clipped */
-  if(from>0.05||(x._key===d.url&&x.currentTime>0.05)){x.muted=true;const unmute=()=>{x.muted=false};x.addEventListener('seeked',unmute,{once:true});setTimeout(unmute,1500)}else x.muted=false;
+  const from=d.t[items[0].a][0],to=d.t[items[items.length-1].a][1]+0.25;let cur=-1,done=false,last=Date.now(),lastT=-1,top=0,landed=false,tries=0,next=0;
+  /* keep: the recording itself is fine, only the jump failed on this phone, so use it again next time */
+  const finish=(good,keep)=>{if(done||tok!==listToken)return;done=true;clearInterval(watch);x.onended=x.onerror=null;x.muted=false;try{x.pause()}catch(e){}
+    if(good)onDone(true);else{if(!keep)tdata[tkey(s)]=null;audioMode='ayah';audioWhy=audioWhy||'the recording could not play';showMode();playListAyat(items,onAyah,onDone)}};
+  const live=()=>tok===listToken&&!done,seek=()=>{if(live())try{x.currentTime=from}catch(e){}};
+  /* The jump to a later ayah can fail on a phone: it may be ignored, or land at the end, which also reports "ended". Until the recording is really inside
+     the ayat asked for (landed), it stays silent and "ended" is not believed. After a few tries the same ayat play from their own files instead.
+     (Nafeezie, 29 Dec 2026: Al-Qiyaama 27 was tapped and Al-Insaan began.) */
+  const inside=t=>t>=from-0.3&&t<to,land=()=>{landed=true;x.muted=false};
+  const again=()=>{if(!live())return;if(++tries>4){audioWhy='the jump to this ayah failed';finish(false,true);return}next=Date.now()+900;seek();x.play().catch(()=>{})};
+  x.onerror=()=>{audioWhy='the recording could not load';finish(false)};
+  x.onended=()=>{if(!live())return;if(landed&&(cur===items.length-1||top>=to-2))finish(true);else if(landed){audioWhy='the recording stopped early';finish(false,true)}else again()};
+  x.muted=from>0.05||(x._key===d.url&&x.currentTime>0.05);
+  const onSeek=()=>{if(!live()||landed){x.removeEventListener('seeked',onSeek);return}if(inside(x.currentTime)){x.removeEventListener('seeked',onSeek);land()}};x.addEventListener('seeked',onSeek);
   if(x._key!==d.url){x._key=d.url;x._srcs=null;x.src=d.url;x.addEventListener('loadedmetadata',seek,{once:true})}else seek();
   applySpeed();x.play().catch(err=>{if(err&&err.name==='NotAllowedError')finish(false)});
   clearInterval(watch);watch=setInterval(()=>{if(tok!==listToken||done)return clearInterval(watch);const t=x.currentTime;
     if(t!==lastT){lastT=t;last=Date.now()}else if(Date.now()-last>15000){audioWhy='the recording stalled';return finish(false)}
-    if(x.muted||t<from-0.5)return;
+    if(!landed){if(x.readyState<1||x.seeking)return;if(inside(t)){if(x.readyState>1)land()}else{if(!next)next=Date.now()+900;else if(Date.now()>next)again()}if(!landed)return}
+    top=Math.max(top,t);
     if(t>=to)return finish(true);
     const j=items.findIndex(it=>t>=d.t[it.a][0]-0.05&&t<d.t[it.a][1]);if(j>=0&&j!==cur){cur=j;onAyah(j)}},80);
 }

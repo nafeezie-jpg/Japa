@@ -93,8 +93,8 @@ async function reflectOn(s,a){await themesP;await tjWait(s);const d=await surah(
 /* ---------- listening: from an ayah onward, turning the pages along, until paused ---------- */
 function listen(s,a){qPlaying=true;sel=s+':'+a;$('#qPlay').textContent='⏸';$('#qPlay').setAttribute('aria-label','Pause');$('#qbar').hidden=true;
   const it=[];for(let i=a;i<=M(s)[4];i++)it.push({s,a:i});surahAudio(s).catch(()=>{});
-  playList(it,i=>{if(!qPlaying)return;sel=s+':'+it[i].a;const p=PG[sel];if(p!==page){if(p===page+1&&i)showedUp();page=p;st.page=p;save();place(true);near()}paint();if(st.tr){const e=$(`#qpages [data-k="${sel}"]`);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}},
-    ok=>{if(!qPlaying)return;if(ok&&s<114)return listen(s+1,1);hush();if(!ok)toast('The recitation could not play. Check your connection.')})}
+  let at=0;playList(it,i=>{if(!qPlaying)return;at=it[i].a;sel=s+':'+at;const p=PG[sel];if(p!==page){if(p===page+1&&i)showedUp();page=p;st.page=p;save();place(true);near()}paint();if(st.tr){const e=$(`#qpages [data-k="${sel}"]`);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}},
+    ok=>{if(!qPlaying)return;if(ok&&s<114&&at>=M(s)[4]-1)return listen(s+1,1);hush();if(!ok)toast('The recitation could not play. Check your connection.')})}
 /* one ayah, again and again, until the reader touches the page or presses Stop. The Bismillah is read only before the first round. */
 let looping=0;
 function loopAyah(s,a){hush();qPlaying=true;looping=1;sel=s+':'+a;paint();$('#qPlay').textContent='⏸';$('#qPlay').setAttribute('aria-label','Pause');surahAudio(s).catch(()=>{});
