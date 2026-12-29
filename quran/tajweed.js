@@ -1,0 +1,35 @@
+/* How to read: the tajweed guide (Hafs). It grew out of Nafeezie's own handwritten notes, checked against published tajweed references on 29 Dec 2026.
+   Every example is copied from the app's own Quran text; each one must occur word for word in quran/data/<surah>.json.
+   r: [name, meaning, Arabic name, colour class in the mushaf ('' if none), letters, text, examples [[surah, ayah, words]]] */
+const TAJ=[
+['ن and tanween','Tanween is the double vowel at the end of a word: بً بٍ بٌ. It sounds like a ن, so it follows the same rules. Look at the letter that comes next.',[
+ ['Izhar','to show','الإظهار','','ء ه ع ح غ خ','Say the ن clearly and go straight on to the next letter. Do not hum it, and do not pause after it.',[[1,7,'أَنۡعَمۡتَ'],[108,2,'وَٱنۡحَرۡ'],[113,5,'حَاسِدٍ إِذَا']]],
+ ['Idgham','to merge','الإدغام','ghunnah','ي ر م ل و ن','Drop the ن and join it into the next letter. With ي ن م و, hum for two counts. With ل and ر there is no hum.<br>This happens only between two words. Inside one word, as in ٱلدُّنۡيَا, the ن stays clear.',[[99,7,'فَمَن يَعۡمَلۡ'],[112,4,'يَكُن لَّهُۥ']]],
+ ['Iqlab','to change','الإقلاب','ghunnah','ب','The ن turns into a soft م before ب. Hum for two counts. The mushaf marks it with a small م.',[[104,4,'لَيُنۢبَذَنَّ'],[90,2,'حِلُّۢ بِهَٰذَا']]],
+ ['Ikhfa','to hide','الإخفاء','ghunnah','ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك','Hide the ن. Let your mouth get ready for the next letter, and hum for two counts. The hum is heavy before a heavy letter and light before a light one.',[[97,1,'أَنزَلۡنَٰهُ'],[107,5,'عَن صَلَاتِهِمۡ']]]]],
+['م with a sukoon','These apply when the م has no vowel: مۡ',[
+ ['Idgham','to merge','الإدغام الشفوي','ghunnah','م','When another م follows, say them as one م and hum for two counts.',[[106,4,'أَطۡعَمَهُم مِّن']]],
+ ['Ikhfa','to hide','الإخفاء الشفوي','ghunnah','ب','When ب follows, hide the م lightly on your lips and hum for two counts.',[[105,4,'تَرۡمِيهِم بِحِجَارَةٖ'],[100,11,'رَبَّهُم بِهِمۡ']]],
+ ['Izhar','to show','الإظهار الشفوي','','','Before every other letter, say the م clearly with no hum. Take extra care before و and ف, where it is easy to hide it by mistake.',[[109,6,'لَكُمۡ دِينُكُمۡ'],[1,7,'عَلَيۡهِمۡ وَلَا']]]]],
+['Hum and echo','',[
+ ['Ghunnah','the hum','الغنة','ghunnah','نّ مّ','Whenever ن or م carries a shadda, hum through your nose for two counts.',[[114,1,'ٱلنَّاسِ'],[78,1,'عَمَّ']]],
+ ['Qalqalah','to echo','القلقلة','qalqalah','ق ط ب ج د','When one of these has a sukoon, let it bounce lightly. Do not add a fatha, damma or kasra to it. The echo is stronger when you stop on the letter.',[[112,1,'أَحَدٌ'],[113,1,'ٱلۡفَلَقِ'],[110,2,'يَدۡخُلُونَ']]]]],
+['Heavy and light','A heavy letter fills the mouth. A light one stays thin.',[
+ ['Heavy letters','always heavy','التفخيم','heavy','خ ص ض غ ط ق ظ','These seven are heavy wherever they come.',[[1,6,'ٱلصِّرَٰطَ'],[113,2,'خَلَقَ']]],
+ ['The ل of Allah','heavy or light','لام لفظ الجلالة','','','Every other ل is light. In the name of Allah it is heavy after a fatha or a damma, and when you begin with the name. After a kasra it is light.',[[112,1,'هُوَ ٱللَّهُ'],[110,1,'نَصۡرُ ٱللَّهِ'],[1,1,'بِسۡمِ ٱللَّهِ']]],
+ ['Heavy ر','full','تفخيم الراء','heavy','رَ رُ','It is heavy with a fatha or a damma, and with a sukoon after a fatha or a damma.<br>With a sukoon after a kasra it is still heavy in two cases: when a heavy letter follows it in the same word, as in لَبِٱلۡمِرۡصَادِ, and when the kasra is only there to begin the word, as in ٱرۡجِعِيٓ.',[[105,1,'أَلَمۡ تَرَ'],[89,14,'لَبِٱلۡمِرۡصَادِ'],[89,28,'ٱرۡجِعِيٓ']]],
+ ['Light ر','thin','ترقيق الراء','','رِ','It is light with a kasra, and with a sukoon after a kasra. It is also light when you stop on it after a يۡ, as in خَيۡر.',[[98,6,'فِي نَارِ'],[85,18,'فِرۡعَوۡنَ']]]]],
+['Letters that merge','Here the first letter has a sukoon. Skip it and go straight into the second, which usually carries a shadda.',[
+ ['Twin letters','the same letter twice','المتماثلان','','','Say them as one letter with a shadda. A long و or ي does not merge, as in ٱلَّذِي يُوَسۡوِسُ.',[[2,16,'رَبِحَت تِّجَٰرَتُهُمۡ'],[5,61,'وَقَد دَّخَلُواْ'],[114,5,'ٱلَّذِي يُوَسۡوِسُ']]],
+ ['Close letters','they share a place in the mouth','المتجانسان والمتقاربان','','','د into ت, ت into د or ط, ذ into ظ, ث into ذ, ب into م, ل into ر, ق into ك.<br>ط into ت is only half a merge: the ط loses its echo but stays heavy.<br>In بَلۡۜ رَانَ (83:14) the letters do not merge. There is a short pause between them.',[[109,4,'عَبَدتُّمۡ'],[10,89,'أُجِيبَت دَّعۡوَتُكُمَا'],[3,72,'وَقَالَت طَّآئِفَةٞ'],[43,39,'إِذ ظَّلَمۡتُمۡ'],[7,176,'يَلۡهَثۚ ذَّـٰلِكَ'],[11,42,'ٱرۡكَب مَّعَنَا'],[4,158,'بَل رَّفَعَهُ'],[77,20,'نَخۡلُقكُّم'],[5,28,'بَسَطتَ']]],
+ ['Sun letters','the ل of ٱل is silent','اللام الشمسية','silent','ت ث د ذ ر ز س ش ص ض ط ظ ل ن','Skip the ل and double the letter after it.',[[91,1,'وَٱلشَّمۡسِ']]],
+ ['Moon letters','the ل of ٱل is heard','اللام القمرية','','ء ب ج ح خ ع غ ف ق ك م ه و ي','Say the ل clearly.',[[91,2,'وَٱلۡقَمَرِ']]]]],
+['Long vowels (madd)','A count is about the time it takes to open or close a finger. Keep yours even.',[
+ ['Natural','2 counts','المد الطبيعي','madd2','ا و ي','A long vowel with nothing special after it.',[[105,3,'أَبَابِيلَ']]],
+ ['Before a hamza','4 or 5 counts','المتصل والمنفصل','maddc','ء','Hold it longer when a hamza follows, in the same word or at the start of the next word. Choose 4 or 5 and stay with it.',[[110,1,'جَآءَ'],[108,1,'إِنَّآ أَعۡطَيۡنَٰكَ']]],
+ ['Before a fixed sukoon','6 counts','المد اللازم','maddn','','The longest one. It comes before a shadda or a sukoon that never leaves, and in some of the letters that open surahs.',[[1,7,'ٱلضَّآلِّينَ'],[2,1,'الٓمٓ']]],
+ ['When you stop','2, 4 or 6 counts','العارض للسكون واللين','madds','','When you stop on a word, the long vowel before its last letter may be held for 2, 4 or 6 counts. A soft وۡ or يۡ after a fatha follows the same rule. Keep the length the same through your recitation.',[[1,2,'ٱلۡعَٰلَمِينَ'],[106,2,'وَٱلصَّيۡفِ']]]]],
+['Stopping','',[
+ ['Stop signs','the small marks above the line','علامات الوقف','','','<span class="tgs"><b>ۘ</b><span>You must stop.</span><b>ۗ</b><span>Better to stop.</span><b>ۚ</b><span>Stop or go on, both are fine.</span><b>ۖ</b><span>Better to go on.</span><b>ۛ ۛ</b><span>Stop at one of the two, not both.</span><b>ۜ</b><span>A short silence without taking a breath. Over a ص, it means read it as س.</span><b>۩</b><span>A place of prostration (sajdah).</span></span>',[[2,2,'لَا رَيۡبَۛ فِيهِۛ']]],
+ ['How to stop','the last letter goes quiet','كيف تقف','','','Give the last letter a sukoon. A ة becomes a soft ه. A word ending in ـًا ends in a long a of two counts.',[[112,2,'ٱلصَّمَدُ'],[101,11,'حَامِيَةُۢ'],[110,2,'أَفۡوَاجٗا']]],
+ ['ٱ at the start of a word','the joining alif','همزة الوصل','silent','ٱ','Sound it only when you begin with that word. When you join from the word before, skip it.',[[1,5,'نَسۡتَعِينُ'],[1,6,'ٱهۡدِنَا']]]]]];

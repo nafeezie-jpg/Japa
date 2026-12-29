@@ -100,6 +100,7 @@ let looping=0;
 function loopAyah(s,a){hush();qPlaying=true;looping=1;sel=s+':'+a;paint();$('#qPlay').textContent='⏸';$('#qPlay').setAttribute('aria-label','Pause');surahAudio(s).catch(()=>{});
   const b=$('#qbar'),me=sel,on=()=>qPlaying&&looping&&sel===me;b.innerHTML=`<div class="qlo"><span>🔁 <b>${esc(M(s)[1])} ${a}</b> <small id="qln"></small></span><button class="go" data-stop>Stop</button></div>`;b.hidden=false;clearOf(b);
   const go=n=>{looping=n;$('#qln').textContent=n>1?`${n} times`:'';playList([{s,a}],()=>{},ok=>{if(!on())return;if(ok)return go(n+1);hush();ayahBar();toast('The recitation could not play. Check your connection.')},false,n>1)};go(1)}
+window.hushNow=()=>{hush();ayahBar()};
 function hush(){if(!qPlaying)return;qPlaying=false;if(looping){looping=0;$('#qbar').hidden=true}stopList();$('#qPlay').textContent='▶';$('#qPlay').setAttribute('aria-label','Play from here')}
 $('#qPlay').onclick=()=>{if(qPlaying){hush();ayahBar();return}$('#qbar').hidden=true;const A=ayatOn(page),c=sel&&PG[sel]===page?sel.split(':').map(Number):A[0];listen(c[0],c[1])};
 
@@ -140,7 +141,7 @@ window.drawHub=()=>{if($('#hpane').hidden)return;
   const j=!!jamKey(),jb=$('[data-h=jamila]');jb.hidden=!j&&!palmLit();$('#hjN').textContent=j?'Jamila':'My palm'};
 $('#hpane').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=b.dataset.h;if(window.track)track('home-'+h);
   if(/cont|listen/.test(h)&&!PAGES){toast('One moment, the Quran is loading.');return}
-  ({cont:()=>openAt(page),surahs:()=>{browse('surah');goTab('quran');$('#qlist').scrollTop=0},listen:()=>{openAt(page);$('#qPlay').click()},
+  ({cont:()=>openAt(page),tajweed:tajweedSheet,surahs:()=>{browse('surah');goTab('quran');$('#qlist').scrollTop=0},listen:()=>{openAt(page);$('#qPlay').click()},
     mem:()=>goTab('mem'),begin:()=>$('#mGo').click(),review:()=>{memOpen=true;drawHome();goTab('mem');$('#tMem').scrollIntoView({block:'start'})},mine:surahSheet,
     refl:()=>$('#myRef').click(),jamila:()=>goTab('jamila'),set:settingsSheet})[h]()};
 drawHub();
