@@ -127,7 +127,7 @@ body.tabbed{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.tabbed 
 .pics b{position:absolute;top:9px;right:9px;min-width:25px;height:25px;padding:0 7px;border-radius:13px;background:var(--acc);color:var(--btnink);font-size:13px;line-height:25px;text-align:center}
 /* Home: the landing page. What the app does, sorted into Read, Memorize and Reflect */
 .hpane{position:fixed;inset:0 0 calc(60px + env(safe-area-inset-bottom)) 0;z-index:9;overflow-y:auto;background:var(--bg);padding:calc(12px + env(safe-area-inset-top)) max(4vw,18px) 16px}.hpane>*{max-width:600px;margin-inline:auto}
-.hpt{display:flex;align-items:center;gap:8px}.hpt .brand{flex:1}.hpt button{border:0;background:var(--chip);color:var(--ink);height:44px;min-width:44px;border-radius:22px;font-size:18px}#hStr{font-size:15px;font-weight:700;padding:0 14px}
+.hpt{display:flex;align-items:center;gap:8px}.hpt .brand{flex:1}.hpt button{border:0;background:var(--chip);color:var(--ink);height:44px;min-width:44px;border-radius:22px;font-size:18px}#hStr:not(.on){color:var(--soft)}#hStr:not(.on) i{filter:grayscale(1);opacity:.6}#hStr i{font-style:normal}#hStr{font-size:15px;font-weight:700;padding:0 14px}
 .hero{display:grid;grid-template-columns:clamp(104px,30vw,150px) minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;margin-block:10px 0;padding:12px 16px 12px 12px;text-align:start;color:var(--ink);background:radial-gradient(70% 140% at 18% 45%,color-mix(in srgb,var(--glow) 34%,transparent),transparent),var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .hero svg{width:100%;height:auto;display:block}.hero small,.hero i,.hero b{display:block;font-style:normal}.hero small{color:var(--acc);font-size:13px;font-weight:600}.hero b{font-family:var(--title);font-weight:var(--tw);font-size:27px;line-height:1.15}.hero i{color:var(--soft);font-size:14px;margin-top:2px}.hero em{font:400 30px/1 "DM Sans",sans-serif;color:var(--acc)}
 .cat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-block:16px 7px}.cat h2{margin:0;font-family:var(--title);font-weight:var(--tw);font-size:22px;line-height:1.2}.cat span{color:var(--soft);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -278,7 +278,7 @@ footer .link{font-size:12px;color:var(--soft)}
 <script>try{var _t=(JSON.parse(localStorage.getItem('quran.v1'))||{}).theme;document.documentElement.classList.add('t-'+(_t==='b'||_t==='c'?_t:'a'))}catch(e){document.documentElement.classList.add('t-a')}</script>
 <header class="wrap hd">
   <div class="top"><div class="brand">My Quran</div><button class="ico" id="gear" aria-label="Settings">⚙︎</button></div>
-  <div class="streak"><div class="ring" id="ring"><span class="flame" id="flame">🔥</span></div><div><div class="sn" id="streakN">0 days</div><div class="ss" id="streakTxt">Do one lesson to light your streak.</div></div></div>
+  <div class="streak"><div class="ring" id="ring"><span class="flame" id="flame">🔥</span></div><div><div class="sn" id="streakN">0 days</div><div class="ss" id="streakTxt"></div></div></div>
   <div class="week" id="week"></div>
 </header>
 
@@ -318,7 +318,7 @@ footer .link{font-size:12px;color:var(--soft)}
 
 <div class="jpane" id="jpane" hidden></div>
 <section class="hpane" id="hpane" aria-label="Home">
-  <div class="hpt"><div class="brand">My Quran</div><button id="hStr" data-h="mem" hidden></button><button data-h="set" aria-label="Settings">⚙︎</button></div>
+  <div class="hpt"><div class="brand">My Quran</div><button id="hStr" data-h="mem"></button><button data-h="set" aria-label="Settings">⚙︎</button></div>
   <button class="hero" data-h="cont"><svg viewBox="70 22 180 112" aria-hidden="true"><ellipse cx="160" cy="126" rx="74" ry="5" fill="#000" opacity=".14"/>
       <g stroke="#7a4a1e" stroke-width="1" stroke-linejoin="round"><path fill="#a8703a" d="M92 78 L104 74 L222 120 L212 127Z"/><path fill="#c08748" d="M228 78 L216 74 L98 120 L108 127Z"/></g>
       <path fill="var(--cover)" d="M160 92 C144 80 114 75 78 80 L78 36 L242 36 L242 80 C206 75 176 80 160 92Z"/>
@@ -561,7 +561,7 @@ const sfx={right:()=>tone([660,990],.12),wrong:()=>tone([220,180],.16,.1),win:()
 function sparks(x,y,emo='✨'){for(let i=0;i<14;i++){const s=document.createElement('span');s.className='spark';s.textContent=pick([emo,'⭐','✨']);s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--x',(Math.random()*240-120)+'px');s.style.setProperty('--y',(Math.random()*-220-40)+'px');document.body.append(s);setTimeout(()=>s.remove(),1300)}}
 
 /* ---------- streak ---------- */
-function liveStreak(){/* what the streak is right now, before today's lesson */
+function liveStreak(){/* what the streak is right now, before today is counted */
   if(!st.last)return 0;const g=gap(st.last,today());
   if(g<=1)return st.streak;
   return g-1<=st.shields?st.streak:0;
@@ -577,6 +577,15 @@ function bumpStreak(){
   if(st.streak%7===0&&st.shields<2){st.shields++;st._newShield=1}
   return true;
 }
+
+/* A day counts when the reader spends time with the Quran in any way: half a minute on one mushaf page (reading or listening), a page turned by the reciter,
+   a finished lesson or review, or a reflection written. Opening the app does not. st.days[day] is true, or the number of lessons finished that day. */
+const lessonsOn=t=>st.days[t]===true?0:st.days[t]||0;
+function showedUp(quiet){const t=today();if(st.days[t]||!bumpStreak())return'';st.days[t]=true;const sh=st._newShield;delete st._newShield;save();markRead();drawHome();
+  const m=`🔥 ${st.streak} day streak${sh?'. You earned a rest day 🛡':''}`;if(!quiet)toast(m);return m}
+const PAGE_SECS=30;let onPg={k:'',n:0};
+setInterval(()=>{if(document.hidden||L||st.days[today()])return;const sh=$('.sheet'),k=sh?(sh.querySelector('.mg')?'sheet':''):tabNow==='quran'&&window.reading?'p'+st.page:'';
+  if(!k)return;if(onPg.k!==k)onPg={k,n:0};if(++onPg.n>=PAGE_SECS){onPg.n=0;showedUp()}},1000);
 
 /* ---------- home ---------- */
 const PROMPTS=[
@@ -670,12 +679,10 @@ function drawHome(){$('#hac').innerHTML=audioControls();
   $('#streakN').textContent=s?`${s} day streak`:'Start your streak';
   {let lit=0;for(let i=0;i<7;i++){const d=addDays(t,-i);if(st.days[d]||st.shieldDays[d])lit++}$('#ring').style.setProperty('--p',Math.round(lit/7*100))}
   $('#streakTxt').textContent=doneToday?(st.shields?`Streak safe for today. 🛡 ${st.shields} rest day${st.shields>1?'s':''} saved.`:'Streak safe for today. Every 7 days earns a rest day.')
-    :s?`One lesson today keeps it alive.${st.shields?` 🛡 ${st.shields} rest day${st.shields>1?'s':''}`:''}`:'One lesson today lights your first flame.';
+    :s?`Read, listen, memorize or reflect today to keep it alive.${st.shields?` 🛡 ${st.shields} rest day${st.shields>1?'s':''}`:''}`:'Read, listen, memorize or reflect to light your first flame.';
   const days=[];for(let i=6;i>=0;i--){const d=addDays(t,-i),dt=new Date(d+'T12:00:00');days.push(`<div class="${st.days[d]?'lit':st.shieldDays[d]?'shield':''} ${i===0?'now':''}">${'SMTWTFS'[dt.getDay()]}<b>${st.days[d]?'🔥':st.shieldDays[d]?'🛡':''}</b></div>`)}
   $('#week').innerHTML=days.join('');
-  $('#status').className='status'+(doneToday?' done':'');
-  $('#status').textContent=doneToday?`Today: ${st.days[t]} lesson${st.days[t]>1?'s':''} done. Mashallah. Have time for one more?`:'Today: one lesson keeps your streak. It takes about five minutes.';
-  if(LESSONS){const i=Math.min(st.read,LESSONS.length);
+    if(LESSONS){const i=Math.min(st.read,LESSONS.length);
     $('#rBar').style.width=(i/LESSONS.length*100)+'%';
     $('#rSub').textContent=`${i} of ${LESSONS.length} lessons · ${i>=LESSONS.length?'Khatam, alhamdulillah!':`one a day finishes in about ${Math.ceil((LESSONS.length-i)/30.4)} months`}`;
     $('#rNext').innerHTML=i<LESSONS.length?`Lesson ${i+1}<small>${esc(segTxt(LESSONS[i]))}</small>`:'You have read the whole Quran.';
@@ -685,7 +692,7 @@ function drawHome(){$('#hac').innerHTML=audioControls();
   $('#tMemN').textContent=sur;$('#tMem').setAttribute('aria-expanded',memOpen);
   $('#mSub').innerHTML=`${memOpen?memListHtml():''}<div class="subnote">${a.toLocaleString()} of 6,236 ayat in your heart</div>`;
   const c=curMem();
-  if(c){const k=known(c);$('#mNext').innerHTML=`<span class="qr">${esc(M(c)[3])}</span>${esc(M(c)[1])}<small>${k?`From ayah ${k+1} of ${M(c)[4]}`:`${M(c)[4]} ayat`}</small>`;$('#mGo').textContent=st.days[t]?'One more lesson':'Begin';$('#mGo').disabled=false;}
+  if(c){const k=known(c);$('#mNext').innerHTML=`<span class="qr">${esc(M(c)[3])}</span>${esc(M(c)[1])}<small>${k?`From ayah ${k+1} of ${M(c)[4]}`:`${M(c)[4]} ayat`}</small>`;$('#mGo').textContent=lessonsOn(t)?'One more lesson':'Begin';$('#mGo').disabled=false;}
   else{$('#mNext').textContent='The whole Quran is in your heart. Alhamdulillah.';$('#mGo').disabled=true}
   if(window.drawHub)drawHub();
 }
@@ -735,7 +742,7 @@ function audioSheet(){const sh=document.createElement('div');sh.className='sheet
 $('#lau').onclick=()=>audioSheet();
 function start(kind,steps,title,onDone){L={kind,steps,i:0,mistakes:0,title,onDone,total:steps.length};$('#lesson').hidden=false;document.body.style.overflow='hidden';render()}
 function close(){stopList();$('#lesson').hidden=true;document.body.style.overflow='';L=null;drawHome()}
-$('#lx').onclick=()=>{if(!L||L.i>=L.steps.length||confirm('Leave this lesson? Your streak only counts finished lessons.'))close()};
+$('#lx').onclick=()=>{if(!L||L.i>=L.steps.length||confirm('Leave this lesson? It is not finished yet.'))close()};
 const foot=(html,cls='')=>{$('#lf').className='lf '+cls;$('#lf').innerHTML=html};
 function nextStep(){L.i++;render()}
 function ayahHtml(w,shown,hidAll){return w.map((x,i)=>i<shown?`<span class="w">${esc(x)}</span>`:i===shown&&!hidAll?`<span class="blank"></span>`:'').join(' ')}
@@ -832,12 +839,12 @@ function render(){
   }
 }
 function finish(){
-  const first=bumpStreak(),t=today();st.days[t]=(st.days[t]||0)+1;st.lessonsDone++;L.onDone();
+  const first=bumpStreak(),t=today();st.days[t]=lessonsOn(t)+1;st.lessonsDone++;L.onDone();
   const fin=st._finished,shield=st._newShield;delete st._finished;delete st._newShield;save();
   $('#lbar').style.width='100%';sfx.win();
   const title=fin?`You memorized ${esc(M(fin)[1])}!`:first?`${st.streak} day streak!`:pick(['Mashallah!','Beautifully done.','One more step closer.']);
   $('#lb').innerHTML=`<div class="win"><div class="big">${fin?'🌟':first?'🔥':'✨'}</div><h2>${title}</h2>
-   <p>${fin?'A whole surah, carried in your heart for life.':first?(st.streak===1?'Your streak starts today. See you tomorrow, in sha Allah.':'You showed up again. That is how the whole Quran gets done.'):'Extra lessons bring the finish line closer.'}</p>
+   <p>${fin?'A whole surah, carried in your heart for life.':first?(st.streak===1?'Your streak starts today. See you tomorrow, in sha Allah.':'You showed up again. That is how the whole Quran gets done.'):st.days[t]===1?'That is how the whole Quran gets done.':'Extra lessons bring the finish line closer.'}</p>
    ${shield?'<p><b>🛡 You earned a rest day.</b> If you miss a day, it keeps your streak safe.</p>':''}
    <div class="stats"><div><b>🔥 ${st.streak}</b>day streak</div><div><b>${st.days[t]}</b>today</div><div><b>${Math.max(0,Math.round(100*(1-L.mistakes/L.total)))}%</b>accuracy</div></div></div>`;
   foot(`<div style="display:flex;gap:10px"><button class="go" id="more" style="flex:1;background:var(--card);box-shadow:0 4px 0 var(--line)">One more</button><button class="go green" id="c" style="flex:1">Done for today</button></div>`);
@@ -918,7 +925,7 @@ async function memRead(n){
     if(e.target.closest('[data-cancel]')){const y=sh.firstChild.scrollTop;draw();sh.firstChild.scrollTop=y;return}
     const sv=e.target.closest('[data-save]');if(sv){const gi=+sv.dataset.save,g=groups[gi],box=sv.closest('.mgf'),x=box.querySelector('textarea').value.trim();
       if(!x){toast('Write a few words first.');return}
-      st.reflections.push({s:n,a:g[0],b:g[1],q:box.dataset.q,x,d:today()});save();toast('Saved to your reflections.');const y=sh.firstChild.scrollTop;draw();sh.firstChild.scrollTop=y}};
+      st.reflections.push({s:n,a:g[0],b:g[1],q:box.dataset.q,x,d:today()});save();toast(['Saved',showedUp(1)].filter(Boolean).join('. '));const y=sh.firstChild.scrollTop;draw();sh.firstChild.scrollTop=y}};
 }
 /* the memorized tiles open the list of surahs you carry, each with Read & reflect and Review */
 /* ---------- tajweed colours ----------

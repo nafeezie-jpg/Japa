@@ -81,12 +81,12 @@ async function reflectOn(s,a){await themesP;await tjWait(s);const d=await surah(
       <textarea class="rxx" placeholder="Write your reflection or your prayer, if you like."></textarea><button class="go green" data-save style="width:100%;margin-top:10px">Save reflection</button></div>`};
   draw();document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.closest('[data-ok]')){sh.remove();return}
-    if(e.target.closest('[data-save]')){const x=sh.querySelector('.rxx').value.trim();if(!x){toast('Write a few words first.');return}st.reflections.push({s,a:g[0],b:g[1],q:g[2],x,d:today()});save();draw();toast('Saved to your reflections.');redrawPages()}}}
+    if(e.target.closest('[data-save]')){const x=sh.querySelector('.rxx').value.trim();if(!x){toast('Write a few words first.');return}st.reflections.push({s,a:g[0],b:g[1],q:g[2],x,d:today()});save();draw();toast(['Saved',showedUp(1)].filter(Boolean).join('. '));redrawPages()}}}
 
 /* ---------- listening: from an ayah onward, turning the pages along, until paused ---------- */
 function listen(s,a){qPlaying=true;sel=s+':'+a;$('#qPlay').textContent='⏸';$('#qPlay').setAttribute('aria-label','Pause');$('#qbar').hidden=true;
   const it=[];for(let i=a;i<=M(s)[4];i++)it.push({s,a:i});surahAudio(s).catch(()=>{});
-  playList(it,i=>{if(!qPlaying)return;sel=s+':'+it[i].a;const p=PG[sel];if(p!==page){page=p;st.page=p;save();place(true);near()}paint();if(st.tr){const e=$(`#qpages [data-k="${sel}"]`);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}},
+  playList(it,i=>{if(!qPlaying)return;sel=s+':'+it[i].a;const p=PG[sel];if(p!==page){if(p===page+1&&i)showedUp();page=p;st.page=p;save();place(true);near()}paint();if(st.tr){const e=$(`#qpages [data-k="${sel}"]`);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}},
     ok=>{if(!qPlaying)return;if(ok&&s<114)return listen(s+1,1);hush();if(!ok)toast('The recitation could not play. Check your connection.')})}
 function hush(){if(!qPlaying)return;qPlaying=false;stopList();$('#qPlay').textContent='▶';$('#qPlay').setAttribute('aria-label','Play from here')}
 $('#qPlay').onclick=()=>{if(qPlaying){hush();ayahBar();return}const A=ayatOn(page),c=sel&&PG[sel]===page?sel.split(':').map(Number):A[0];listen(c[0],c[1])};
@@ -123,7 +123,7 @@ $('#qAud').onclick=()=>audioSheet();
 /* ---------- Home: the landing page ---------- */
 window.drawHub=()=>{if($('#hpane').hidden)return;
   $('#hcK').textContent=st.page?'Continue reading':'Start reading';if(PAGES){$('#hcN').textContent=M(surahOn(page))[1];$('#hcP').textContent=`Page ${page} · Juz ${juzOf(page)}`}
-  const s=liveStreak(),c=curMem(),k=c?known(c):0;$('#hStr').hidden=!s;$('#hStr').textContent='🔥 '+s;$('#hStr').setAttribute('aria-label',s+' day streak');
+  const s=liveStreak(),c=curMem(),k=c?known(c):0;$('#hStr').classList.toggle('on',!!st.days[today()]);$('#hStr').innerHTML='<i>🔥</i>'+(s?' '+s:'');$('#hStr').setAttribute('aria-label',s?s+' day streak'+(st.days[today()]?'':', not yet today'):'Start your streak');
   $('#hmN').textContent=c?M(c)[1]+(k?`, from ayah ${k+1}`:''):'';$('#hmB').textContent=k?'Continue':'Begin';$('[data-h=begin]').disabled=!c;
   const j=!!jamKey(),jb=$('[data-h=jamila]');jb.hidden=!j&&!palmLit();$('#hjN').textContent=j?'Jamila':'My palm'};
 $('#hpane').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=b.dataset.h;if(window.track)track('home-'+h);
