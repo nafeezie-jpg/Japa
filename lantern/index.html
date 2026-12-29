@@ -24,16 +24,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Landed">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&family=Rubik:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: gentle, loving, unhurried; a friend leaving a note by your bed in the sacred months.
    IDEA: a lantern you light each day, from Rajab's planting to Ramadan's harvest.
    PICTURE: a night sky over Madinah with one large hanging fanous that glows when today is lit.
-   COLOUR and TYPE: deep green night, warm lantern gold, soft cream paper. Amiri for the Quran and du'a, Fraunces for titles, Rubik for text.
+   COLOUR and TYPE: deep green night, warm lantern gold, soft cream paper. Amiri for the Quran and du'a, EB Garamond for titles and reading, DM Sans for buttons and small text, the same as My Quran.
    LAYOUT: one quiet column: the lantern and date, Jamila's greeting, today's card, the month of lanterns. */
 :root{--night:#0b2a26;--night2:#123b34;--gold:#e8b64c;--gold2:#f6d98f;--paper:#fbf6ea;--ink:#1d2a26;--soft:#5d6b65;--line:#e7dcc4;--green:#0d5a46}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px)}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -48,7 +48,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .sky{background:radial-gradient(120% 90% at 50% 0%,#1d5246 0%,var(--night2) 40%,var(--night) 100%);color:#f6efe0;position:relative;overflow:hidden}
 .sky .top{display:flex;justify-content:space-between;align-items:center;padding-block:14px}
 .sky .top a{color:#f6efe0;text-decoration:none;font-size:14px;opacity:.85}
-.brand{font:600 20px Fraunces,serif}
+.brand{font:600 20px "EB Garamond",Georgia,serif}
 .hero{display:grid;grid-template-columns:140px minmax(0,1fr);gap:18px;align-items:center;padding-bottom:28px}
 .fanous{width:140px;height:200px;position:relative}
 .fanous svg{width:100%;height:100%}
@@ -57,9 +57,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .fanous.lit .flame{animation:flick 2.4s ease-in-out infinite}
 @keyframes flick{50%{transform:scale(1.06,0.94);opacity:.85}}
 .date small{display:block;color:var(--gold2);font-size:14px;letter-spacing:.02em}
-.date b{display:block;font:600 clamp(28px,6vw,40px)/1.1 Fraunces,serif}
+.date b{display:block;font:600 clamp(28px,6vw,40px)/1.1 "EB Garamond",Georgia,serif}
 .date span{display:block;margin-top:6px;color:#cfe0d8;font-size:15px}
-.date .back{background:#f3d48a;color:#2a1c03;border:0;border-radius:12px;padding:0 14px;min-height:44px;font:700 15px Rubik,sans-serif;cursor:pointer;margin-top:4px}
+.date .back{background:#f3d48a;color:#2a1c03;border:0;border-radius:12px;padding:0 14px;min-height:44px;font:700 15px "DM Sans",sans-serif;cursor:pointer;margin-top:4px}
 .stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6}
 @media(max-width:420px){.hero{grid-template-columns:104px minmax(0,1fr)}.fanous{width:104px;height:150px}}
 .garden{position:relative;margin-top:-18px}
@@ -85,25 +85,25 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 /* inside My Quran (?in=quran): same family of type, no links that lead out of the app */
 .inq .sky .top a,.inq .foot a{display:none!important}.inq .remind .row label,.inq .remind select{display:none}
 .inq .foot{font-size:0;padding:14px 0 24px;text-align:center}.inq .foot small{font-size:13px}
-.inq .brand,.inq .date b,.inq .card h1,.inq .month h2,.inq .dua p{font-family:"EB Garamond",Fraunces,serif}
-.inq .en{font-family:"EB Garamond",Fraunces,serif;font-style:normal;font-size:20px;line-height:1.4}.inq .dua p{font-size:20px;line-height:1.4}
+.inq .brand,.inq .date b,.inq .card h1,.inq .month h2,.inq .dua p{font-family:"EB Garamond",Georgia,serif}
+.inq .en{font-family:"EB Garamond",Georgia,serif;font-style:normal;font-size:20px;line-height:1.4}.inq .dua p{font-size:20px;line-height:1.4}
 /* THE THREE LOOKS of My Quran (st.theme in quran.v1), followed here inside the app: a Night mushaf, b Dawn, c Ink and paper.
    The page outside the app keeps its own night sky. Colours match the looks in quran/index.html. */
 .inq{--sky:radial-gradient(120% 90% at 50% 0%,#1d5246 0%,#123b34 40%,#0b2a26 100%);--skyink:#f6efe0;--skysoft:#cfe0d8;--skyacc:#f6d98f;--moon:#f6dc95;
- --card:#fbf3dc;--cardink:#1d2a26;--cardsoft:#6b6550;--cardb:6px double #c9a25a;--bub:#0f3832;--chip:#ffffff14;--btn:#e8b64c;--btnink:#231803;--act:#e8b64c;--actink:#231803;--title:"EB Garamond",Fraunces,serif;--r:22px;--box:#f5e8c4;--boxink:#5a420c;--cardacc:#0d5a46;
+ --card:#fbf3dc;--cardink:#1d2a26;--cardsoft:#6b6550;--cardb:6px double #c9a25a;--bub:#0f3832;--chip:#ffffff14;--btn:#e8b64c;--btnink:#231803;--act:#e8b64c;--actink:#231803;--title:"EB Garamond",Georgia,serif;--r:22px;--box:#f5e8c4;--boxink:#5a420c;--cardacc:#0d5a46;
  --paper:#0b2a26;--ink:#f6efe0;--soft:#a9c2b8;--line:#ffffff1f}
 .inq.t-b{--sky:linear-gradient(180deg,#d3e6de 0%,#f3e7d3 55%,#fbf8f2 100%);--skyink:#21302b;--skysoft:#4f625a;--skyacc:#1f6a51;--moon:#d59a2b;
  --card:#fff;--cardink:#21302b;--cardsoft:#66746e;--cardb:1px solid #ece6da;--bub:#fff;--chip:#f1ece2;--btn:#28795d;--btnink:#fff;--act:#28795d;--actink:#fff;--box:#e8f3ee;--boxink:#1f4d3d;--cardacc:#1f6a51;
  --paper:#fbf8f2;--ink:#21302b;--soft:#66746e;--line:#ece6da}
 .inq.t-c{--sky:linear-gradient(180deg,#e2d5bd 0%,#ece2d1 55%,#f3ece0 100%);--skyink:#1f2340;--skysoft:#5d594f;--skyacc:#a34731;--moon:#b5543a;
- --card:#fbf7ef;--cardink:#1f2340;--cardsoft:#6e6a5f;--cardb:1px solid #cdbd9f;--bub:#fbf7ef;--chip:#e9dfcd;--btn:#1f2340;--btnink:#f3ece0;--act:#b5543a;--actink:#fff;--title:"Cormorant Garamond",Georgia,serif;--r:8px;--box:#f2e6d6;--boxink:#1f2340;--cardacc:#a34731;
+ --card:#fbf7ef;--cardink:#1f2340;--cardsoft:#6e6a5f;--cardb:1px solid #cdbd9f;--bub:#fbf7ef;--chip:#e9dfcd;--btn:#1f2340;--btnink:#f3ece0;--act:#b5543a;--actink:#fff;--title:"EB Garamond",Georgia,serif;--r:8px;--box:#f2e6d6;--boxink:#1f2340;--cardacc:#a34731;
  --paper:#f3ece0;--ink:#1f2340;--soft:#6e6a5f;--line:#d9ccb5}
 /* d Maghrib, e Kiswah, f Zellige (the default), g Pomegranate */
 .inq.t-d{--sky:linear-gradient(180deg,#1f1a45 0%,#5b2f63 42%,#8f4353 70%,#241a3f 96%);--skyink:#fdf1e6;--skysoft:#e6d3e0;--skyacc:#ffc79c;--moon:#ffd9a8;--card:#fff5ea;--cardink:#2a1d3d;--cardsoft:#74627a;--cardb:6px double #d99a6a;--bub:#33275a;--btn:#ffb27a;--btnink:#2b1530;--act:#ffb27a;--actink:#2b1530;--box:#ffe5cf;--boxink:#5c2a4a;--cardacc:#7a2a55;--paper:#241a3f;--ink:#fdf1e6;--soft:#c9bad8}
 .inq.t-e{--sky:radial-gradient(120% 90% at 50% 0%,#3a2f18 0%,#1d180f 45%,#0e0d0f 100%);--skyink:#f7eeda;--skysoft:#d8cdb4;--skyacc:#e9c981;--moon:#f0d492;--card:#fbf4e2;--cardink:#1c1a17;--cardsoft:#6e6656;--cardb:6px double #b9914a;--bub:#1a181c;--btn:#dcb563;--btnink:#1b1408;--act:#dcb563;--actink:#1b1408;--box:#f3e4bf;--boxink:#4f3a0c;--cardacc:#6b4e12;--paper:#0e0d0f;--ink:#f7eeda;--soft:#b0a793;--line:#d9b25f3d}
 .inq.t-f{--sky:linear-gradient(180deg,#cfe2f7 0%,#e8f1fb 55%,#f3f7fb 100%);--skyink:#14264d;--skysoft:#465a7e;--skyacc:#1a4a9c;--moon:#d59a2b;--card:#fff;--cardink:#14264d;--cardsoft:#5b6b87;--cardb:1px solid #d7e1ee;--bub:#fff;--chip:#e3ecf6;--btn:#1d55b5;--btnink:#fff;--act:#1d55b5;--actink:#fff;--box:#e6f0fc;--boxink:#17396f;--cardacc:#1a4a9c;--paper:#f3f7fb;--ink:#14264d;--soft:#5b6b87;--line:#d7e1ee}
 .inq.t-g{--sky:linear-gradient(180deg,#f8d9cf 0%,#fbe9df 55%,#fdf5ef 100%);--skyink:#3d1420;--skysoft:#74474e;--skyacc:#9c1f3f;--moon:#d98a3a;--card:#fffdfb;--cardink:#33141c;--cardsoft:#80595e;--cardb:1px solid #f0dcd3;--bub:#fffdfb;--chip:#f7e6de;--btn:#a92345;--btnink:#fff;--act:#a92345;--actink:#fff;--box:#fbe8e0;--boxink:#6b1a30;--cardacc:#9c1f3f;--paper:#fdf5ef;--ink:#3d1420;--soft:#80595e;--line:#f0dcd3}
-.inq body{font-family:"DM Sans",Rubik,system-ui,sans-serif;transition:background .3s}
+.inq body{font-family:"DM Sans",system-ui,sans-serif;transition:background .3s}
 .inq .sky{background:var(--sky);color:var(--skyink)}.inq .date small{color:var(--skyacc)}.inq .date span,.inq .garden p{color:var(--skysoft)}
 .inq:is(.t-b,.t-c,.t-f,.t-g) .stars{display:none}.inq .moon{filter:none}.inq .moon path{fill:var(--moon)}
 .inq.t-b #dune1 stop:first-child{stop-color:#8dbfa6}.inq.t-b #dune1 stop:last-child{stop-color:#fbf8f2}.inq.t-a #dune1 stop:last-child{stop-color:#0b2a26}
@@ -125,8 +125,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 </style>
 <script>if(/[?&]in=quran/.test(location.search)){const h=document.documentElement;h.classList.add('inq');
   const look=()=>{let t='f';try{t=(JSON.parse(localStorage.getItem('quran.v1'))||{}).theme}catch(e){}h.classList.remove(...'abcdefg'.split('').map(x=>'t-'+x));h.classList.add('t-'+(/^[a-g]$/.test(t)?t:'f'))};
-  look();addEventListener('storage',e=>{if(e.key==='quran.v1')look()});/* changes at once when the look is changed in Settings */
-  document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Cormorant+Garamond:wght@700&family=DM+Sans:wght@400;500;700&display=swap">')}</script>
+  look();addEventListener('storage',e=>{if(e.key==='quran.v1')look()});/* changes at once when the look is changed in Settings */}</script>
 <header class="sky">
   <div class="stars" aria-hidden="true"><i style="left:8%;top:22%"></i><i style="left:30%;top:12%"></i><i style="left:62%;top:18%"></i><i style="left:84%;top:30%"></i><i style="left:46%;top:40%"></i><i style="left:92%;top:10%"></i></div>
   <div class="wrap top"><span class="brand">🏮 Jamila's Lantern</span><span class="tr"><span class="moon" id="moon" aria-hidden="true"></span><a href="/qul/">Qul</a></span></div>
@@ -166,7 +165,7 @@ main{padding-block:18px 40px}
 .hop{animation:hp .45s}@keyframes hp{40%{transform:translateY(-8px)}}
 .card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,28px);box-shadow:0 10px 30px rgba(11,42,38,.06)}
 .tag{display:inline-flex;gap:8px;align-items:center;background:#f3ead2;color:#7a5a14;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
-.card h1{font:600 clamp(24px,5vw,32px)/1.15 Fraunces,serif;margin:6px 0 14px;text-wrap:balance;text-align:center}
+.card h1{font:600 clamp(24px,5vw,32px)/1.15 "EB Garamond",Georgia,serif;margin:6px 0 14px;text-wrap:balance;text-align:center}
 .verse{font-size:clamp(26px,6vw,34px);line-height:2;text-align:center;margin:4px 0 6px;color:#0b2a26}
 .verse.wq{line-height:2.75}
 .src{text-align:center;color:var(--soft);font-size:13px;margin:0 0 18px}
@@ -176,7 +175,7 @@ main{padding-block:18px 40px}
 .chip small{direction:ltr;font-size:12px;color:var(--green);font-weight:600;min-height:0}
 .chip:not(.on) small{display:none}
 .tapnote{text-align:center;font-size:12px;color:var(--soft);margin:0 0 14px}
-.en{font:italic 17px/1.6 Fraunces,serif;color:#2a3b35;text-align:center;margin:0 0 6px;padding:0 4px}
+.en{font:400 20px/1.4 "EB Garamond",Georgia,serif;color:#2a3b35;text-align:center;margin:0 0 6px;padding:0 4px}
 .note{margin:0 0 16px}
 .do{display:flex;gap:12px;align-items:center;background:#eef5f1;border-radius:16px;padding:12px 14px;margin:0 0 16px}
 .do b{display:block;font-size:13px;color:var(--green)}
@@ -184,7 +183,7 @@ main{padding-block:18px 40px}
 .do button{flex:none;border:2px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:8px 12px;font-weight:700;min-height:44px}
 .do button[aria-pressed=true]{background:var(--green);color:#fff}
 .dua{background:linear-gradient(180deg,#fff8e6,#fbefcf);border-radius:18px;padding:16px;text-align:center}
-.dua p{margin:0 0 12px;font:600 18px/1.5 Fraunces,serif;color:#5a420c}
+.dua p{margin:0 0 12px;font:600 20px/1.4 "EB Garamond",Georgia,serif;color:#5a420c}
 .ameen{background:var(--gold);color:#2a1c03;border:0;border-radius:14px;padding:12px 26px;min-height:50px;font-weight:700;font-size:17px}
 .ameen[disabled]{opacity:.65}
 .share{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
@@ -197,7 +196,7 @@ main{padding-block:18px 40px}
 
 <style>
 .month{margin-top:22px}
-.month h2{font:600 19px Fraunces,serif;margin:0 0 4px}
+.month h2{font:600 19px "EB Garamond",Georgia,serif;margin:0 0 4px}
 .month p{margin:0 0 10px;color:var(--soft);font-size:14px}
 .lamps{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
 .lamp{aspect-ratio:3/4;border-radius:10px;border:1.5px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--soft);padding:0}
@@ -212,7 +211,7 @@ main{padding-block:18px 40px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#0b2a26;color:#f6efe0;padding:12px 18px;border-radius:14px;max-width:min(92vw,440px);font-size:15px;transition:all .3s;text-align:center;z-index:9}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .remind{margin-top:22px;background:#0b2a26;color:#f6efe0;border-radius:20px;padding:18px}
-.remind h2{font:600 19px Fraunces,serif;margin:0 0 6px;color:#f3d48a}
+.remind h2{font:600 19px "EB Garamond",Georgia,serif;margin:0 0 6px;color:#f3d48a}
 .remind p{margin:0 0 12px;font-size:15px;color:#d9e4dd}
 .remind .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .remind label{font-size:14px}
@@ -447,31 +446,31 @@ function drawMonth(){
 const srcOf=C=>C.src.split(/:\s/)[0];
 async function shareImage(C,m,d,text){
   try{
-    await Promise.all([['64px Amiri',C.ar],['600 40px Fraunces'],['30px Rubik'],['500 34px Rubik']].map(a=>document.fonts.load(...a)));
+    await Promise.all([['64px Amiri',C.ar],['600 40px "EB Garamond"'],['400 40px "EB Garamond"'],['30px "DM Sans"'],['500 34px "DM Sans"'],['600 25px "DM Sans"']].map(a=>document.fonts.load(...a)));
     const W=1080,Hh=1350,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');
     /* lay the card out twice: once to measure, once to draw, so it sits centred with no empty gap */
     let z=1;/* a long note is drawn a little smaller so nothing runs off the picture */
     const body=(y,draw)=>{
       const f=(font,col)=>{x.font=font.replace(/(\d+)px/,(_,n)=>n*z+'px');x.fillStyle=col},w=(t,y,m,lh)=>wrap(x,t,W/2,y,W-m,lh*z,draw);
-      f('600 52px Fraunces, serif','#0b2a26');y=w(C.t,y,220,62)+18*z;
+      f('600 60px "EB Garamond", serif','#0b2a26');y=w(C.t,y,220,66)+18*z;
       x.direction='rtl';f('64px Amiri, serif','#0b2a26');y=w(C.ar,y+(WQ.test(C.ar)?66:40)*z,220,WQ.test(C.ar)?128:104);x.direction='ltr';
-      f('26px Rubik, sans-serif','#5d6b65');y=w(srcOf(C),y,260,36)+30*z;
-      f('italic 38px Fraunces, serif','#2a3b35');y=w('"'+C.en+'"',y,240,52)+24*z;
-      f('600 34px Fraunces, serif','#5a420c');y=w(C.dua+' Ameen.',y,240,46)-8*z;
+      f('26px "DM Sans", sans-serif','#5d6b65');y=w(srcOf(C),y,260,36)+30*z;
+      f('400 45px "EB Garamond", serif','#2a3b35');y=w('"'+C.en+'"',y,240,55)+24*z;
+      f('600 41px "EB Garamond", serif','#5a420c');y=w(C.dua+' Ameen.',y,240,50)-8*z;
       /* today's action, in its own band, last, so it is what people carry away */
-      f('500 34px Rubik, sans-serif','#0d5a46');const n=wrap(x,C.do,0,0,W-300,46*z,false),t=y;
+      f('500 34px "DM Sans", sans-serif','#0d5a46');const n=wrap(x,C.do,0,0,W-300,46*z,false),t=y;
       if(draw){x.fillStyle='#f4e7c3';x.beginPath();x.roundRect(110,t,W-220,n+86*z,26);x.fill()}
-      f('600 25px Rubik, sans-serif','#8a5f0c');w('Try this today',t+46*z,300,0);
-      f('500 34px Rubik, sans-serif','#0d5a46');w(C.do,t+92*z,300,46);y=t+n+86*z;
+      f('600 25px "DM Sans", sans-serif','#8a5f0c');w('Try this today',t+46*z,300,0);
+      f('500 34px "DM Sans", sans-serif','#0d5a46');w(C.do,t+92*z,300,46);y=t+n+86*z;
       return y;
     };
     let h=body(0,false);while(h>Hh-370&&z>.6){z-=.02;h=body(0,false)}
     const top=Math.max(220,(Hh-h)/2-10);
     const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#1d5246');g.addColorStop(1,'#0b2a26');x.fillStyle=g;x.fillRect(0,0,W,Hh);
     x.fillStyle='#fbf6ea';x.beginPath();x.roundRect(60,top-70,W-120,h+110,40);x.fill();
-    x.textAlign='center';x.fillStyle='#e8b64c';x.font='600 40px Fraunces, serif';x.fillText(`🏮 ${L.months[m].name} · Day ${d}`,W/2,top-110);
+    x.textAlign='center';x.fillStyle='#e8b64c';x.font='600 46px "EB Garamond", serif';x.fillText(`🏮 ${L.months[m].name} · Day ${d}`,W/2,top-110);
     body(top,true);
-    x.fillStyle='#f6efe0';x.font='30px Rubik, sans-serif';x.fillText("Jamila's Lantern · nowyouhavelanded.com/lantern",W/2,Math.min(Hh-40,top+h+110));
+    x.fillStyle='#f6efe0';x.font='30px "DM Sans", sans-serif';x.fillText("Jamila's Lantern · nowyouhavelanded.com/lantern",W/2,Math.min(Hh-40,top+h+110));
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));
     const file=new File([blob],`jamilas-lantern-${L.months[m].name}-${d}.png`.replace(/[^\w.-]/g,''),{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:"Today's note from Jamila's Lantern. Light yours: https://nowyouhavelanded.com/lantern/"})}catch(err){if(!err||err.name!=='AbortError')throw err}return}
