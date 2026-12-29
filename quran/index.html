@@ -189,9 +189,11 @@ footer .link{font-size:12px;color:var(--soft)}
 .sheet h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:22px 0 8px}
 .sheet .hint{color:var(--soft);font-size:14px;margin:0 0 8px}
 .sheet .s{border-bottom:0;padding-bottom:4px}
-.partial{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--soft);padding:0 0 10px 36px}
+.partial{display:flex;gap:12px;align-items:center;padding:2px 0 14px 36px}.partial b{min-width:46px;text-align:end;font:600 17px "DM Sans",system-ui,sans-serif;color:var(--acc)}.subnote:has(.pq){font-size:15px;margin-top:4px}.subnote .pq{color:var(--acc);font:700 19px "DM Sans",system-ui,sans-serif;margin:0 2px 0 0}
 .partial input,.cin,.rx,.rxx,.redit{background:var(--input);color:var(--inputink);border:1px solid var(--line);font:inherit}
-.partial input{width:70px;border-radius:8px;padding:4px 8px}
+.partial input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:36px;margin:0;padding:0;background:none;border:0;touch-action:pan-y;cursor:pointer}
+.partial input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--v),var(--line) var(--v))}.partial input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--v),var(--line) var(--v))}
+.partial input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--acc);border:4px solid var(--sheet);box-shadow:0 1px 5px #0005}.partial input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--acc);border:4px solid var(--sheet);box-shadow:0 1px 5px #0005}
 .looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .looks button{border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--card2);text-align:center;font-size:13px;font-weight:500}
 .looks button[aria-pressed=true]{border-color:var(--acc)}
@@ -431,6 +433,9 @@ function cloudSheet(){
     catch(e){$('#cGo').disabled=false;toast(e.off?'Cloud save is not switched on yet.':'Could not reach the cloud. Check your connection.')}};
 }
 const known=n=>(st.mem[n]&&st.mem[n].k)||0;
+/* how much is memorized, as a percentage: never 0 once something is known, never 100 before all of it is */
+const pctOf=(k,n)=>k>=n?100:k?Math.max(1,Math.min(99,Math.round(k/n*100))):0;
+const pctQ=a=>{if(!a)return'0%';if(a>=6236)return'100%';const p=a/6236*100;return(p<.1?'0.1':p<10?p.toFixed(1).replace(/\.0$/,''):Math.min(99,Math.round(p)))+'%'};
 const full=n=>known(n)>=M(n)[4];
 function toast(m){$$('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)}
 
@@ -727,7 +732,7 @@ function drawHome(){$('#hac').innerHTML=audioControls();
   const ones=oneList().length;a+=ones;
   $('#mBar').style.width=(a/6236*100)+'%';
   $('#tMemN').textContent=sur+ones;$('#tMem').setAttribute('aria-expanded',memOpen);
-  $('#mSub').innerHTML=`${memOpen?memListHtml():''}<div class="subnote">${a.toLocaleString()} of 6,236 ayat in your heart</div>`;
+  $('#mSub').innerHTML=`${memOpen?memListHtml():''}<div class="subnote"><b class="pq">${pctQ(a)}</b> of the Quran in your heart</div>`;
   const c=curMem();
   if(c){const k=known(c);$('#mNext').innerHTML=`<span class="qr">${esc(M(c)[3])}</span>${esc(M(c)[1])}<small>${k?`From ayah ${k+1} of ${M(c)[4]}`:`${M(c)[4]} ayat`}</small>`;$('#mGo').textContent=lessonsOn(t)?'One more lesson':'Begin';$('#mGo').disabled=false;}
   else{$('#mNext').textContent='The whole Quran is in your heart. Alhamdulillah.';$('#mGo').disabled=true}
@@ -898,7 +903,7 @@ function finish(){
 
 /* ---------- my surahs ---------- */
 function surahSheet(){
-  const row=n=>{const x=M(n),k=known(n),lv=k>=x[4]?2:k>0?1:0;return `<li class="s"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${x[4]} ayat${n===curMem()?' · learning now':lv<2?` · <button class="link" data-learn="${n}">learn this next</button>`:''}${k>0?` · <button class="link" data-rev="${n}">review ${lv===2?'it':'1 to '+k}</button>`:''}</small></span><span class="qr" style="font-size:19px;line-height:1.6">${esc(x[3])}</span></li><li class="seg">${['Not yet','Some','All of it'].map((t,i)=>`<button class="l${i}" aria-pressed="${lv===i}" data-set="${n}" data-lv="${i}">${t}</button>`).join('')}</li>`+(lv===1?`<li class="partial">I know up to ayah <input type="number" min="1" max="${x[4]-1}" value="${k}" data-k="${n}" inputmode="numeric"> of ${x[4]}</li>`:'')};
+  const row=n=>{const x=M(n),k=known(n),lv=k>=x[4]?2:k>0?1:0;return `<li class="s"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${x[4]} ayat${n===curMem()?' · learning now':lv<2?` · <button class="link" data-learn="${n}">learn this next</button>`:''}${k>0?` · <button class="link" data-rev="${n}">review ${lv===2?'it':'1 to '+k}</button>`:''}</small></span><span class="qr" style="font-size:19px;line-height:1.6">${esc(x[3])}</span></li><li class="seg">${['Not yet','Some','All of it'].map((t,i)=>`<button class="l${i}" aria-pressed="${lv===i}" data-set="${n}" data-lv="${i}">${t}</button>`).join('')}</li>`+(lv===1?`<li class="partial"><input type="range" min="1" max="${x[4]-1}" value="${k}" data-k="${n}" style="--v:${x[4]>2?(k-1)/(x[4]-2)*100:50}%" aria-label="How much of ${esc(x[1])} you have memorized" aria-valuetext="${pctOf(k,x[4])}%"><b>${pctOf(k,x[4])}%</b></li>`:'')};
   const grp=(j,a)=>`<h3 id="jz${j}" style="font-size:17px;margin:16px 0 2px;scroll-margin-top:70px">Juz ${j}</h3><ul class="list">${a.map(row).join('')}</ul>`;
   const JZ=[...new Set(META.map(x=>x[7]))];/* mushaf order, each surah under the juz it begins in */
   const sh=document.createElement('div');sh.className='sheet';
@@ -912,7 +917,8 @@ function surahSheet(){
     const rv=e.target.closest('[data-rev]');if(rv){const n=+rv.dataset.rev;sh.remove();save();drawHome();reviewLesson(n,1,known(n)).catch(()=>toast('Could not load the lesson. Check your connection.'));return}
     if(l){st.cur=+l.dataset.learn;save();toast(`${M(st.cur)[1]} is next on your path.`);redraw()}};
   const keep=i=>{const n=+i.dataset.k;st.mem[n].k=Math.max(1,Math.min(M(n)[4]-1,parseInt(i.value)||1));save()};
-  sh.onchange=sh.oninput=e=>{const i=e.target.closest('[data-k]');if(i&&i.value)keep(i)};
+  sh.onchange=sh.oninput=e=>{const i=e.target.closest('[data-k]');if(!i||!i.value)return;keep(i);const n=+i.dataset.k,k=known(n),N=M(n)[4],p=pctOf(k,N)+'%';
+    i.style.setProperty('--v',(N>2?(k-1)/(N-2)*100:50)+'%');i.setAttribute('aria-valuetext',p);i.nextElementSibling.textContent=p;const r=sh.querySelector(`[data-rev="${n}"]`);if(r)r.textContent='review 1 to '+k};
 }
 
 $('#rGo').onclick=()=>readLesson().catch(()=>toast('Could not load the lesson. Check your connection.'));
@@ -1054,7 +1060,7 @@ function settingsSheet(){
 let memOpen=false;
 function memListHtml(){const list=Array.from({length:114},(_,i)=>i+1).filter(n=>known(n)>0);const cnt=n=>(st.reflections||[]).filter(r=>r.s===n).length;
   const ones=oneList();if(!list.length&&!ones.length)return '<p class="hint" style="margin:6px 0">Nothing here yet. Your surahs show up once you start memorizing them, or when you mark the ones you already know in My surahs.</p>';
-  return `<ul class="list mlist">${list.map(n=>{const x=M(n),k=known(n),c=cnt(n);return `<li class="s"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${k>=x[4]?'All '+x[4]+' ayat':'1 to '+k+' of '+x[4]}${c?' · 🤍 '+c:''}</small></span><button class="mini-b" data-read="${n}">Read &amp; reflect</button><button class="mini-b" data-revh="${n}">Review</button></li>`}).join('')}${ones.map(([s,a])=>`<li class="s"><span class="n">${s}</span><span class="nm">${esc(M(s)[1])} ${a}<small>One ayah</small></span><button class="mini-b" data-oned="${s}:${a}" aria-label="Remove ${esc(M(s)[1])} ${a}">Remove</button><button class="mini-b" data-onev="${s}:${a}">Review</button></li>`).join('')}</ul>`}
+  return `<ul class="list mlist">${list.map(n=>{const x=M(n),k=known(n),c=cnt(n);return `<li class="s"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${k>=x[4]?'All '+x[4]+' ayat':pctOf(k,x[4])+'%'}${c?' · 🤍 '+c:''}</small></span><button class="mini-b" data-read="${n}">Read &amp; reflect</button><button class="mini-b" data-revh="${n}">Review</button></li>`}).join('')}${ones.map(([s,a])=>`<li class="s"><span class="n">${s}</span><span class="nm">${esc(M(s)[1])} ${a}<small>One ayah</small></span><button class="mini-b" data-oned="${s}:${a}" aria-label="Remove ${esc(M(s)[1])} ${a}">Remove</button><button class="mini-b" data-onev="${s}:${a}">Review</button></li>`).join('')}</ul>`}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-tiles]')){memOpen=!memOpen;drawHome();return}
   const r=e.target.closest('[data-read]');if(r){memRead(+r.dataset.read);return}
