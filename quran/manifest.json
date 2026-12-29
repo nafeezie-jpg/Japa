@@ -2,7 +2,7 @@
   "id": "/quran/",
   "name": "My Quran: Daily Hifz",
   "short_name": "My Quran",
-  "description": "Memorize the Quran at your own pace. Recite along with eight reciters, see tajweed colours, keep a daily streak, and end each lesson with a quiet moment of reflection.",
+  "description": "Read the Quran on real mushaf pages, look up what it says about 215 topics, memorize at your own pace and reflect on what it asks of you.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/quran/?source=app",
@@ -18,8 +18,8 @@
     {"src": "/quran/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
   "screenshots": [
-    {"src": "/quran/store/shot-1.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "Your streak and today's portion"},
-    {"src": "/quran/store/shot-2.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "Recite along, continuously"},
-    {"src": "/quran/store/shot-3.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "A quiet moment of reflection"}
+    {"src": "/quran/store/shot-1.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Your whole Quran in one calm place"},
+    {"src": "/quran/store/shot-2.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Read the mushaf with tajweed colours"},
+    {"src": "/quran/store/shot-3.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "What the Quran says about 215 topics"}
   ]
 }

@@ -49,28 +49,38 @@ Inside the zip there is a file called **assetlinks.json**. Open it and paste its
 My Quran: Daily Hifz
 
 **Short description** (80 characters max)
-Memorize the Quran at your own pace, then reflect on what it asks of you.
+Read, memorize and reflect on the Quran, and see what it says on 215 topics.
 
-**Full description**
+**Full description** (4000 characters max)
 
-I built My Quran to help you memorize the Quran and reflect on it too.
+I built My Quran to help you read the Quran, memorize it and reflect on what it asks of you.
 
 You open a real mushaf page with tajweed colours, recite along with your reciter and stop wherever you like. The app keeps your place, and tomorrow you go on from the next ayah.
 
+WHAT DOES THE QURAN SAY ABOUT IT?
+Look up marriage, inheritance, anger, debt, grief or any of 215 topics. Each one opens with a short note, then shows you the ayat, the surahs they are in and, for most topics, hadith from Bukhari and Muslim. You can also type any word and find every ayah that uses it in the English translation.
+
+SEE HOW MUCH YOU KNOW
+The app shows how much of the Quran you have memorized as a percentage. It does the same for each juz and each surah, so you can see how far you have come.
+
+REFLECT ON IT
 When you finish a passage, the app asks you one question about it. In Surah Yasin, for example, it asks: "He revives the dead earth and brings grain from it. What in you have you called dead that He has not?"
 
-You can write your answer or just sit with it. I often end mine in prayer. When you come back to review the surah, your words are waiting for you, and you can add what you see in it now.
+You can write your answer or just sit with it. I often end mine in prayer. When you come back to review the surah, your words are waiting for you, and you can add what you see in it now. There are 424 questions across all 114 surahs, written in the spirit of Imam al-Ghazali.
 
-There are 424 questions across all 114 surahs, written in the spirit of Imam al-Ghazali.
-
-You also get:
-• The whole Quran on standard mushaf pages, to read or listen to
+YOU ALSO GET
+• The whole Quran on standard mushaf pages, by surah or by juz
 • Eight reciters, with speed and repeat
+• Repeat for a single ayah, and lessons for just one ayah
+• A tajweed guide with 25 rules and examples you can hear
 • The English meaning, one tap away
-• A daily streak with rest days
+• A daily streak with rest days, and a reminder if you want one
 • A private journal and cloud save
+• Seven looks to choose from
 
 It is free, with no ads and no sign-up.
+
+The topics show you what the texts say. For a ruling on your own situation, please ask a scholar.
 
 Quran data and tajweed page fonts provided by Quran Foundation. Mushaf pages and lettering: King Fahd Complex. Arabic text: King Fahd Complex (QuranEnc). English: Saheeh International (Tanzil). Recitation: Quran Foundation and EveryAyah.
 
@@ -85,12 +95,14 @@ Quran data and tajweed page fonts provided by Quran Foundation. Mushaf pages and
 
 - App icon, 512 x 512: https://nowyouhavelanded.com/quran/icons/icon-512.png
 - Feature graphic, 1024 x 500: https://nowyouhavelanded.com/quran/store/feature-graphic.png
-- Phone screenshots, 1080 x 2160:
-  - https://nowyouhavelanded.com/quran/store/shot-5.png (a reflection question in Surah Yasin, upload this one first)
-  - https://nowyouhavelanded.com/quran/store/shot-1.png (your streak and today's portion, Night mushaf)
-  - https://nowyouhavelanded.com/quran/store/shot-2.png (recite along, Dawn)
-  - https://nowyouhavelanded.com/quran/store/shot-3.png (a quiet moment, Night mushaf)
-  - https://nowyouhavelanded.com/quran/store/shot-4.png (choose your reciter)
+- Phone screenshots, 1080 x 1920, in this order (retaken 29 Dec 2026, Zellige look):
+  - https://nowyouhavelanded.com/quran/store/shot-1.png (Home)
+  - https://nowyouhavelanded.com/quran/store/shot-2.png (a mushaf page with tajweed colours)
+  - https://nowyouhavelanded.com/quran/store/shot-3.png (Topics)
+  - https://nowyouhavelanded.com/quran/store/shot-4.png (memorizing)
+  - https://nowyouhavelanded.com/quran/store/shot-5.png (How much I know)
+  - https://nowyouhavelanded.com/quran/store/shot-6.png (a reflection question in Surah Yasin)
+  - https://nowyouhavelanded.com/quran/store/shot-7.png (the tajweed guide)
 
 Open each link on your computer, right-click the picture and choose Save image, then upload it in Play Console.
 
