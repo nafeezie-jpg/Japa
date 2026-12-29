@@ -6,6 +6,10 @@
    - plain: pages.json with the King Fahd Complex QCF V1 fonts in data/mushaf/pN.woff2 (free to use and share, never to be changed or sold). Used when tajweed is off,
      or when the colour fonts cannot be reached. */
 const JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+/* where each quarter of a hizb begins: 8 to a juz, 240 in all (quran-meta, checked against the ۞ marks in our own text; 15:49 follows the text) */
+const QTR='1:1 2:26 2:44 2:60 2:75 2:92 2:106 2:124 2:142 2:158 2:177 2:189 2:203 2:219 2:233 2:243 2:253 2:263 2:272 2:283 3:15 3:33 3:52 3:75 3:93 3:113 3:133 3:153 3:171 3:186 4:1 4:12 4:24 4:36 4:58 4:74 4:88 4:100 4:114 4:135 4:148 4:163 5:1 5:12 5:27 5:41 5:51 5:67 5:82 5:97 5:109 6:13 6:36 6:59 6:74 6:95 6:111 6:127 6:141 6:151 7:1 7:31 7:47 7:65 7:88 7:117 7:142 7:156 7:171 7:189 8:1 8:22 8:41 8:61 9:1 9:19 9:34 9:46 9:60 9:75 9:93 9:111 9:122 10:11 10:26 10:53 10:71 10:90 11:6 11:24 11:41 11:61 11:84 11:108 12:7 12:30 12:53 12:77 12:101 13:5 13:19 13:35 14:10 14:28 15:1 15:49 16:1 16:30 16:51 16:75 16:90 16:111 17:1 17:23 17:50 17:70 17:99 18:17 18:32 18:51 18:75 18:99 19:22 19:59 20:1 20:55 20:83 20:111 21:1 21:29 21:51 21:83 22:1 22:19 22:38 22:60 23:1 23:36 23:75 24:1 24:21 24:35 24:53 25:1 25:21 25:53 26:1 26:52 26:111 26:181 27:1 27:27 27:56 27:82 28:12 28:29 28:51 28:76 29:1 29:26 29:46 30:1 30:31 30:54 31:22 32:11 33:1 33:18 33:31 33:51 33:60 34:10 34:24 34:46 35:15 35:41 36:28 36:60 37:22 37:83 37:145 38:21 38:52 39:8 39:32 39:53 40:1 40:21 40:41 40:66 41:9 41:25 41:47 42:13 42:27 42:51 43:24 43:57 44:17 45:12 46:1 46:21 47:10 47:33 48:18 49:1 49:14 50:27 51:31 52:24 53:26 54:9 55:1 56:1 56:75 57:16 58:1 58:14 59:11 60:7 62:1 63:4 65:1 66:1 67:1 68:1 69:1 70:19 72:1 73:20 75:1 76:19 78:1 80:1 82:1 84:1 87:1 90:1 94:1 100:9'.split(' ');
+const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
+const juzAr=n=>(n<11?ORD[n-1]:n===20?'العشرون':n===30?'الثلاثون':(n%10===1?'الحادي':ORD[n%10-1])+(n<20?' عشر':' والعشرون'));
 const juzOf=p=>JUZ.filter(x=>x<=p).length;
 const OFTEN=[[67,1,'Al-Mulk'],[36,1,'Ya-Sin'],[18,1,'Al-Kahf'],[2,255,'Ayat al-Kursi'],[55,1,'Ar-Rahman'],[56,1,"Al-Waqi'ah"],[32,1,'As-Sajdah']];
 let PAGES=null,PG={},page=Math.min(604,Math.max(1,st.page||1)),sel=null,qPlaying=false;
@@ -64,7 +68,8 @@ function goPage(p,k){page=Math.min(604,Math.max(1,p));st.page=page;save();sel=k|
 function redrawPages(all){[...qp.children].forEach(c=>{delete c.dataset.v;if(all)c.innerHTML=''});if(reading)near()}
 
 /* ---------- one ayah: its meaning, listening, reflecting ---------- */
-async function ayahBar(){const b=$('#qbar');if(!sel||qPlaying){b.hidden=true;return}const k=sel,[s,a]=k.split(':').map(Number),d=await surah(s).catch(()=>null);if(sel!==k||qPlaying)return;
+let quiet=false;/* light the ayah without its card, which would cover the foot of the page */
+async function ayahBar(){const b=$('#qbar');if(!sel||qPlaying||quiet){b.hidden=true;return}const k=sel,[s,a]=k.split(':').map(Number),d=await surah(s).catch(()=>null);if(sel!==k||qPlaying)return;
   b.innerHTML=`<div class="qbh"><b>${esc(M(s)[1])} ${a}</b><button data-x aria-label="Close">✕</button></div><p>${d?esc(d[a-1][1]):''}</p><div class="qbb"><button class="ghost" data-lis>▶ Listen</button><button class="ghost" data-refl>♡ Reflect</button><button class="ghost" data-mem>Memorize</button></div>`;b.hidden=false}
 $('#qbar').onclick=e=>{const[s,a]=(sel||'1:1').split(':').map(Number);
   if(e.target.closest('[data-x]')){sel=null;ayahBar();paint()}
@@ -92,7 +97,7 @@ $('#qPlay').onclick=()=>{if(qPlaying){hush();ayahBar();return}const A=ayatOn(pag
 const plain=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9:\u0621-\u064a]/g,'').replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u');
 /* the tab opens on the list of surahs; choosing one opens the mushaf there. The phone's back button returns to the list. */
 window.reading=false;
-function qView(pg){reading=pg;$('#qlist').hidden=pg;if(pg){place();redrawPages()}else{hush();sel=null;ayahBar();drawCont()}}
+function qView(pg){reading=pg;$('#qlist').hidden=pg;if(pg){place();redrawPages()}else{hush();sel=null;ayahBar();drawCont();if(by==='juz')browse('juz')}}
 function openAt(p,k){const h=history.state;if(!(h&&h.pg))history.pushState({tab:'quran',pg:1,d:(h&&h.d||0)+1},'');page=p;reading=true;if($('#qpane').hidden)showTab('quran');$('#qlist').hidden=true;goPage(p,k)}
 function drawCont(){const b=$('#qcont');if(!b||!PAGES)return;b.hidden=!st.page;if(st.page)b.innerHTML=`<small>Continue</small><b>${esc(M(surahOn(page))[1])}</b><span>Page ${page}</span>`}
 const row=(go,n,a,b,c,play)=>`<li class="qr1"><button class="go1" data-go="${go}"><span class="n">${n}</span><span class="nm">${a}<small>${b}</small></span><span class="qr">${c}</span></button>${play?`<button class="pl" data-play="${play}" aria-label="Listen to ${a}">▶</button>`:''}</li>`;
@@ -100,12 +105,19 @@ function rows(q){const w=plain(q),m=/^(\d+):(\d+)$/.exec(w),n=/^\d+$/.test(w)?+w
   if(m&&+m[1]<115&&+m[1]&&+m[2]&&+m[2]<=M(+m[1])[4]){const k=+m[1]+':'+ +m[2];return row(k,+m[1],`${esc(M(+m[1])[1])} ${+m[2]}`,`Page ${PG[k]}`,esc(M(+m[1])[3]),k)}
   if(n&&n<605)h+=row('p'+n,'',`Page ${n}`,esc(M(surahOn(n))[1]),'');if(n&&n<31)h+=row('p'+JUZ[n-1],'',`Juz ${n}`,`Page ${JUZ[n-1]}`,'');
   return h+META.filter(x=>!w||x[0]===n||(!n&&(plain(x[1]).includes(w)||plain(x[2]).includes(w)||plain(x[3]).includes(w)||OFTEN.some(o=>o[0]===x[0]&&plain(o[2]).includes(w))))).map(x=>row(x[0]+':1',x[0],esc(x[1]),`${esc(x[2])} · ${x[4]} ayat`,esc(x[3]),x[0]+':1')).join('')||'<li class="hint">Nothing by that name.</li>'}
-$('#qlist').innerHTML=`<div class="qlh"><b>My Quran</b><button id="qSet" aria-label="Settings">⚙︎</button></div><button class="qcont" id="qcont" hidden></button><input class="find" type="search" placeholder="Surah, page, or 2:255" aria-label="Find a surah, page or ayah"><div class="chips">${OFTEN.map(o=>`<button data-go="${o[0]}:${o[1]}">${o[2]}</button>`).join('')}</div><ul class="list">${rows('')}</ul>`;
+$('#qlist').innerHTML=`<div class="qlh"><b>My Quran</b><button id="qSet" aria-label="Settings">⚙︎</button></div><button class="qcont" id="qcont" hidden></button><div class="qsw" role="group" aria-label="Browse by"><button data-by="surah" aria-pressed="true">Surahs</button><button data-by="juz" aria-pressed="false">Juz</button></div><input class="find" type="search" placeholder="Surah, page, or 2:255" aria-label="Find a surah, page or ayah"><div class="chips">${OFTEN.map(o=>`<button data-go="${o[0]}:${o[1]}">${o[2]}</button>`).join('')}</div><ul class="list">${rows('')}</ul>`;
+/* browse by surah, or by juz with its two hizbs and their quarters */
+let by='surah';
+const juzRows=()=>JUZ.map((p,i)=>{const n=i+1,q=QTR.slice(i*8,i*8+8),[s,a]=q[0].split(':').map(Number),me=st.page&&juzOf(page)===n;
+  return`<li class="jr${me?' me open':''}"><div class="jh"><button class="go1" data-go="p${p}"><span class="n">${n}</span><span class="nm">Juz ${n}<small>${esc(M(s)[1])}${a>1?' '+a:''}</small></span><span class="qr">${juzAr(n)}</span></button><button class="jx" aria-expanded="${!!me}" aria-label="Hizbs of juz ${n}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="hz">${q.map((k,j)=>{const h=i*2+1+(j>3),f=['','¼','½','¾'][j%4];return`<button data-go="${k}" data-q aria-label="Hizb ${h}${f&&' '+f}, page ${PG[k]}">${f||'Hizb '+h}</button>`}).join('')}</div></li>`}).join('');
+function browse(b){by=b;const j=b==='juz'&&!!PAGES;$$('.qsw button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.by===b));$('#qlist .find').hidden=$('#qlist .chips').hidden=j;$('#qlist .list').innerHTML=j?juzRows():rows($('#qlist .find').value)}
 $('#qlist').oninput=e=>{if(PAGES)$('#qlist .list').innerHTML=rows(e.target.value)};
 $('#qlist').onclick=e=>{if(e.target.closest('#qSet')){settingsSheet();return}if(!PAGES){toast('One moment, the Quran is loading.');return}
   if(e.target.closest('#qcont')){openAt(page);return}
+  const w=e.target.closest('[data-by]');if(w){browse(w.dataset.by);return}
+  const x=e.target.closest('.jx');if(x){const li=x.closest('.jr'),o=!li.classList.contains('open');$$('.jr.open').forEach(y=>{y.classList.remove('open');y.querySelector('.jx').setAttribute('aria-expanded',false)});li.classList.toggle('open',o);x.setAttribute('aria-expanded',o);return}
   const l=e.target.closest('[data-play]');if(l){const[s,a]=l.dataset.play.split(':').map(Number);openAt(PG[s+':'+a]);listen(s,a);return}
-  const b=e.target.closest('[data-go]');if(b){const g=b.dataset.go;g[0]==='p'?openAt(+g.slice(1)):openAt(PG[g],/:1$/.test(g)?null:g)}};
+  const b=e.target.closest('[data-go]');if(b){const g=b.dataset.go;quiet='q' in b.dataset;g[0]==='p'?openAt(+g.slice(1)):openAt(PG[g],/:1$/.test(g)&&!quiet?null:g);quiet=false}};
 $('#qIdx').onclick=qBack;
 $('#qTr').onclick=()=>{st.tr=!st.tr;save();$('#qTr').setAttribute('aria-pressed',!!st.tr);redrawPages()};
 $('#qAud').onclick=()=>audioSheet();
@@ -116,12 +128,9 @@ window.drawHub=()=>{if($('#hpane').hidden)return;
   const s=liveStreak(),c=curMem(),k=c?known(c):0;$('#hStr').hidden=!s;$('#hStr').textContent='🔥 '+s;$('#hStr').setAttribute('aria-label',s+' day streak');
   $('#hmN').textContent=c?M(c)[1]+(k?`, from ayah ${k+1}`:''):'';$('#hmB').textContent=k?'Continue':'Begin';$('[data-h=begin]').disabled=!c;
   const j=!!jamKey(),jb=$('[data-h=jamila]');jb.hidden=!j&&!palmLit();$('#hjN').textContent=j?'Jamila':'My palm'};
-function juzSheet(){const sh=document.createElement('div');sh.className='sheet';
-  sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Juz</h3><button class="go" data-ok style="padding:8px 16px;min-height:0">Done</button></div><div class="juzg">${JUZ.map((p,i)=>`<button data-j="${p}" aria-label="Juz ${i+1}">${i+1}</button>`).join('')}</div></div>`;
-  document.body.append(sh);sh.onclick=e=>{const b=e.target.closest('[data-j]');if(b){sh.remove();openAt(+b.dataset.j)}else if(e.target===sh||e.target.closest('[data-ok]'))sh.remove()}}
 $('#hpane').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=b.dataset.h;if(window.track)track('home-'+h);
   if(/cont|juz|listen/.test(h)&&!PAGES){toast('One moment, the Quran is loading.');return}
-  ({cont:()=>openAt(page),surahs:()=>goTab('quran'),juz:juzSheet,listen:()=>{openAt(page);$('#qPlay').click()},
+  ({cont:()=>openAt(page),surahs:()=>{browse('surah');goTab('quran');$('#qlist').scrollTop=0},juz:()=>{browse('juz');goTab('quran');$('#qlist').scrollTop=0},listen:()=>{openAt(page);$('#qPlay').click()},
     mem:()=>goTab('mem'),begin:()=>$('#mGo').click(),review:()=>{memOpen=true;drawHome();goTab('mem');$('#tMem').scrollIntoView({block:'start'})},mine:surahSheet,
     refl:()=>$('#myRef').click(),jamila:()=>goTab('jamila'),set:settingsSheet})[h]()};
 drawHub();
