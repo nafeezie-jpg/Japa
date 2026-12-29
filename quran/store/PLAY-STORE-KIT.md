@@ -64,7 +64,7 @@ SEE HOW MUCH YOU KNOW
 The app shows how much of the Quran you have memorized as a percentage. It does the same for each juz and each surah, so you can see how far you have come.
 
 REFLECT ON IT
-The reflections follow the themes of each surah, so you come away knowing what it talks about. I do not know the full meaning of Suratul Mutaffifin yet, but I know it is the surah where Allah speaks of those who give people less than they deserve. Just knowing the Quran by its themes is a great achievement too.
+The reflections follow the themes of each surah, so you come away knowing what it talks about. You may not know the full meaning of Suratul Mutaffifin yet, but you will know it is the surah where Allah speaks of those who give people less than they are due. Just knowing the Quran by its themes is a great achievement.
 
 When you finish a passage, the app asks you one question about it. In Surah Yasin, for example, it asks: "He revives the dead earth and brings grain from it. What in you have you called dead that He has not?"
 
