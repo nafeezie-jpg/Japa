@@ -450,13 +450,13 @@ async function shareImage(C,m,d,text){
       f('600 52px Fraunces, serif','#0b2a26');y=w(C.t,y,220,62)+18*z;
       x.direction='rtl';f('64px Amiri, serif','#0b2a26');y=w(C.ar,y+(WQ.test(C.ar)?66:40)*z,220,WQ.test(C.ar)?128:104);x.direction='ltr';
       f('26px Rubik, sans-serif','#5d6b65');y=w(srcOf(C),y,260,36)+30*z;
-      f('italic 38px Fraunces, serif','#2a3b35');y=w('"'+C.en+'"',y,240,52)+4*z;
-      /* today's action, in its own band as on the page */
+      f('italic 38px Fraunces, serif','#2a3b35');y=w('"'+C.en+'"',y,240,52)+24*z;
+      f('600 34px Fraunces, serif','#5a420c');y=w(C.dua+' Ameen.',y,240,46)-8*z;
+      /* today's action, in its own band, last, so it is what people carry away */
       f('500 34px Rubik, sans-serif','#0d5a46');const n=wrap(x,C.do,0,0,W-300,46*z,false),t=y;
       if(draw){x.fillStyle='#f4e7c3';x.beginPath();x.roundRect(110,t,W-220,n+86*z,26);x.fill()}
       f('600 25px Rubik, sans-serif','#8a5f0c');w('Try this today',t+46*z,300,0);
-      f('500 34px Rubik, sans-serif','#0d5a46');w(C.do,t+92*z,300,46);y=t+n+(86+66)*z;
-      f('600 34px Fraunces, serif','#5a420c');y=w(C.dua+' Ameen.',y,240,46);
+      f('500 34px Rubik, sans-serif','#0d5a46');w(C.do,t+92*z,300,46);y=t+n+86*z;
       return y;
     };
     let h=body(0,false);while(h>Hh-370&&z>.6){z-=.02;h=body(0,false)}
