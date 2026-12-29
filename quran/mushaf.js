@@ -52,11 +52,12 @@ async function fill(p){const el=qp.children[p-1],v=`${!!st.tr} ${colour}`;if(!el
       el.innerHTML=top+`<div class="mls${PAGES[p-1].length<15?' few':''}" style="font-family:${fam(p)}">${PAGES[p-1].map(l=>lineHtml(l,p)).join('')}</div>`+num;fit(el)}
     paint()
   }catch(e){if(c&&!st.tr){if(colour)noColour();return}delete el.dataset.v;el.innerHTML='<div class="mw">This page needs the internet the first time.<br><button class="ghost" data-again>Try again</button></div>'}}
-/* one letter size for the whole page, so the longest line fills the width; short closing lines sit in the middle, as in print */
+/* one letter size for the whole page, so the longest line fills the width. Every line runs edge to edge, as in print:
+   measured on all 604 pages of the plain edition, only a few closing lines on pages 602 to 604 are short there, and those sit in the middle */
 function fit(el){const box=el.querySelector('.mls');if(!box)return;const W=box.clientWidth,L=[...box.querySelectorAll('.ml')];if(!W||!L.length)return;
-  box.style.fontSize='20px';const need=L.map(l=>[...l.querySelectorAll('i')].reduce((t,i)=>t+i.getBoundingClientRect().width,0)+(l.querySelectorAll('i').length-1)*1.5),mx=Math.max(...need);
+  box.style.fontSize='20px';const need=L.map(l=>[...l.querySelectorAll('i')].reduce((t,i)=>t+i.getBoundingClientRect().width,0)+(l.querySelectorAll('i').length-1)*2),mx=Math.max(...need);
   const few=box.classList.contains('few'),fs=Math.min(20*W/mx*(few?.8:1),box.clientHeight/(few?8:15)/1.6>21?box.clientHeight/(few?8:15)/1.6:99,40);
-  box.style.fontSize=fs+'px';L.forEach((l,i)=>l.classList.toggle('mid',few||l.classList.contains('mb')||need[i]<mx*.82))}
+  box.style.fontSize=fs+'px';const pn=+box.style.fontFamily.replace(/\D/g,''),short=pn>601?.75:.5;L.forEach((l,i)=>l.classList.toggle('mid',few||l.classList.contains('mb')||need[i]<mx*short))}
 function paint(){$$('#qpages .on').forEach(x=>x.classList.remove('on'));if(sel)$$(`#qpages [data-k="${sel}"]`).forEach(x=>x.classList.add('on'))}
 function near(){for(let i=page-1;i<=page+1;i++)if(i>0&&i<605)fill(i);
   [...qp.children].forEach((c,i)=>{if(c.dataset.v&&Math.abs(i+1-page)>3){c.innerHTML='';delete c.dataset.v}});dropFonts();if(page<603&&!st.tr)font(page+2).catch(()=>{});
