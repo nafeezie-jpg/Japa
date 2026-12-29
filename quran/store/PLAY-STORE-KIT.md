@@ -20,7 +20,7 @@ Everything the Play Store asks for is ready. Do these steps on a computer, in or
    - App version: **1.0.0**, version code **1**
    - Host: **nowyouhavelanded.com**
    - Start URL: **/quran/?source=app**
-   - Theme color: **#0b2a26**, background color: **#fbf6ea**
+   - Theme color: **#153e8f**, background color: **#f3f7fd**
    - Signing key: **Create new** (fill in your name; choose a password and write it down)
 5. Click **Download**. You get a zip file.
 
