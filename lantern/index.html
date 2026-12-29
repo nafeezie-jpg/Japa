@@ -98,7 +98,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .inq.t-c{--sky:linear-gradient(180deg,#e2d5bd 0%,#ece2d1 55%,#f3ece0 100%);--skyink:#1f2340;--skysoft:#5d594f;--skyacc:#a34731;--moon:#b5543a;
  --card:#fbf7ef;--cardink:#1f2340;--cardsoft:#6e6a5f;--cardb:1px solid #cdbd9f;--bub:#fbf7ef;--chip:#e9dfcd;--btn:#1f2340;--btnink:#f3ece0;--act:#b5543a;--actink:#fff;--title:"Cormorant Garamond",Georgia,serif;--r:8px;--box:#f2e6d6;--boxink:#1f2340;--cardacc:#a34731;
  --paper:#f3ece0;--ink:#1f2340;--soft:#6e6a5f;--line:#d9ccb5}
-/* d Maghrib (the default), e Kiswah, f Zellige, g Pomegranate */
+/* d Maghrib, e Kiswah, f Zellige (the default), g Pomegranate */
 .inq.t-d{--sky:linear-gradient(180deg,#1f1a45 0%,#5b2f63 42%,#8f4353 70%,#241a3f 96%);--skyink:#fdf1e6;--skysoft:#e6d3e0;--skyacc:#ffc79c;--moon:#ffd9a8;--card:#fff5ea;--cardink:#2a1d3d;--cardsoft:#74627a;--cardb:6px double #d99a6a;--bub:#33275a;--btn:#ffb27a;--btnink:#2b1530;--act:#ffb27a;--actink:#2b1530;--box:#ffe5cf;--boxink:#5c2a4a;--cardacc:#7a2a55;--paper:#241a3f;--ink:#fdf1e6;--soft:#c9bad8}
 .inq.t-e{--sky:radial-gradient(120% 90% at 50% 0%,#3a2f18 0%,#1d180f 45%,#0e0d0f 100%);--skyink:#f7eeda;--skysoft:#d8cdb4;--skyacc:#e9c981;--moon:#f0d492;--card:#fbf4e2;--cardink:#1c1a17;--cardsoft:#6e6656;--cardb:6px double #b9914a;--bub:#1a181c;--btn:#dcb563;--btnink:#1b1408;--act:#dcb563;--actink:#1b1408;--box:#f3e4bf;--boxink:#4f3a0c;--cardacc:#6b4e12;--paper:#0e0d0f;--ink:#f7eeda;--soft:#b0a793;--line:#d9b25f3d}
 .inq.t-f{--sky:linear-gradient(180deg,#cfe2f7 0%,#e8f1fb 55%,#f3f7fb 100%);--skyink:#14264d;--skysoft:#465a7e;--skyacc:#1a4a9c;--moon:#d59a2b;--card:#fff;--cardink:#14264d;--cardsoft:#5b6b87;--cardb:1px solid #d7e1ee;--bub:#fff;--chip:#e3ecf6;--btn:#1d55b5;--btnink:#fff;--act:#1d55b5;--actink:#fff;--box:#e6f0fc;--boxink:#17396f;--cardacc:#1a4a9c;--paper:#f3f7fb;--ink:#14264d;--soft:#5b6b87;--line:#d7e1ee}
@@ -124,7 +124,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .inq.t-c .do,.inq.t-c .dua,.inq.t-c .chip,.inq.t-c .lamp,.inq.t-c .ameen,.inq.t-c button{border-radius:8px}
 </style>
 <script>if(/[?&]in=quran/.test(location.search)){const h=document.documentElement;h.classList.add('inq');
-  const look=()=>{let t='d';try{t=(JSON.parse(localStorage.getItem('quran.v1'))||{}).theme}catch(e){}h.classList.remove(...'abcdefg'.split('').map(x=>'t-'+x));h.classList.add('t-'+(/^[a-g]$/.test(t)?t:'d'))};
+  const look=()=>{let t='f';try{t=(JSON.parse(localStorage.getItem('quran.v1'))||{}).theme}catch(e){}h.classList.remove(...'abcdefg'.split('').map(x=>'t-'+x));h.classList.add('t-'+(/^[a-g]$/.test(t)?t:'f'))};
   look();addEventListener('storage',e=>{if(e.key==='quran.v1')look()});/* changes at once when the look is changed in Settings */
   document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Cormorant+Garamond:wght@700&family=DM+Sans:wght@400;500;700&display=swap">')}</script>
 <header class="sky">
