@@ -69,12 +69,18 @@ function redrawPages(all){[...qp.children].forEach(c=>{delete c.dataset.v;if(all
 /* ---------- one ayah: its meaning, listening, reflecting ---------- */
 let quiet=false;/* light the ayah without its card, which would cover the foot of the page */
 async function ayahBar(){const b=$('#qbar');if(!sel||qPlaying||quiet){b.hidden=true;return}const k=sel,[s,a]=k.split(':').map(Number),d=await surah(s).catch(()=>null);if(sel!==k||qPlaying)return;
-  b.innerHTML=`<div class="qbh"><b>${esc(M(s)[1])} ${a}</b><button data-x aria-label="Close">✕</button></div><p>${d?esc(d[a-1][1]):''}</p><div class="qbb"><button class="ghost" data-lis>▶ Listen</button><button class="ghost" data-refl>♡ Reflect</button><button class="ghost" data-mem>Memorize</button></div>`;b.hidden=false}
+  b.innerHTML=`<div class="qbh"><b>${esc(M(s)[1])} ${a}</b><button data-x aria-label="Close">✕</button></div><p>${d?esc(d[a-1][1]):''}</p><div class="qbb"><button class="ghost" data-lis><i>▶</i>Listen</button><button class="ghost" data-loop><i>🔁</i>Repeat</button><button class="ghost" data-refl><i>♡</i>Reflect</button><button class="ghost" data-mem><i>🤍</i>Memorize</button></div>`;b.hidden=false;clearOf(b)}
+/* the card moves to the top when it would cover the ayah it is about */
+function clearOf(b){b.classList.remove('up');const w=$$(`#qpages [data-k="${sel}"]`),r=b.getBoundingClientRect();if(!w.length)return;const y1=w[w.length-1].getBoundingClientRect().bottom,y0=w[0].getBoundingClientRect().top,top=qp.getBoundingClientRect().top;if(y1>r.top&&y0-top>r.height+14){b.classList.add('up');b.style.setProperty('--qtop',qp.offsetTop+8+'px')}}
 $('#qbar').onclick=e=>{const[s,a]=(sel||'1:1').split(':').map(Number);
   if(e.target.closest('[data-x]')){sel=null;ayahBar();paint()}
+  if(e.target.closest('[data-stop]')){hush();ayahBar();return}
+  if(e.target.closest('[data-loop]')){loopAyah(s,a);return}
+  if(e.target.closest('[data-one]')){sel=null;ayahBar();paint();oneLesson(s,a).catch(()=>toast('Could not load the lesson. Check your connection.'));return}
   if(e.target.closest('[data-lis]'))listen(s,a);
   if(e.target.closest('[data-refl]'))reflectOn(s,a);
-  if(e.target.closest('[data-mem]')){if(full(s)){toast(`You already carry ${M(s)[1]}.`);return}st.cur=s;save();drawHome();goTab('mem');toast(`${M(s)[1]} is your next portion.`)}};
+  if(e.target.closest('[data-mem]')){$('#qbar .qbb').innerHTML=`<button class="ghost" data-one>Just this ayah</button>${full(s)?'':`<button class="ghost" data-sur>${esc(M(s)[1])} from ayah ${known(s)+1}</button>`}`;return}
+  if(e.target.closest('[data-sur]')){st.cur=s;save();drawHome();goTab('mem');toast(`${M(s)[1]} is your next portion.`)}};
 async function reflectOn(s,a){await themesP;await tjWait(s);const d=await surah(s).catch(()=>null);const g=themeAt(s,a),sh=document.createElement('div');sh.className='sheet';
   const draw=()=>{const R=(st.reflections||[]).filter(r=>r.s===s&&(r.b||r.a)>=g[0]&&r.a<=g[1]);
     sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="ref" style="margin:0">${esc(M(s)[1])} · ${g[1]>g[0]?`ayat ${g[0]} to ${g[1]}`:`ayah ${g[0]}`}</div><button class="go" data-ok style="padding:8px 16px;min-height:0">Done</button></div>
@@ -89,8 +95,13 @@ function listen(s,a){qPlaying=true;sel=s+':'+a;$('#qPlay').textContent='⏸';$('
   const it=[];for(let i=a;i<=M(s)[4];i++)it.push({s,a:i});surahAudio(s).catch(()=>{});
   playList(it,i=>{if(!qPlaying)return;sel=s+':'+it[i].a;const p=PG[sel];if(p!==page){if(p===page+1&&i)showedUp();page=p;st.page=p;save();place(true);near()}paint();if(st.tr){const e=$(`#qpages [data-k="${sel}"]`);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}},
     ok=>{if(!qPlaying)return;if(ok&&s<114)return listen(s+1,1);hush();if(!ok)toast('The recitation could not play. Check your connection.')})}
-function hush(){if(!qPlaying)return;qPlaying=false;stopList();$('#qPlay').textContent='▶';$('#qPlay').setAttribute('aria-label','Play from here')}
-$('#qPlay').onclick=()=>{if(qPlaying){hush();ayahBar();return}const A=ayatOn(page),c=sel&&PG[sel]===page?sel.split(':').map(Number):A[0];listen(c[0],c[1])};
+/* one ayah, again and again, until the reader touches the page or presses Stop. The Bismillah is read only before the first round. */
+let looping=0;
+function loopAyah(s,a){hush();qPlaying=true;looping=1;sel=s+':'+a;paint();$('#qPlay').textContent='⏸';$('#qPlay').setAttribute('aria-label','Pause');surahAudio(s).catch(()=>{});
+  const b=$('#qbar'),me=sel,on=()=>qPlaying&&looping&&sel===me;b.innerHTML=`<div class="qlo"><span>🔁 <b>${esc(M(s)[1])} ${a}</b> <small id="qln"></small></span><button class="go" data-stop>Stop</button></div>`;b.hidden=false;clearOf(b);
+  const go=n=>{looping=n;$('#qln').textContent=n>1?`${n} times`:'';playList([{s,a}],()=>{},ok=>{if(!on())return;if(ok)return go(n+1);hush();ayahBar();toast('The recitation could not play. Check your connection.')},false,n>1)};go(1)}
+function hush(){if(!qPlaying)return;qPlaying=false;if(looping){looping=0;$('#qbar').hidden=true}stopList();$('#qPlay').textContent='▶';$('#qPlay').setAttribute('aria-label','Play from here')}
+$('#qPlay').onclick=()=>{if(qPlaying){hush();ayahBar();return}$('#qbar').hidden=true;const A=ayatOn(page),c=sel&&PG[sel]===page?sel.split(':').map(Number):A[0];listen(c[0],c[1])};
 
 /* ---------- finding a place ---------- */
 const plain=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9:\u0621-\u064a]/g,'').replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u');
@@ -163,7 +174,7 @@ async function lessonPage(s){
   const box=$('#lpp'),turn=(p,smooth)=>{s.pg=p;box.scrollTo({left:-(p-p0)*box.clientWidth,behavior:smooth?'smooth':'instant'});around(p)};
   const say=t=>{const x=$('#lps');if(x)x.textContent=t};
   const rest=()=>say(test?'Recite it from memory':s.review?'Recite along from memory':s.open?(st.tapped?'':'Stop wherever you like'):'');
-  const paintL=()=>{$('#lpt').textContent=s.open?M(n)[1]+(first>1?` from ${first}`:''):`${M(n)[1]} ${first}${end()>first?' to '+end():''}`;box.classList.toggle('blur',hide);
+  const paintL=()=>{$('#lpt').textContent=s.open?M(n)[1]+(first>1?` from ${first}`:''):`${M(n)[1]} ${first}${end()>first?' to '+end():''}`;box.classList.toggle('blur',hide);box.classList.toggle('solo',!!s.solo);
     const to=s.open?(s.reach||0):end();
     box.querySelectorAll('i[data-k]').forEach(i=>{const[a,b]=i.dataset.k.split(':').map(Number);i.classList.toggle('td',a===n&&b>=first&&b<=end());i.classList.toggle('rec',!test&&!s.review&&a===n&&b>=first&&b<=to)})};
   const mark=a=>{box.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));s.lit=a||0;if(a)box.querySelectorAll(`[data-k="${n}:${a}"]`).forEach(x=>x.classList.add('on'))};
@@ -179,17 +190,22 @@ async function lessonPage(s){
   const hold=()=>{halt();pk=0;idle();mark(s.res);say(`Paused at ayah ${s.res}`)};
   /* the reader stops: this makes the portion */
   const stop=x=>{halt();s.stopAt(x);s.open=false;s.res=0;s.reach=x;round++;s.round=round;if(round<R){sfx.right();s.pg=PG[n+':'+first];render()}else nextStep()};
+  /* repeat the tapped ayah until stopped; it does not count as a round and the reader's place is kept */
+  let loop=0,kept=0;const RP=()=>`<button class="ghost rp" id="rp" aria-label="Repeat ayah ${pk}">🔁 ${pk}</button>`;
+  const unloop=()=>{if(!loop)return;pk=loop;loop=0;stopList();playing=false;portionPlaying=false;s.res=kept;mark(s.res||0);idle()};
+  const loopL=()=>{const x=pk;kept=s.res||0;loop=x;playing=true;portionPlaying=true;mark(x);foot('<button class="go" id="pz">⏹ Stop repeating</button>');$('#pz').onclick=unloop;
+    const go1=k=>{say(`Repeating ayah ${x}${k>1?` · ${k} times`:''}`);playList([{s:n,a:x}],()=>{},ok=>{if(!here()||loop!==x)return;if(ok)return go1(k+1);unloop();say('The recitation could not play. Check your connection.')},false,k>1)};go1(1)};
   const dots=()=>$$('#rounds i').forEach((x,i)=>x.classList.toggle('on',i<round));
   const idle=()=>{dots();rest();
     if(test){foot(hide?'<button class="go" id="c">Reveal and check</button>':'<div class="lrow"><button class="go red" id="no">Still shaky</button><button class="go green" id="yes">I got it</button></div>');
       if(hide)$('#c').onclick=()=>{hide=false;paintL();idle();say('How did it go?')};
       else{$('#yes').onclick=()=>{sfx.right();nextStep()};$('#no').onclick=()=>{L.mistakes++;toast('No problem. Tomorrow starts with it again.');L.shaky=1;nextStep()}}return}
     if(s.open){const x=pk||((s.reach||0)>=first?s.reach:0);if(pk)mark(pk);
-      foot(`<div class="lrow"><button class="go" id="pr">▶ ${s.res?'Continue':'Play and recite along'}</button>${x?`<button class="go green" id="stp">Stop at ayah ${x}</button>`:''}</div>`);
-      $('#pr').onclick=go;if(x)$('#stp').onclick=()=>stop(x);return}
+      foot(`<div class="lrow"><button class="go" id="pr">▶ ${s.res?'Continue':pk?'Play':'Play and recite along'}</button>${pk?RP():''}${x?`<button class="go green" id="stp">Stop at ayah ${x}</button>`:''}</div>`);
+      $('#pr').onclick=go;if(pk)$('#rp').onclick=loopL;if(x)$('#stp').onclick=()=>stop(x);return}
     if(pk&&pk!==end()){mark(pk);const longer=pk>end();
-      foot(`<div class="lrow"><button class="go" id="pr">▶ ${s.res?'Continue':round>=R?'Again':`Round ${round+1} of ${R}`}</button><button class="go green" id="set">${longer?'Go on to':'Stop at'} ayah ${pk}</button></div>`);
-      $('#pr').onclick=go;$('#set').onclick=()=>{const was=end(),x=pk;halt();pk=0;s.stopAt(x);if(s.res>x)s.res=0;
+      foot(`<div class="lrow"><button class="go" id="pr">▶ ${s.res?'Continue':round>=R?'Again':`Round ${round+1} of ${R}`}</button>${RP()}<button class="go green" id="set">${longer?'Go on to':'Stop at'} ayah ${pk}</button></div>`);
+      $('#pr').onclick=go;$('#rp').onclick=loopL;$('#set').onclick=()=>{const was=end(),x=pk;halt();pk=0;s.stopAt(x);if(s.res>x)s.res=0;
         if(longer){if(round>=R){s.round=R-1;s.res=was+1}s.pg=PG[n+':'+x];render()}else nextStep()};return}
     if(round>=R){say('Mashallah!');foot(s.review?'<button class="go green" id="fin">Finish</button>':'<div class="lrow"><button class="ghost" id="pr">▶ Again</button><button class="ghost" id="tst">Test me</button><button class="go green" id="fin">Finish</button></div>','ok');
       if($('#tst'))$('#tst').onclick=()=>{halt();L.steps.splice(L.i+1,0,{type:'reciteAll',s:n,ayat:s.ayat});L.total++;nextStep()}}
@@ -206,7 +222,7 @@ async function lessonPage(s){
       else{say('The recitation could not play. Recite it yourself.');foot('<button class="go" id="pr">I recited it</button>');$('#pr').onclick=count}})};
   if($('#lpe'))$('#lpe').onclick=()=>{if(s.review){hide=!hide;paintL();return}halt();st.memList=true;save();render()};
   box.onclick=e=>{if(e.target.closest('[data-again]')){[...box.children].forEach(c=>{if(!c.dataset.ok)c.innerHTML=''});around(s.pg);return}
-    if(playing){hold();return}const i=e.target.closest('i[data-k]');if(!i||!s.stopAt)return;const[a,b]=i.dataset.k.split(':').map(Number);if(a!==n||b<first)return;
+    if(loop){unloop();return}if(playing){hold();return}const i=e.target.closest('i[data-k]');if(!i||!s.stopAt)return;const[a,b]=i.dataset.k.split(':').map(Number);if(a!==n||b<first)return;
     st.tapped=1;save();pk=pk===b?0:b;mark(s.res||0);idle()};
   let sc;box.onscroll=()=>{clearTimeout(sc);sc=setTimeout(()=>{if(here()&&box.clientWidth){s.pg=p0+Math.round(-box.scrollLeft/box.clientWidth);around(s.pg)}},120)};
   surahAudio(n).catch(()=>{});paintL();idle();const start=s.pg||PG[n+':'+first];

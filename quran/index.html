@@ -122,7 +122,7 @@ body.tabbed{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.tabbed 
 .mv{padding:6px 8px;cursor:pointer;direction:ltr}.mv .ayah{direction:rtl;text-align:right;font-size:25px;margin:0;color:var(--pageink)}.mv p{margin:0 0 6px;font:400 18px/1.4 "EB Garamond",Georgia,serif}.mv .an{color:#b9822a}
 .qbar{position:absolute;left:10px;right:10px;bottom:10px;max-width:600px;margin:0 auto;background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:10px 14px 14px;box-shadow:0 10px 30px #0005;max-height:50%;overflow:auto}.qbar[hidden]{display:none}
 .qbh{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--acc)}.qbh button{border:0;background:none;color:var(--soft);min-width:44px;min-height:40px;margin-right:-12px}
-.qbar p{margin:0 0 12px;font:400 19px/1.4 "EB Garamond",Georgia,serif}.qbb{display:flex;gap:8px}.qbb .ghost{flex:1;padding:11px 6px}
+.qbar p{max-height:112px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 0 12px;font:400 19px/1.4 "EB Garamond",Georgia,serif}.qbb{display:flex;gap:8px}.qbb .ghost{flex:1;padding:11px 6px}.qbb i{display:block;font-style:normal;font-size:19px;line-height:1.3}.qbb .ghost:has(i){padding:7px 2px 8px;font-size:13.5px}.solo .rec{background:var(--hl);opacity:1}.qbar.up{bottom:auto;top:var(--qtop,70px)}.qlo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px}.qlo small{color:var(--soft);white-space:nowrap}.qlo .go{padding:9px 20px;min-height:44px}.lrow .rp{flex:0 0 auto!important;padding-inline:12px;white-space:nowrap}
 .lt #lau{font-size:19px}
 .find{width:100%;font:inherit;font-size:16px;padding:0 14px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);margin:6px 0 4px}
 .pbar{height:6px;background:var(--track);border-radius:3px;overflow:hidden;margin:10px 0 4px}
@@ -696,8 +696,9 @@ function drawHome(){$('#hac').innerHTML=audioControls();
     $('#rNext').innerHTML=i<LESSONS.length?`Lesson ${i+1}<small>${esc(segTxt(LESSONS[i]))}</small>`:'You have read the whole Quran.';
     $('#rGo').disabled=i>=LESSONS.length;}
   let a=0,sur=0;for(let n=1;n<=114;n++){a+=Math.min(known(n),M(n)[4]);if(full(n))sur++}
+  const ones=oneList().length;a+=ones;
   $('#mBar').style.width=(a/6236*100)+'%';
-  $('#tMemN').textContent=sur;$('#tMem').setAttribute('aria-expanded',memOpen);
+  $('#tMemN').textContent=sur+ones;$('#tMem').setAttribute('aria-expanded',memOpen);
   $('#mSub').innerHTML=`${memOpen?memListHtml():''}<div class="subnote">${a.toLocaleString()} of 6,236 ayat in your heart</div>`;
   const c=curMem();
   if(c){const k=known(c);$('#mNext').innerHTML=`<span class="qr">${esc(M(c)[3])}</span>${esc(M(c)[1])}<small>${k?`From ayah ${k+1} of ${M(c)[4]}`:`${M(c)[4]} ayat`}</small>`;$('#mGo').textContent=lessonsOn(t)?'One more lesson':'Begin';$('#mGo').disabled=false;}
@@ -737,6 +738,12 @@ async function memLesson(){
   steps[0].stopAt=x=>{b=x;ayat.length=0;for(let a=k+1;a<=b;a++)ayat.push({a,ar:d[a-1][0],en:d[a-1][1]});steps[1].more=moreOf()};
   start('mem',steps,M(n)[1],()=>{const r=st.mem[n]=st.mem[n]||{k:0,r:null,p:0};if(!L.shaky)r.k=Math.max(r.k,b);r.r=today();if(full(n)){st._finished=n;st.cur=null}});
 }
+/* one ayah on its own, from anywhere in the Quran. st.one['2:255']={r:day}; an ayah the reader's surah already covers is not kept twice. */
+const oneList=()=>Object.keys(st.one||{}).map(k=>k.split(':').map(Number)).filter(([s,a])=>a>known(s)).sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
+async function oneLesson(n,a,review){await pagesReady();await endsP;await themesP;await tjWait(n);const d=await surah(n),at=i=>({a:i,ar:d[i-1][0],en:d[i-1][1]});
+  const steps=[review?{type:'portion',s:n,ayat:[at(a)],join:null,rounds:1,review:true}:{type:'portion',s:n,ayat:[at(a)],join:null,solo:true}],g=THEMES&&themeAt(n,a);
+  if(g){const w=[];for(let i=g[0];i<=g[1];i++)w.push(at(i));steps.push({type:'pause',s:n,ayat:w,more:[]})}
+  start('one',steps,M(n)[1],()=>{if(!L.shaky){const o=st.one=st.one||{},k=n+':'+a;o[k]={r:today()};if(!review)L.one=`${M(n)[1]} ${a}`}});L.again=()=>oneLesson(n,a,review)}
 async function reviewLesson(n,fa,fb){/* fa/fb: a chosen range; otherwise the next chunk of the rotation */
   await pagesReady();await endsP;await themesP;await tjWait(n);const d=await surah(n),r=st.mem[n],k=known(n),size=M(n)[7]>=29?20:7;let a=(r.p||0)+1;if(a>k)a=1;let b=snapEnd(n,a-1,size,k);if(k-b<=2||toTheEnd(n,a-1))b=k;if(fa){a=fa;b=Math.min(fb,k)}
   const ayat=[];for(let i=a;i<=b;i++)ayat.push({a:i,ar:d[i-1][0],en:d[i-1][1]});
@@ -850,15 +857,15 @@ function finish(){
   const first=bumpStreak(),t=today();st.days[t]=lessonsOn(t)+1;st.lessonsDone++;L.onDone();
   const fin=st._finished,shield=st._newShield;delete st._finished;delete st._newShield;save();
   $('#lbar').style.width='100%';sfx.win();
-  const title=fin?`You memorized ${esc(M(fin)[1])}!`:first?`${st.streak} day streak!`:pick(['Mashallah!','Beautifully done.','One more step closer.']);
+  const one=L.one,again=L.again,title=one?`You memorized ${esc(one)}!`:fin?`You memorized ${esc(M(fin)[1])}!`:first?`${st.streak} day streak!`:pick(['Mashallah!','Beautifully done.','One more step closer.']);
   $('#lb').innerHTML=`<div class="win"><div class="big">${fin?'🌟':first?'🔥':'✨'}</div><h2>${title}</h2>
-   <p>${fin?'A whole surah, carried in your heart for life.':first?(st.streak===1?'Your streak starts today. See you tomorrow, in sha Allah.':'You showed up again. That is how the whole Quran gets done.'):st.days[t]===1?'That is how the whole Quran gets done.':'Extra lessons bring the finish line closer.'}</p>
+   <p>${one?'One ayah, carried in your heart. You will find it under Memorized.':fin?'A whole surah, carried in your heart for life.':first?(st.streak===1?'Your streak starts today. See you tomorrow, in sha Allah.':'You showed up again. That is how the whole Quran gets done.'):st.days[t]===1?'That is how the whole Quran gets done.':'Extra lessons bring the finish line closer.'}</p>
    ${shield?'<p><b>🛡 You earned a rest day.</b> If you miss a day, it keeps your streak safe.</p>':''}
    <div class="stats"><div><b>🔥 ${st.streak}</b>day streak</div><div><b>${st.days[t]}</b>today</div><div><b>${Math.max(0,Math.round(100*(1-L.mistakes/L.total)))}%</b>accuracy</div></div></div>`;
-  foot(`<div style="display:flex;gap:10px"><button class="go soft" id="more" style="flex:1">One more</button><button class="go green" id="c" style="flex:1">Done for today</button></div>`);
+  foot(`<div style="display:flex;gap:10px"><button class="go soft" id="more" style="flex:1">${again?'Again':'One more'}</button><button class="go green" id="c" style="flex:1">Done for today</button></div>`);
   markRead();
   setTimeout(()=>sparks(innerWidth/2,innerHeight/3,first?'🔥':'🌟'),150);
-  const kind=L.kind;$('#c').onclick=close;$('#more').onclick=()=>{close();(kind==='rev'?(reviewPick()?reviewLesson(reviewPick()):memLesson()):memLesson())};
+  const kind=L.kind;$('#c').onclick=close;$('#more').onclick=()=>{close();if(again){again();return}(kind==='rev'?(reviewPick()?reviewLesson(reviewPick()):memLesson()):memLesson())};
 }
 
 /* ---------- my surahs ---------- */
@@ -1005,11 +1012,13 @@ function settingsSheet(){
 }
 let memOpen=false;
 function memListHtml(){const list=Array.from({length:114},(_,i)=>i+1).filter(n=>known(n)>0);const cnt=n=>(st.reflections||[]).filter(r=>r.s===n).length;
-  if(!list.length)return '<p class="hint" style="margin:6px 0">Nothing here yet. Your surahs show up once you start memorizing them, or when you mark the ones you already know in My surahs.</p>';
-  return `<ul class="list mlist">${list.map(n=>{const x=M(n),k=known(n),c=cnt(n);return `<li class="s"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${k>=x[4]?'All '+x[4]+' ayat':'1 to '+k+' of '+x[4]}${c?' · 🤍 '+c:''}</small></span><button class="mini-b" data-read="${n}">Read &amp; reflect</button><button class="mini-b" data-revh="${n}">Review</button></li>`}).join('')}</ul>`}
+  const ones=oneList();if(!list.length&&!ones.length)return '<p class="hint" style="margin:6px 0">Nothing here yet. Your surahs show up once you start memorizing them, or when you mark the ones you already know in My surahs.</p>';
+  return `<ul class="list mlist">${list.map(n=>{const x=M(n),k=known(n),c=cnt(n);return `<li class="s"><span class="n">${n}</span><span class="nm">${esc(x[1])}<small>${k>=x[4]?'All '+x[4]+' ayat':'1 to '+k+' of '+x[4]}${c?' · 🤍 '+c:''}</small></span><button class="mini-b" data-read="${n}">Read &amp; reflect</button><button class="mini-b" data-revh="${n}">Review</button></li>`}).join('')}${ones.map(([s,a])=>`<li class="s"><span class="n">${s}</span><span class="nm">${esc(M(s)[1])} ${a}<small>One ayah</small></span><button class="mini-b" data-oned="${s}:${a}" aria-label="Remove ${esc(M(s)[1])} ${a}">Remove</button><button class="mini-b" data-onev="${s}:${a}">Review</button></li>`).join('')}</ul>`}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-tiles]')){memOpen=!memOpen;drawHome();return}
   const r=e.target.closest('[data-read]');if(r){memRead(+r.dataset.read);return}
+  const o=e.target.closest('[data-onev]');if(o){const[s,a]=o.dataset.onev.split(':').map(Number);oneLesson(s,a,true).catch(()=>toast('Could not load the lesson. Check your connection.'));return}
+  const x=e.target.closest('[data-oned]');if(x){if(confirm('Remove this ayah from Memorized?')){delete st.one[x.dataset.oned];save();drawHome()}return}
   const v=e.target.closest('[data-revh]');if(v){const n=+v.dataset.revh;reviewLesson(n,1,known(n)).catch(()=>toast('Could not load the lesson. Check your connection.'))}});
 $('#myRef').onclick=()=>{const sh=document.createElement('div');sh.className='sheet';const R=[...(st.reflections||[])].reverse();
   sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>My reflections</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
