@@ -189,7 +189,10 @@ footer .link{font-size:12px;color:var(--soft)}
 .sheet h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:22px 0 8px}
 .sheet .hint{color:var(--soft);font-size:14px;margin:0 0 8px}
 .sheet .s{border-bottom:0;padding-bottom:4px}
-.partial{display:flex;gap:12px;align-items:center;padding:2px 0 14px 36px}.partial b{min-width:46px;text-align:end;font:600 17px "DM Sans",system-ui,sans-serif;color:var(--acc)}.subnote:has(.pq){font-size:15px;margin-top:4px}.subnote .pq{color:var(--acc);font:700 19px "DM Sans",system-ui,sans-serif;margin:0 2px 0 0}
+.partial{display:flex;gap:12px;align-items:center;padding:2px 0 14px 36px}.partial b{min-width:46px;text-align:end;font:600 17px "DM Sans",system-ui,sans-serif;color:var(--acc)}button.subnote{display:block;width:100%;text-align:start;background:none;border:0;font:400 15px "DM Sans",system-ui,sans-serif;padding:6px 0 2px;min-height:40px}button.subnote i{font-style:normal;color:var(--acc);font-size:19px}
+.kq{display:flex;align-items:baseline;gap:8px;margin-top:10px;font-size:16px;color:var(--soft)}.kq b{font:700 32px "DM Sans",system-ui,sans-serif;color:var(--acc)}.kn .pbar{height:8px;border-radius:4px;margin:6px 0 0}
+.kg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.kg button{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:60px;padding:5px 2px 14px;font:600 16px/1.25 "DM Sans",system-ui,sans-serif}.kg small{display:block;font-weight:500;font-size:12.5px;color:var(--soft)}.kg .has small{color:var(--acc);font-weight:700}.kg button::after{content:"";position:absolute;left:10px;right:10px;bottom:7px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--v),var(--line) var(--v))}.jk{font:600 13px "DM Sans",system-ui,sans-serif;color:var(--acc);margin-inline-start:8px}.kg [aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.kr{padding:9px 0;border-bottom:1px solid var(--line)}.kr div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:16px}.kr b{font-weight:600;color:var(--acc)}.kr .z{color:var(--soft);font-weight:400}.kn .kr .pbar{height:5px;margin-top:6px}.subnote .pq{color:var(--acc);font:700 19px "DM Sans",system-ui,sans-serif;margin:0 2px 0 0}
 .partial input,.cin,.rx,.rxx,.redit{background:var(--input);color:var(--inputink);border:1px solid var(--line);font:inherit}
 .partial input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:36px;margin:0;padding:0;background:none;border:0;touch-action:pan-y;cursor:pointer}
 .partial input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--v),var(--line) var(--v))}.partial input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--v),var(--line) var(--v))}
@@ -732,7 +735,7 @@ function drawHome(){$('#hac').innerHTML=audioControls();
   const ones=oneList().length;a+=ones;
   $('#mBar').style.width=(a/6236*100)+'%';
   $('#tMemN').textContent=sur+ones;$('#tMem').setAttribute('aria-expanded',memOpen);
-  $('#mSub').innerHTML=`${memOpen?memListHtml():''}<div class="subnote"><b class="pq">${pctQ(a)}</b> of the Quran in your heart</div>`;
+  $('#mSub').innerHTML=`${memOpen?memListHtml():''}<button class="subnote" data-know><b class="pq">${pctQ(a)}</b> of the Quran in your heart <i aria-hidden="true">›</i></button>`;
   const c=curMem();
   if(c){const k=known(c);$('#mNext').innerHTML=`<span class="qr">${esc(M(c)[3])}</span>${esc(M(c)[1])}<small>${k?`From ayah ${k+1} of ${M(c)[4]}`:`${M(c)[4]} ayat`}</small>`;$('#mGo').textContent=lessonsOn(t)?'One more lesson':'Begin';$('#mGo').disabled=false;}
   else{$('#mNext').textContent='The whole Quran is in your heart. Alhamdulillah.';$('#mGo').disabled=true}
@@ -900,6 +903,26 @@ function finish(){
   setTimeout(()=>sparks(innerWidth/2,innerHeight/3,first?'🔥':'🌟'),150);
   const kind=L.kind;$('#c').onclick=close;$('#more').onclick=()=>{close();if(again){again();return}(kind==='rev'?(reviewPick()?reviewLesson(reviewPick()):memLesson()):memLesson())};
 }
+
+/* ---------- how much I know: the whole Quran, each juz and the surahs inside it, all counted in ayat ---------- */
+const juzEdge=j=>j>30?[115,1]:QTR[(j-1)*8].split(':').map(Number);
+/* the parts of surahs that make up a juz: [surah, first ayah, last ayah, ayat known] */
+function juzParts(j){const[s0,a0]=juzEdge(j),[s1,a1]=juzEdge(j+1),ones=oneList(),R=[];
+  for(let n=s0;n<=Math.min(s1,114);n++){const a=n===s0?a0:1,b=n===s1?a1-1:M(n)[4];if(b<a)continue;
+    R.push([n,a,b,Math.max(0,Math.min(known(n),b)-a+1)+ones.filter(([s,x])=>s===n&&x>=a&&x<=b).length])}return R}
+const juzKnown=j=>{let k=0,t=0;juzParts(j).forEach(([,a,b,c])=>{k+=c;t+=b-a+1});return[k,t]};
+function knowSheet(){const J=Array.from({length:30},(_,i)=>juzKnown(i+1)),a=J.reduce((x,y)=>x+y[0],0);
+  let at=0;J.forEach((x,i)=>{if(x[0]&&(!at||x[0]/x[1]>=J[at-1][0]/J[at-1][1]))at=i+1});at=at||30;
+  const sh=document.createElement('div');sh.className='sheet';
+  sh.innerHTML=`<div class="kn"><div style="display:flex;justify-content:space-between;align-items:center"><h3>How much I know</h3><button class="go" data-ok style="padding:8px 16px;min-height:0">Done</button></div>
+    <div class="kq"><b>${pctQ(a)}</b> of the Quran</div><div class="pbar"><i style="width:${a/6236*100}%"></i></div>
+    <h4>By juz</h4><div class="kg">${J.map(([k,t],i)=>`<button data-j="${i+1}" class="${k?'has':''}" style="--v:${k/t*100}%" aria-label="Juz ${i+1}, ${pctOf(k,t)}%">${i+1}<small>${pctOf(k,t)}%</small></button>`).join('')}</div><div id="kd"></div></div>`;
+  document.body.append(sh);
+  const show=j=>{sh.querySelectorAll('[data-j]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.j===j));
+    sh.querySelector('#kd').innerHTML=`<h4>Juz ${j} · ${pctOf(...J[j-1])}%</h4>${juzParts(j).map(([n,a,b,k])=>{const p=pctOf(k,b-a+1);return`<div class="kr"><div><span>${esc(M(n)[1])}${a>1||b<M(n)[4]?` ${a} to ${b}`:''}</span><b${p?'':' class="z"'}>${p}%</b></div><div class="pbar"><i style="width:${p}%"></i></div></div>`}).join('')}`};
+  show(at);
+  sh.onclick=e=>{if(e.target===sh||e.target.closest('[data-ok]')){sh.remove();return}const b=e.target.closest('[data-j]');if(b){show(+b.dataset.j);sh.querySelector('#kd').scrollIntoView({block:'nearest',behavior:'smooth'})}}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-know]'))knowSheet()});
 
 /* ---------- my surahs ---------- */
 function surahSheet(){
