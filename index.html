@@ -7,19 +7,19 @@
 (function(){try{var q=location.search;if(q==='?v=2')return;/* ?v=2 was shared for the front page on 12 Dec 2026 */if(/[?&](source=push|about|how|winners|v=)/.test(q))location.replace('/landed/'+q+location.hash)}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Now You Have Landed · Games by Nafeezie</title>
-<meta name="description" content="Free games by Nafeezie. Memorize the Quran and reflect on it with a daily note from Jamila until Eid, learn to speak Arabic out loud, live your first 30 days abroad, and survive one week of hustle.">
-<meta property="og:title" content="Now You Have Landed · Games by Nafeezie">
-<meta property="og:description" content="Four free games: My Quran, Qul, Landed and Wahala Week. Pick a journey and board it.">
+<title>Now You Have Landed · My Quran and games by Nafeezie</title>
+<meta name="description" content="Free, by Nafeezie. My Quran helps you read, memorize and reflect. Then three games: learn to speak Arabic out loud, live your first 30 days abroad, and survive one week of hustle.">
+<meta property="og:title" content="Now You Have Landed · My Quran and games by Nafeezie">
+<meta property="og:description" content="My Quran, to read, memorize and reflect. And three free games: Qul, Landed and Wahala Week.">
 <meta property="og:url" content="https://nowyouhavelanded.com/">
-<meta property="og:image" content="https://nowyouhavelanded.com/og-home.png?v=3">
+<meta property="og:image" content="https://nowyouhavelanded.com/og-home.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Now You Have Landed: a departures board with four free games by Nafeezie: My Quran, Qul, Landed and Wahala Week.">
+<meta property="og:image:alt" content="Now You Have Landed: My Quran, and a departures board with three free games by Nafeezie: Qul, Landed and Wahala Week.">
 <meta property="og:site_name" content="Now You Have Landed">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://nowyouhavelanded.com/og-home.png?v=3">
+<meta name="twitter:image" content="https://nowyouhavelanded.com/og-home.png?v=4">
 <meta name="theme-color" content="#161c44">
 <link rel="icon" href="/hub-icon-192.png">
 <link rel="apple-touch-icon" href="/hub-apple-touch-icon.png">
@@ -31,7 +31,7 @@
 <link rel="canonical" href="https://nowyouhavelanded.com/">
 <link rel="preload" href="/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Amiri:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Amiri:wght@700&family=EB+Garamond:wght@600&display=swap">
 <style>
 /* IDEA: every game is a journey (abroad, a week in a city, 30 days in Madinah, Rajab to Eid),
    so the front page is a departure hall: one split-flap board you tap to board, and nothing below it.
@@ -58,10 +58,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
 .save small{color:var(--dim);font-size:14px}
 @media(max-width:600px){.save{margin-top:14px}.save button{width:100%}.save small,.foot span+span{display:none}.wrap.foot{padding-block:14px 18px}.hero{padding-block:16px 16px}}
 .hero{padding-block:clamp(20px,5vw,64px) 28px}
-.hero h1{font:900 clamp(42px,7vw,88px)/.95 "Big Shoulders Display",Impact,sans-serif;margin:0 0 10px;letter-spacing:-.005em;text-wrap:balance;max-width:11ch}
+.hero h1{font:900 clamp(42px,6.2vw,76px)/.98 "Big Shoulders Display",Impact,sans-serif;margin:0 0 10px;letter-spacing:-.005em;text-wrap:balance;max-width:13ch}
 .hero{display:grid;gap:0 clamp(28px,4vw,56px);align-items:end}
 @media(min-width:980px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:1fr auto 1fr}.hero .board{grid-column:2;grid-row:1/span 3;margin-top:0}.hero h1{align-self:end}.hero .save{align-self:start}}
 .hero p{font-size:clamp(17px,2vw,19px);color:var(--dim);max-width:46ch;margin:0}
+
+/* My Quran, in its own green and gold */
+.qcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;margin-top:18px;padding:14px 18px 14px 14px;border-radius:20px;text-decoration:none;color:#f6efe0;background:radial-gradient(90% 160% at 12% 40%,#2c6a55 0%,#123b34 55%,#0b2a26 100%);box-shadow:inset 0 0 0 1px #c9a25a77,0 20px 40px -26px #000c}
+.qcard .scene{width:clamp(104px,28vw,150px);height:auto;display:block}.qcard b{display:block;font:600 clamp(28px,7vw,38px)/1.1 "EB Garamond",Georgia,serif}.qcard span span{display:block;color:#cfe0d8;font-size:clamp(15px,2vw,17px);line-height:1.4;margin-top:4px}.qcard i{font:400 34px/1 Rubik,sans-serif;color:#e8b64c}
+@media(max-width:600px){.wrap.hero{padding-top:22px}}@media(min-width:980px){.wrap.hero{padding-top:30px;align-items:center}}
 
 /* the departure board */
 .board{margin-top:18px;background:var(--deep);border-radius:20px;padding:clamp(10px,2vw,18px);box-shadow:0 30px 60px -30px #000c,inset 0 0 0 1px #ffffff10}
@@ -87,18 +92,28 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
 <body>
 
 <div class="wrap top">
-  <a class="brand" href="/">Now You Have Landed<small>Games by Nafeezie</small></a>
+  <a class="brand" href="/">Now You Have Landed<small>By Nafeezie</small></a>
 </div>
 
+<!-- My Quran stands on its own, above and apart from the games: it is not a game (Nafeezie, 29 Dec 2026) -->
+<div class="wrap"><a class="qcard" href="/quran/" onclick="track('board-quran')">
+  <svg class="scene" viewBox="68 18 184 116" aria-hidden="true">
+      
+      
+      
+      <ellipse cx="160" cy="126" rx="74" ry="5" fill="#000" opacity=".14"/>
+      <g stroke="#7a4a1e" stroke-width="1" stroke-linejoin="round"><path fill="#a8703a" d="M92 78 L104 74 L222 120 L212 127Z"/><path fill="#c08748" d="M228 78 L216 74 L98 120 L108 127Z"/></g>
+      <path fill="#0a5a45" d="M160 92 C144 80 114 75 78 80 L78 36 L242 36 L242 80 C206 75 176 80 160 92Z"/>
+      <g stroke="#c9a25a" stroke-width="1.4" stroke-linejoin="round" fill="#fdf6e2"><path d="M160 84 C146 72 118 68 84 73 L84 32 C118 27 146 31 160 44Z"/><path d="M160 84 C174 72 202 68 236 73 L236 32 C202 27 174 31 160 44Z"/></g>
+      <g fill="none" stroke="#8a7a55" stroke-width="1.5" stroke-linecap="round" opacity=".55"><path d="M94 42 C116 38 138 40 151 49"/><path d="M226 42 C204 38 182 40 169 49"/><path d="M94 51 C116 47 138 49 151 58"/><path d="M226 51 C204 47 182 49 169 58"/><path d="M94 60 C116 56 138 58 151 67"/><path d="M226 60 C204 56 182 58 169 67"/></g><path d="M160 44V84" stroke="#c9a25a" stroke-width="1.4"/><path d="M160 84 q3 12 -3 24 l5 -3 4 4 q4 -14 0 -26z" fill="#e8b64c"/></svg>
+  <span><b>My Quran</b><span>Read, memorize and reflect</span></span><i aria-hidden="true">›</i></a></div>
+
 <main class="wrap hero">
-  <h1>Four games. Pick yours.</h1>
+  <h1>Three games. Pick yours.</h1>
   <p>Tap one to begin. They are all free.</p>
 
   <nav class="board" aria-label="Games">
     <div class="bhead"><span>Departures</span><span class="clock" id="clock"></span></div>
-    <a class="row" href="/quran/" onclick="track('board-quran')" style="--c:#7fd3b6" data-dest="My Quran">
-      <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">Memorize and reflect daily</span></span>
-      <span class="status">Hifz<small>Daily streak</small></span></a>
     <a class="row" href="/qul/" onclick="track('board-qul')" style="--c:#3fd39a" data-dest="Qul">
       <span class="dot"></span><span><span class="dest" aria-hidden="true"></span><span class="game-name">Speak Arabic out loud</span></span>
       <span class="status">Arabic<small>30 short days</small></span></a>
