@@ -53,7 +53,7 @@ Read, memorize and reflect on the Quran, and see what it says on 215 topics.
 
 **Full description** (4000 characters max)
 
-I built My Quran to help you read the Quran, memorize it and reflect on what it asks of you.
+I built My Quran because I want to stop reading the Quran and praying my solat on autopilot. I care more about the quality of what I read, and how well I understand it, than how much of it I read. Little intentional efforts add up.
 
 You open a real mushaf page with tajweed colours, recite along with your reciter and stop wherever you like. The app keeps your place, and tomorrow you go on from the next ayah.
 
@@ -64,6 +64,8 @@ SEE HOW MUCH YOU KNOW
 The app shows how much of the Quran you have memorized as a percentage. It does the same for each juz and each surah, so you can see how far you have come.
 
 REFLECT ON IT
+The reflections follow the themes of each surah, so you come away knowing what it talks about. I do not know the full meaning of Suratul Mutaffifin yet, but I know it is the surah where Allah speaks of those who give people less than they deserve. Just knowing the Quran by its themes is a great achievement too.
+
 When you finish a passage, the app asks you one question about it. In Surah Yasin, for example, it asks: "He revives the dead earth and brings grain from it. What in you have you called dead that He has not?"
 
 You can write your answer or just sit with it. I often end mine in prayer. When you come back to review the surah, your words are waiting for you, and you can add what you see in it now. There are 424 questions across all 114 surahs, written in the spirit of Imam al-Ghazali.
