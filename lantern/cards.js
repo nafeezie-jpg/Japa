@@ -11,7 +11,7 @@ months:{
 },
 cards:{
 7:[
- {t:'Four sacred months',ar:'مِنْهَا أَرْبَعَةٌ حُرُمٌ ۚ ذَٰلِكَ الدِّينُ الْقَيِّمُ ۚ فَلَا تَظْلِمُوا فِيهِنَّ أَنفُسَكُمْ',src:'Quran, At-Tawbah 9:36',
+ {t:'Four sacred months',ar:'مِنْهَا أَرْبَعَةٌ حُرُمٌۚ ذَٰلِكَ الدِّينُ الْقَيِّمُۚ فَلَا تَظْلِمُوا فِيهِنَّ أَنفُسَكُمْ',src:'Quran, At-Tawbah 9:36',
   w:[['مِنْهَا','of them'],['أَرْبَعَةٌ','four'],['حُرُمٌ','sacred'],['الدِّينُ','the way'],['الْقَيِّمُ','upright'],['فَلَا تَظْلِمُوا','so do not wrong'],['أَنفُسَكُمْ','yourselves']],
   en:'Of them, four are sacred. That is the upright way, so do not wrong yourselves in them.',
   note:'Rajab is one of the four sacred months. Scholars say a good deed weighs more in it, and so does a wrong one. The gentlest way to begin is to be kind, to yourself and to others.',
@@ -125,7 +125,7 @@ cards:{
   note:'Ramadan is a family month: suhoor at four in the morning, iftar around one table. Start praying for that table now.',
   do:'Make this du‘a for your household, and for the one you hope to have.',
   dua:'Ya Allah, fill my home with people who make my eyes glad.'},
- {t:'Patience and prayer',ar:'يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ',src:'Quran, Al-Baqarah 2:153',
+ {t:'Patience and prayer',ar:'يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ',src:'Quran, Al-Baqarah 2:153',
   w:[['اسْتَعِينُوا','seek help'],['بِالصَّبْرِ','through patience'],['وَالصَّلَاةِ','and prayer'],['مَعَ','with'],['الصَّابِرِينَ','the patient']],
   en:'O you who believe, seek help through patience and prayer. Truly, Allah is with the patient.',
   note:'Fasting is patience you can feel in your body. The training starts with small patience now.',
@@ -155,7 +155,7 @@ cards:{
   note:'Gratitude is the fertiliser of this planting season.',
   do:'Before you sleep, name three blessings from today out loud.',
   dua:'Ya Allah, keep adding to me, and keep me grateful as You do.'},
- {t:'Forgive to be forgiven',ar:'وَلْيَعْفُوا وَلْيَصْفَحُوا ۗ أَلَا تُحِبُّونَ أَن يَغْفِرَ اللَّهُ لَكُمْ',src:'Quran, An-Nur 24:22',
+ {t:'Forgive to be forgiven',ar:'وَلْيَعْفُوا وَلْيَصْفَحُواۗ أَلَا تُحِبُّونَ أَن يَغْفِرَ اللَّهُ لَكُمْ',src:'Quran, An-Nur 24:22',
   w:[['وَلْيَعْفُوا','let them pardon'],['وَلْيَصْفَحُوا','and let them overlook'],['أَلَا تُحِبُّونَ','would you not love'],['يَغْفِرَ اللَّهُ','that Allah forgives'],['لَكُمْ','you']],
   en:'Let them pardon and overlook. Would you not love for Allah to forgive you?',
   note:'Do not carry an old grudge into Ramadan. It is heavy, and the month is too precious for it.',
@@ -179,7 +179,7 @@ cards:{
   note:'Everything we have planted this month comes back to the heart.',
   do:'Sit for two minutes and ask yourself honestly: what is my heart attached to?',
   dua:'Ya Allah, soften my heart and keep it sound.'},
- {t:'He is near',ar:'وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ',src:'Quran, Al-Baqarah 2:186',
+ {t:'He is near',ar:'وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ',src:'Quran, Al-Baqarah 2:186',
   w:[['سَأَلَكَ','ask you'],['عِبَادِي','My servants'],['قَرِيبٌ','near'],['أُجِيبُ','I answer'],['دَعْوَةَ','the call'],['الدَّاعِ','of the caller']],
   en:'And when My servants ask you about Me, I am near. I answer the call of the caller when he calls on Me.',
   note:'This verse sits right in the middle of the verses about fasting. Allah placed His nearness inside the month of the fast.',
@@ -1717,7 +1717,7 @@ cards:{
 },
 {
 "t": "Accept it from us",
-"ar": "رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ",
+"ar": "رَبَّنَا تَقَبَّلْ مِنَّاۖ إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ",
 "src": "Quran, Al-Baqarah 2:127",
 "w": [
 [

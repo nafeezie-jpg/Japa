@@ -162,6 +162,7 @@ main{padding-block:18px 40px}
 .tag{display:inline-flex;gap:8px;align-items:center;background:#f3ead2;color:#7a5a14;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
 .card h1{font:600 clamp(24px,5vw,32px)/1.15 Fraunces,serif;margin:6px 0 14px;text-wrap:balance;text-align:center}
 .verse{font-size:clamp(26px,6vw,34px);line-height:2;text-align:center;margin:4px 0 6px;color:#0b2a26}
+.verse.wq{line-height:2.75}
 .src{text-align:center;color:var(--soft);font-size:13px;margin:0 0 18px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;direction:rtl;margin:0 0 6px}
 .chip{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:2px 10px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -392,7 +393,8 @@ function chime(){try{if(!actx){const A=window.AudioContext||window.webkitAudioCo
   [[784,0],[1175,.12],[1568,.26]].forEach(([f,t0])=>{const t=actx.currentTime+t0,o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+1.2)})}catch(e){}}
 
-/* a card */
+/* a card. Verses with pause marks get taller lines, because Amiri sets those marks high above the word */
+const WQ=/[\u06D6-\u06DC]/;
 let shown=null;
 function drawCard(m,d){
   const C=(L.cards[m]||[])[d-1];
@@ -409,9 +411,9 @@ function drawCard(m,d){
     return;
   }
   const k=keyOf(m,d),isToday=H&&m===H.m&&d===H.d,lit=!!st.lit[k],did=!!st.did[k];
-  const ref=C.src.split(':')[0].replace(/^Quran, /,'');
+  const ref=srcOf(C).replace(/^Quran, /,'');
   box.innerHTML=`<h1>${esc(C.t)}</h1>
-   <p class="ar verse">${esc(C.ar)}</p>
+   <p class="ar verse${WQ.test(C.ar)?' wq':''}">${esc(C.ar)}</p>
    <p class="en">${esc(C.en)}</p>
    <p class="src">${esc(ref)}</p>
    <div class="do"><p>${esc(C.do)}</p><button id="didb" aria-pressed="${did}">${did?'Done ✓':"I'll try"}</button></div>
@@ -420,7 +422,7 @@ function drawCard(m,d){
   $('#didb').onclick=e=>{st.did[k]=!st.did[k];save();e.target.setAttribute('aria-pressed',!!st.did[k]);e.target.textContent=st.did[k]?'Done ✓':"I'll try";if(st.did[k])say(deal('did',LANTERN_LINES.did),'happy')};
   $('#ameen').onclick=e=>{st.lit[k]=true;save();chime();e.target.disabled=true;e.target.textContent='🏮 Lit. Ameen.';$('#fanous').classList.add('lit');drawMonth();drawGarden(true);
     say(isToday?deal('ameen',LANTERN_LINES.ameen):deal('ameenPast',LANTERN_LINES.ameenPast),'laugh')};
-  const text=`🏮 ${C.t}\n\n${C.ar}\n\n"${C.en}"\n(${C.src.split(':')[0]})\n\nToday: ${C.do}\n\n${C.dua} Ameen.\n\nJamila's Lantern, a daily note from Rajab to Eid:\nhttps://nowyouhavelanded.com/lantern/`;
+  const text=`🏮 ${C.t}\n\n${C.ar}\n\n"${C.en}"\n(${srcOf(C)})\n\nToday: ${C.do}\n\n${C.dua} Ameen.\n\nJamila's Lantern, a daily note from Rajab to Eid:\nhttps://nowyouhavelanded.com/lantern/`;
   $('#shareImg').onclick=()=>shareImage(C,m,d,text);
 }
 
@@ -435,21 +437,30 @@ function drawMonth(){
 }
 
 /* share today's card as a picture, with the Lantern link as its caption */
+/* the source without its explanation: "Sahih al-Bukhari 6307: the Prophet..." keeps the number, and "Al-Baqarah 2:153" keeps its ayah */
+const srcOf=C=>C.src.split(/:\s/)[0];
 async function shareImage(C,m,d,text){
   try{
-    await document.fonts.load('64px Amiri');await document.fonts.load('600 40px Fraunces');
+    await Promise.all([['64px Amiri',C.ar],['600 40px Fraunces'],['30px Rubik'],['500 34px Rubik']].map(a=>document.fonts.load(...a)));
     const W=1080,Hh=1350,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');
     /* lay the card out twice: once to measure, once to draw, so it sits centred with no empty gap */
+    let z=1;/* a long note is drawn a little smaller so nothing runs off the picture */
     const body=(y,draw)=>{
-      const f=(font,col)=>{x.font=font;x.fillStyle=col};
-      f('600 52px Fraunces, serif','#0b2a26');y=wrap(x,C.t,W/2,y,W-220,62,draw)+18;
-      x.direction='rtl';f('64px Amiri, serif','#0b2a26');y=wrap(x,C.ar,W/2,y+40,W-220,104,draw);x.direction='ltr';
-      f('26px Rubik, sans-serif','#5d6b65');y=wrap(x,C.src.split(':')[0],W/2,y,W-260,36,draw)+30;
-      f('italic 38px Fraunces, serif','#2a3b35');y=wrap(x,'"'+C.en+'"',W/2,y,W-240,52,draw)+30;
-      f('600 34px Fraunces, serif','#5a420c');y=wrap(x,C.dua+' Ameen.',W/2,y,W-240,46,draw);
+      const f=(font,col)=>{x.font=font.replace(/(\d+)px/,(_,n)=>n*z+'px');x.fillStyle=col},w=(t,y,m,lh)=>wrap(x,t,W/2,y,W-m,lh*z,draw);
+      f('600 52px Fraunces, serif','#0b2a26');y=w(C.t,y,220,62)+18*z;
+      x.direction='rtl';f('64px Amiri, serif','#0b2a26');y=w(C.ar,y+(WQ.test(C.ar)?66:40)*z,220,WQ.test(C.ar)?128:104);x.direction='ltr';
+      f('26px Rubik, sans-serif','#5d6b65');y=w(srcOf(C),y,260,36)+30*z;
+      f('italic 38px Fraunces, serif','#2a3b35');y=w('"'+C.en+'"',y,240,52)+4*z;
+      /* today's action, in its own band as on the page */
+      f('500 34px Rubik, sans-serif','#0d5a46');const n=wrap(x,C.do,0,0,W-300,46*z,false),t=y;
+      if(draw){x.fillStyle='#f4e7c3';x.beginPath();x.roundRect(110,t,W-220,n+86*z,26);x.fill()}
+      f('600 25px Rubik, sans-serif','#8a5f0c');w('Try this today',t+46*z,300,0);
+      f('500 34px Rubik, sans-serif','#0d5a46');w(C.do,t+92*z,300,46);y=t+n+(86+66)*z;
+      f('600 34px Fraunces, serif','#5a420c');y=w(C.dua+' Ameen.',y,240,46);
       return y;
     };
-    const h=body(0,false),top=Math.max(220,(Hh-h)/2-10);
+    let h=body(0,false);while(h>Hh-370&&z>.6){z-=.02;h=body(0,false)}
+    const top=Math.max(220,(Hh-h)/2-10);
     const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#1d5246');g.addColorStop(1,'#0b2a26');x.fillStyle=g;x.fillRect(0,0,W,Hh);
     x.fillStyle='#fbf6ea';x.beginPath();x.roundRect(60,top-70,W-120,h+110,40);x.fill();
     x.textAlign='center';x.fillStyle='#e8b64c';x.font='600 40px Fraunces, serif';x.fillText(`🏮 ${L.months[m].name} · Day ${d}`,W/2,top-110);
