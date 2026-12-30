@@ -2,7 +2,7 @@
   "id": "/quran/",
   "name": "My Quran: Daily Hifz",
   "short_name": "My Quran",
-  "description": "Read the Quran on real mushaf pages, look up what it says about 215 topics, memorize at your own pace and reflect on what it asks of you.",
+  "description": "Read the Quran on real mushaf pages, look up what it says about 272 topics, memorize at your own pace and reflect on what it asks of you.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/quran/?source=app",
@@ -20,6 +20,6 @@
   "screenshots": [
     {"src": "/quran/store/shot-1.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Your whole Quran in one calm place"},
     {"src": "/quran/store/shot-2.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Read the mushaf with tajweed colours"},
-    {"src": "/quran/store/shot-3.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "What the Quran says about 215 topics"}
+    {"src": "/quran/store/shot-3.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "What the Quran says about 272 topics"}
   ]
 }
