@@ -4,7 +4,7 @@
    itself if the reader has not touched it yet; otherwise the new version is there next time. KEEP: files that never change. Recitation audio streams.
    The cache keeps its name on purpose: a new name would throw away the pages readers have saved. */
 const VERSION='myquran-v1';
-const SHELL=['/quran/','/quran/themes.json','/quran/mushaf.js','/quran/tajweed.js','/quran/topics.js','/quran/manifest.json','/install.js'];
+const SHELL=['/quran/','/quran/themes.json','/quran/offline.js','/quran/mushaf.js','/quran/tajweed.js','/quran/topics.js','/quran/manifest.json','/install.js'];
 const KEEP=['/quran/data/ends.json','/quran/data/lessons.json','/quran/data/mushaf/pages-tajweed.json','/quran/data/mushaf/pages.json','/quran/data/mushaf/p1.woff2',
   ...['eb-garamond-latin-400-normal','eb-garamond-latin-500-normal','eb-garamond-latin-600-normal','eb-garamond-latin-400-italic','dm-sans-latin-400-normal','dm-sans-latin-500-normal','dm-sans-latin-700-normal','amiri-arabic-400-normal','amiri-arabic-700-normal','amiri-latin-400-normal','amiri-quran-arabic-400-normal','amiri-quran-latin-400-normal'].map(f=>`/quran/fonts/${f}.woff2`),
   '/quran/icons/icon-192.png','/lantern/jamila-192.png','/quran/privacy/'];

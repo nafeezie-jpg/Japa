@@ -177,6 +177,7 @@ body.tabbed{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.tabbed 
 .cat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-block:16px 7px}.cat h2{margin:0;font-family:var(--title);font-weight:var(--tw);font-size:22px;line-height:1.2}.cat span{color:var(--soft);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np{position:fixed;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:10;max-width:580px;margin:0 auto;display:flex;align-items:center;background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px #0003}.np[hidden]{display:none}.np button{border:0;background:none;color:inherit;min-width:46px;min-height:54px;font-size:18px}.np button:first-child{flex:1;min-width:0;text-align:start;padding:6px 6px 6px 16px}.np b{display:block;font:600 18px/1.2 "EB Garamond",Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.np small{display:block;font:500 13px/1.3 "DM Sans",system-ui,sans-serif;color:var(--soft);margin-top:2px}.np [data-np=go]{color:var(--acc);font-size:22px}
 body.npon .hpane,body.npon .qlist{padding-bottom:84px}body.npon.tabbed{padding-bottom:calc(136px + env(safe-area-inset-bottom))}body.npon.tabbed .toast{bottom:calc(138px + env(safe-area-inset-bottom))}
+.sv{color:var(--acc);font-weight:600}.aub{display:flex;align-items:center;gap:12px;background:var(--chip);border-radius:14px;padding:12px 14px;font-weight:600}.aub span{flex:1}.aub small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:2px}.aub .mini-b,#auL .mini-b{min-height:40px;padding:6px 14px}#auS{margin-top:18px}#auL .nm small{display:block}
 .hrem{display:flex;margin-top:10px;background:var(--chip);border-radius:14px;color:var(--ink)}.hrem[hidden]{display:none}.hrem button{border:0;background:none;color:inherit;min-height:44px;font-family:"DM Sans",system-ui,sans-serif;font-size:15px}.hrem button:first-child{flex:1;display:flex;align-items:center;gap:10px;padding:0 0 0 16px;text-align:start}.hrem b{flex:1;font-weight:600}.hrem em{font-style:normal;font-size:20px;color:var(--soft)}.hrem button:last-child{width:46px;color:var(--soft)}#hBell i{font-style:normal}#hBell:not(.on) i{filter:grayscale(1);opacity:.7}
 .remt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.remt button{min-height:50px;border:2px solid var(--line);border-radius:14px;background:var(--card2);color:var(--ink);font-size:16px;font-weight:600}.remt button[aria-pressed=true]{border-color:var(--acc);background:var(--chipon);color:var(--chipink)}
 .hpane .pics{margin-block:0}.hpane .pics button{min-height:94px;padding:9px 6px;justify-content:center;gap:5px}.hpane .pics svg{width:58px;height:47px;margin:0}.hpane .pics img{width:47px;height:47px;border-radius:50%}.pics.two{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -513,7 +514,7 @@ const SPEEDS=[1,1.5,2];
 const reciter=()=>RECITERS[st.reciter]||RECITERS.alafasy;
 const recKey=()=>RECITERS[st.reciter]?st.reciter:'alafasy';
 const speed=()=>SPEEDS.includes(st.speed)?st.speed:1;
-const srcsFor=(s,a)=>reciter().src(pad(s)+pad(a));
+const srcsFor=(s,a)=>{const u=reciter().src(pad(s)+pad(a)),b=s===1&&a===1&&typeof auBism!=='undefined'&&auBism[recKey()];return b?[b,...u]:u};
 const applySpeed=()=>{P.forEach(x=>{try{x.defaultPlaybackRate=speed();x.playbackRate=speed();x.preservesPitch=true}catch(e){}})};
 P.forEach(x=>{x.addEventListener('playing',applySpeed);x.addEventListener('loadedmetadata',applySpeed)});
 function reciterSheet(){
@@ -562,10 +563,12 @@ function timingFrom(url){return fetch(url,url.includes('supabase')?{headers:{api
   const f=j&&j.audio_files&&j.audio_files[0];if(!f||!f.audio_url||!Array.isArray(f.verse_timings)||!f.verse_timings.length)throw 0;const t={};
   f.verse_timings.forEach(v=>{const a=+String(v.verse_key).split(':')[1];if(a&&v.timestamp_to>v.timestamp_from)t[a]=[v.timestamp_from/1000,v.timestamp_to/1000]});
   return{url:f.audio_url,t}})}
-function surahAudio(n){const id=QDC[recKey()],k=tkey(n);if(tdata[k])return Promise.resolve(tdata[k]);
-  /* first the official Quran Foundation API through our Supabase function (supabase/functions/quran-timing), then Quran.com's older public route */
-  if(!tfetch[k])tfetch[k]=timingFrom(`${SB_URL}/functions/v1/quran-timing?reciter=${recKey()}&chapter=${n}`)
-    .catch(e=>{if(!id)throw e;return timingFrom(`https://api.qurancdn.com/api/qdc/audio/reciters/${id}/audio_files?chapter=${n}&segments=true`)})
+/* first the official Quran Foundation API through our Supabase function (supabase/functions/quran-timing), then Quran.com's older public route */
+function netAudio(rec,n){const id=QDC[rec];return timingFrom(`${SB_URL}/functions/v1/quran-timing?reciter=${rec}&chapter=${n}`)
+    .catch(e=>{if(!id)throw e;return timingFrom(`https://api.qurancdn.com/api/qdc/audio/reciters/${id}/audio_files?chapter=${n}&segments=true`)})}
+function surahAudio(n){const k=tkey(n);if(tdata[k])return Promise.resolve(tdata[k]);
+  const kept=window.savedAudio&&savedAudio(k,n);if(kept)return kept;/* saved on the phone (offline.js) */
+  if(!tfetch[k])tfetch[k]=netAudio(recKey(),n)
     .then(d=>{audioWhy='';return tdata[k]=d}).catch(e=>{audioWhy='the timing could not load';delete tfetch[k];throw e});
   return tfetch[k]}
 function showMode(){const el=$('#amode');if(!el)return;el.textContent=audioMode==='continuous'?'🎧 Continuous recitation':audioMode==='ayah'?`🎧 Ayah by ayah${audioWhy?' ('+audioWhy+')':''}`:''}
@@ -586,8 +589,10 @@ function playList(items,onAyah,onDone,waited,led){
   const ok=d&&items.every((x,i)=>x.s===s&&x.a===items[0].a+i&&d.t[x.a]);
   if(!ok&&!waited&&s){/* the timing is still on its way: unlock both players during this tap, then wait up to 4 seconds for it */
     unlock(P[0]);unlock(P[1]);const tok=waiting=++listToken;
-    Promise.race([surahAudio(s),new Promise((_,no)=>setTimeout(()=>no(0),4000))]).catch(()=>{if(!audioWhy)audioWhy='the timing was slow to load'})
+    Promise.race([surahAudio(s),new Promise((_,no)=>setTimeout(()=>no(0),window.auHere&&auHere(s)?15000:4000))]).catch(()=>{if(!audioWhy)audioWhy='the timing was slow to load'})
       .then(()=>{if(tok===listToken)playList(items,onAyah,onDone,true,led)});return}
+  if(!ok&&d&&d.whole&&items[0].a===1&&items.length===M(s)[4]){/* saved, but its timings are too old to use: from beginning to end, without following the ayat */
+    clearPlayer();const tok=++listToken,x=P[act];x._key=d.url;x._srcs=null;x._bad=false;x.src=d.url;x.muted=false;onAyah(0);begin(x,()=>{if(tok!==listToken)return;clearPlayer();onDone(true)},()=>{if(tok!==listToken)return;clearPlayer();onDone(false)});return}
   if(!ok){audioMode='ayah';showMode();if(s)surahAudio(s).catch(()=>{});return playListAyat(items,onAyah,onDone)}
   audioMode='continuous';audioWhy='';showMode();clearPlayer();const tok=++listToken,x=P[act];
   const from=d.t[items[0].a][0],to=d.t[items[items.length-1].a][1]+0.25;let cur=-1,done=false,last=Date.now(),lastT=-1,top=0,landed=false,tries=0,next=0;
@@ -827,8 +832,8 @@ async function reviewLesson(n,fa,fb){/* fa/fb: a chosen range; otherwise the nex
   start('rev',steps,M(n)[1],()=>{r.r=today();if(!fa)r.p=b>=k?0:b});
 }
 /* reciter, speed and repeat live behind one 🎧 button, so the ayat get the room */
-function audioSheet(){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3>Recitation</h3><button class="go" data-ok style="padding:8px 16px;min-height:0">Done</button></div>${audioControls()}</div>`;document.body.append(sh);sh.onclick=e=>{if(e.target===sh||e.target.closest('[data-ok]'))sh.remove()}}
-$('#lau').onclick=()=>audioSheet();
+function audioSheet(n){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3>Recitation</h3><button class="go" data-ok style="padding:8px 16px;min-height:0">Done</button></div>${audioControls()}${n&&window.caches?`<div id="auS" data-n="${n}"></div>`:''}</div>`;document.body.append(sh);auDraw();sh.onclick=e=>{if(e.target===sh||e.target.closest('[data-ok]'))sh.remove()}}
+$('#lau').onclick=()=>audioSheet(L&&L.steps[L.i]&&L.steps[L.i].s);
 function start(kind,steps,title,onDone){if(window.hushNow)hushNow();L={kind,steps,i:0,mistakes:0,title,onDone,total:steps.length};$('#lesson').hidden=false;document.body.style.overflow='hidden';render()}
 function close(){stopList();$('#lesson').hidden=true;document.body.style.overflow='';L=null;drawHome()}
 $('#lx').onclick=()=>{if(!L||L.i>=L.steps.length||confirm('Leave this lesson? It is not finished yet.'))close()};
@@ -1105,14 +1110,14 @@ async function keepQuran(show){if(keepQ.on||!window.caches)return;keepQ.on=true;
     if(keepQ.done<keepQ.all)throw 0;try{localStorage.setItem('quran.saved','1')}catch(e){}toast('The Quran is saved on this phone.')}
   catch(e){keepQ.msg=`Stopped at ${Math.floor(keepQ.done/(keepQ.all||1)*100)}%. Tap to go on from there.`;toast('The connection dropped. You can go on from Settings.')}
   keepQ.on=false;show()}
-const keepLine=()=>isKept()?'✓ Saved on this phone':keepQ.on?`Saving… ${Math.floor(keepQ.done/(keepQ.all||1)*100)}%`:keepQ.msg||'Save the Quran on this phone';
+const keepLine=()=>isKept()?'✓ The Quran is saved on this phone':keepQ.on?`Saving… ${Math.floor(keepQ.done/(keepQ.all||1)*100)}%`:keepQ.msg||'Save the Quran on this phone';
 function settingsSheet(){
   const sh=document.createElement('div');sh.className='sheet';
   const draw=()=>{const t=LOOKS[st.theme]?st.theme:'f';sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Settings</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
    <h4>Look</h4><div class="looks">${Object.entries(LOOKS).map(([k,l])=>`<button data-look="${k}" aria-pressed="${t===k}"><span class="sw ${k}"></span>${l.name}</button>`).join('')}</div>
    <h4>Recitation</h4>${audioControls()}
    <h4>Daily reminder</h4><button class="ghost" id="sRem" style="width:100%">🔔 ${remOn()?`On, around ${remLabel(rem().hour)}`:'Remind me every day'}</button>
-   <h4>Read without internet</h4><button class="ghost" id="sKeep" style="width:100%"${isKept()||keepQ.on?' disabled':''}>${keepLine()}</button><p class="hint" style="margin-top:8px">${isKept()?'':'About 50 MB, so use Wi-Fi if you can. '}The recitation still needs internet.</p>
+   <h4>Without internet</h4><button class="ghost" id="sKeep" style="width:100%"${isKept()||keepQ.on?' disabled':''}>${keepLine()}</button><p class="hint" style="margin-top:8px">${isKept()?'':'About 50 MB, so use Wi-Fi if you can. '}To listen without internet too, open a surah, tap 🎧 at the top, then save it.</p><div id="auL">${auList()}</div>
    <h4>Tajweed colours</h4><div class="ac"><span><button data-tj="1" aria-pressed="${tjOn()}">On</button><button data-tj="0" aria-pressed="${!tjOn()}">Off</button></span></div><div class="tjk open">${TJ_KEY.map(([k,l])=>`<div><i class="tj-${k}">●</i> ${l}</div>`).join('')}</div>
    <button class="ghost" data-tjg style="width:100%;margin-top:12px">Learn the tajweed rules</button>
    <h4>Your progress</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sCloud">☁️ Cloud save and code</button><button class="ghost" id="sSur">My surahs</button>${!jamKey()&&palmLit()?'<button class="ghost" id="sPalm">🌴 My palm</button>':''}<button class="ghost" id="exp">Backup file</button><button class="ghost" id="imp">Restore a backup</button></div>
@@ -1165,6 +1170,7 @@ try{if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.reg
 </script>
 <script src="/quran/tajweed.js"></script>
 <script src="/quran/topics.js"></script>
+<script src="/quran/offline.js"></script>
 <script src="/quran/mushaf.js"></script>
 <script src="/install.js"></script>
 <script data-goatcounter="https://nowyouhavelanded.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

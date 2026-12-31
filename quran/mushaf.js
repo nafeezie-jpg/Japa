@@ -137,7 +137,7 @@ const row=(go,n,a,b,c,play)=>`<li class="qr1"><button class="go1" data-go="${go}
 function rows(q){const w=plain(q),m=/^(\d+):(\d+)$/.exec(w),n=/^\d+$/.test(w)?+w:0;let h='';
   if(m&&+m[1]<115&&+m[1]&&+m[2]&&+m[2]<=M(+m[1])[4]){const k=+m[1]+':'+ +m[2];return row(k,+m[1],`${esc(M(+m[1])[1])} ${+m[2]}`,`Page ${PG[k]}`,esc(M(+m[1])[3]),k)}
   if(n&&n<605)h+=row('p'+n,'',`Page ${n}`,esc(M(surahOn(n))[1]),'');if(n&&n<31)h+=row('p'+JUZ[n-1],'',`Juz ${n}`,`Page ${JUZ[n-1]}`,'');
-  return h+META.filter(x=>!w||x[0]===n||(!n&&(plain(x[1]).includes(w)||plain(x[2]).includes(w)||plain(x[3]).includes(w)||OFTEN.some(o=>o[0]===x[0]&&plain(o[2]).includes(w))))).map(x=>row(x[0]+':1',x[0],esc(x[1]),`${esc(x[2])} · ${x[4]} ayat`,esc(x[3]),x[0]+':1')).join('')||'<li class="hint">Nothing by that name.</li>'}
+  return h+META.filter(x=>!w||x[0]===n||(!n&&(plain(x[1]).includes(w)||plain(x[2]).includes(w)||plain(x[3]).includes(w)||OFTEN.some(o=>o[0]===x[0]&&plain(o[2]).includes(w))))).map(x=>row(x[0]+':1',x[0],esc(x[1]),`${esc(x[2])} · ${x[4]} ayat${auSaved(tkey(x[0]))?' · <b class="sv">saved</b>':''}`,esc(x[3]),x[0]+':1')).join('')||'<li class="hint">Nothing by that name.</li>'}
 $('#qlist').innerHTML=`<div class="qlh"><b>My Quran</b><button id="qSet" aria-label="Settings">⚙︎</button></div><button class="qcont" id="qcont" hidden></button><div class="qsw" role="group" aria-label="Browse by"><button data-by="surah" aria-pressed="true">Surahs</button><button data-by="juz" aria-pressed="false">Juz</button></div><input class="find" type="search" placeholder="Surah, page, or 2:255" aria-label="Find a surah, page or ayah"><div class="chips">${OFTEN.map(o=>`<button data-go="${o[0]}:${o[1]}">${o[2]}</button>`).join('')}</div><ul class="list">${rows('')}</ul>`;
 /* browse by surah, or by juz with its two hizbs and their quarters */
 let by='surah';
@@ -153,7 +153,8 @@ $('#qlist').onclick=e=>{if(e.target.closest('#qSet')){settingsSheet();return}if(
   const b=e.target.closest('[data-go]');if(b){const g=b.dataset.go;quiet='q' in b.dataset;g[0]==='p'?openAt(+g.slice(1)):openAt(PG[g],/:1$/.test(g)&&!quiet?null:g);quiet=false}};
 $('#qIdx').onclick=qBack;
 $('#qTr').onclick=()=>{st.tr=!st.tr;save();$('#qTr').setAttribute('aria-pressed',!!st.tr);redrawPages()};
-$('#qAud').onclick=()=>audioSheet();
+$('#qAud').onclick=()=>audioSheet(qPlaying&&np?np.s:sel?+sel.split(':')[0]:surahOn(page));
+window.auRows=()=>{if(by==='surah'&&PAGES)$('#qlist .list').innerHTML=rows($('#qlist .find').value)};
 
 /* ---------- Home: the landing page ---------- */
 window.drawHub=()=>{if($('#hpane').hidden)return;const ro=remOn();$('#hBell').classList.toggle('on',ro);$('#hRem').hidden=ro||!!rem().hide;
