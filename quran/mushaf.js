@@ -91,25 +91,45 @@ async function reflectOn(s,a){await themesP;await tjWait(s);const d=await surah(
     if(e.target.closest('[data-save]')){const x=sh.querySelector('.rxx').value.trim();if(!x){toast('Write a few words first.');return}st.reflections.push({s,a:g[0],b:g[1],q:g[2],x,d:today()});save();draw();toast(['Saved',showedUp(1)].filter(Boolean).join('. '));redrawPages()}}}
 
 /* ---------- listening: from an ayah onward, turning the pages along, until paused ---------- */
-function listen(s,a){qPlaying=true;sel=s+':'+a;$('#qPlay').textContent='⏸';$('#qPlay').setAttribute('aria-label','Pause');$('#qbar').hidden=true;
+/* It goes on when the reader leaves the page: other tabs, the surah list, another app, a locked screen. np is what is being recited, follow says whether
+   the open page turns along with it (not when the reader has opened another place meanwhile), and the small bar over the tabs controls it from everywhere else. */
+let np=null,follow=true,keep=false,rep=false;
+const onMushaf=()=>!$('#qpane').hidden&&reading;
+window.quranPlaying=()=>qPlaying;
+window.quranResume=()=>{if(np)rep?loopAyah(np.s,np.a):listen(np.s,np.a)};
+window.mini=()=>{const b=$('#np'),on=!!np&&(qPlaying||keep)&&!onMushaf()&&$('#jpane').hidden;b.hidden=!on;document.body.classList.toggle('npon',on);if(!on)return;
+  b.querySelector('b').textContent=M(np.s)[1];b.querySelector('small').textContent=`${rep?'Repeating ayah':'Ayah'} ${np.a} · ${reciter().name}`;const g=b.querySelector('[data-np=go]');g.textContent=qPlaying?'⏸':'▶';g.setAttribute('aria-label',qPlaying?'Pause':'Play')};
+$('#np').onclick=e=>{const b=e.target.closest('[data-np]');if(!b||!np)return;const w=b.dataset.np;
+  if(w==='open')openAt(PG[np.s+':'+np.a],np.s+':'+np.a);else if(w==='go'){if(qPlaying)hush(true);else quranResume()}else{hush();np=null;keep=false;media();mini()}};
+/* the lock screen and headphones */
+function media(){const m=navigator.mediaSession;if(!m)return;const set=(k,f)=>{try{m.setActionHandler(k,f)}catch(e){}};
+  if(!np){['play','pause','stop','nexttrack','previoustrack'].forEach(k=>set(k,null));m.metadata=null;m.playbackState='none';return}
+  const t=`${M(np.s)[1]} · ${rep?'ayah '+np.a:M(np.s)[3]}`;if(!m.metadata||m.metadata.title!==t||m.metadata.artist!==reciter().full)m.metadata=new MediaMetadata({title:t,artist:reciter().full,album:'My Quran',artwork:[{src:'/quran/icons/icon-512.png',sizes:'512x512',type:'image/png'}]});
+  m.playbackState=qPlaying?'playing':'paused';const off=()=>{hush(true);if(onMushaf())ayahBar()};
+  set('play',()=>{if(!qPlaying)quranResume()});set('pause',off);set('stop',off);set('nexttrack',()=>{if(np.s<114)listen(np.s+1,1)});set('previoustrack',()=>listen(np.a>1||np.s===1?np.s:np.s-1,1))}
+/* a call, or another app's sound, pauses the audio from outside: show it as paused, so it does not start again by itself */
+P.forEach(x=>x.addEventListener('pause',()=>{const t=listToken;if(qPlaying)setTimeout(()=>{if(qPlaying&&t===listToken&&waiting!==t&&P.every(y=>y.paused)){hush(true);if(onMushaf())ayahBar()}},500)}));
+function listen(s,a,on){if(!on)follow=true;keep=rep=false;looping=0;np={s,a};qPlaying=true;sel=s+':'+a;media();mini();$('#qPlay').textContent='⏸';$('#qPlay').setAttribute('aria-label','Pause');$('#qbar').hidden=true;
   const it=[];for(let i=a;i<=M(s)[4];i++)it.push({s,a:i});surahAudio(s).catch(()=>{});
-  let at=0;playList(it,i=>{if(!qPlaying)return;at=it[i].a;sel=s+':'+at;const p=PG[sel];if(p!==page){if(p===page+1&&i)showedUp();page=p;st.page=p;save();place(true);near()}paint();if(st.tr){const e=$(`#qpages [data-k="${sel}"]`);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}},
-    ok=>{if(!qPlaying)return;if(ok&&s<114&&at>=M(s)[4]-1)return listen(s+1,1);hush();if(!ok)toast('The recitation could not play. Check your connection.')})}
+  let at=0;playList(it,i=>{if(!qPlaying)return;at=it[i].a;np={s,a:at};sel=s+':'+at;mini();const p=PG[sel];if(p===page)follow=true;if(!follow){paint();return}if(p!==page){if(p===page+1&&i)showedUp();page=p;st.page=p;save();if(onMushaf()){place(true);near()}}paint();if(st.tr&&onMushaf()){const e=$(`#qpages [data-k="${sel}"]`);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}},
+    ok=>{if(!qPlaying)return;if(ok&&s<114&&at>=M(s)[4]-1)return listen(s+1,1,true);hush();if(!ok)toast('The recitation could not play. Check your connection.')})}
 /* one ayah, again and again, until the reader touches the page or presses Stop. The Bismillah is read only before the first round. */
 let looping=0;
-function loopAyah(s,a){hush();qPlaying=true;looping=1;sel=s+':'+a;paint();$('#qPlay').textContent='⏸';$('#qPlay').setAttribute('aria-label','Pause');surahAudio(s).catch(()=>{});
-  const b=$('#qbar'),me=sel,on=()=>qPlaying&&looping&&sel===me;b.innerHTML=`<div class="qlo"><span>🔁 <b>${esc(M(s)[1])} ${a}</b> <small id="qln"></small></span><button class="go" data-stop>Stop</button></div>`;b.hidden=false;clearOf(b);
-  const go=n=>{looping=n;$('#qln').textContent=n>1?`${n} times`:'';playList([{s,a}],()=>{},ok=>{if(!on())return;if(ok)return go(n+1);hush();ayahBar();toast('The recitation could not play. Check your connection.')},false,n>1)};go(1)}
-window.hushNow=()=>{hush();ayahBar()};
-function hush(){if(!qPlaying)return;qPlaying=false;if(looping){looping=0;$('#qbar').hidden=true}stopList();$('#qPlay').textContent='▶';$('#qPlay').setAttribute('aria-label','Play from here')}
+function loopAyah(s,a){hush();qPlaying=true;looping=1;sel=s+':'+a;np={s,a};rep=follow=true;keep=false;media();mini();paint();$('#qPlay').textContent='⏸';$('#qPlay').setAttribute('aria-label','Pause');surahAudio(s).catch(()=>{});
+  const me=np,on=()=>qPlaying&&looping&&np===me;loopBar();
+  const go=n=>{looping=n;const c=$('#qln');if(c)c.textContent=n>1?`${n} times`:'';playList([{s,a}],()=>{},ok=>{if(!on())return;if(ok)return go(n+1);hush();ayahBar();toast('The recitation could not play. Check your connection.')},false,n>1)};go(1)}
+function loopBar(){const b=$('#qbar');b.innerHTML=`<div class="qlo"><span>🔁 <b>${esc(M(np.s)[1])} ${np.a}</b> <small id="qln">${looping>1?looping+' times':''}</small></span><button class="go" data-stop>Stop</button></div>`;b.hidden=false;clearOf(b)}
+/* something else is about to speak (a lesson, a sample, Jamila): pause, and leave the lock screen to it */
+window.hushNow=()=>{const n=np;if(qPlaying){hush(true);if(onMushaf())ayahBar()}np=null;media();np=n};
+function hush(k){if(!qPlaying)return;qPlaying=false;keep=!!k;setTimeout(()=>{if(np&&!qPlaying&&!L&&navigator.mediaSession&&navigator.mediaSession.metadata)media()},0);mini();if(looping){looping=0;$('#qbar').hidden=true}stopList();$('#qPlay').textContent='▶';$('#qPlay').setAttribute('aria-label','Play from here')}
 $('#qPlay').onclick=()=>{if(qPlaying){hush();ayahBar();return}$('#qbar').hidden=true;const A=ayatOn(page),c=sel&&PG[sel]===page?sel.split(':').map(Number):A[0];listen(c[0],c[1])};
 
 /* ---------- finding a place ---------- */
 const plain=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9:\u0621-\u064a]/g,'').replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u');
 /* the tab opens on the list of surahs; choosing one opens the mushaf there. The phone's back button returns to the list. */
 window.reading=false;
-function qView(pg){reading=pg;$('#qlist').hidden=pg;if(pg){place();redrawPages()}else{hush();sel=null;ayahBar();drawCont();if(by==='juz')browse('juz')}}
-function openAt(p,k){const h=history.state;if(!(h&&h.pg))history.pushState({tab:'quran',pg:1,d:(h&&h.d||0)+1},'');page=p;reading=true;if($('#qpane').hidden)showTab('quran');$('#qlist').hidden=true;goPage(p,k)}
+function qView(pg){reading=pg;$('#qlist').hidden=pg;if(pg){place();redrawPages();if(np&&qPlaying&&PG[np.s+':'+np.a]===page)sel=np.s+':'+np.a;paint();if(looping&&qPlaying)loopBar()}else{if(!qPlaying)sel=null;ayahBar();drawCont();if(by==='juz')browse('juz')}mini()}
+function openAt(p,k){const h=history.state;if(!(h&&h.pg))history.pushState({tab:'quran',pg:1,d:(h&&h.d||0)+1},'');page=p;reading=true;if(qPlaying&&np)follow=PG[np.s+':'+np.a]===p;if($('#qpane').hidden)showTab('quran');$('#qlist').hidden=true;goPage(p,k);if(looping&&qPlaying&&follow)loopBar();mini()}
 function drawCont(){const b=$('#qcont');if(!b||!PAGES)return;b.hidden=!st.page;if(st.page)b.innerHTML=`<small>Continue</small><b>${esc(M(surahOn(page))[1])}</b><span>Page ${page}</span>`}
 const row=(go,n,a,b,c,play)=>`<li class="qr1"><button class="go1" data-go="${go}"><span class="n">${n}</span><span class="nm">${a}<small>${b}</small></span><span class="qr">${c}</span></button>${play?`<button class="pl" data-play="${play}" aria-label="Listen to ${a}">▶</button>`:''}</li>`;
 function rows(q){const w=plain(q),m=/^(\d+):(\d+)$/.exec(w),n=/^\d+$/.test(w)?+w:0;let h='';
