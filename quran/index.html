@@ -94,7 +94,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .jpane iframe{width:100%;height:100%;border:0;display:block}
 .jpane p{color:var(--ink);text-align:center;padding:30vh 24px 0;margin:0}
 body.tabbed{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.tabbed .toast{bottom:calc(76px + env(safe-area-inset-bottom))}body.injam{overflow:hidden}
-.rem{display:flex;gap:10px;align-items:center}.rem select{font:600 16px/1 inherit;font-family:inherit;padding:0 12px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--input);color:var(--inputink)}.rem .go,.rem .ghost{flex:1;min-height:48px;padding:10px 16px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px calc(-1 * max(4vw,18px)) 0;padding:0 max(4vw,18px)}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;font:500 18px/1 "EB Garamond",Georgia,serif}
 /* the mushaf */
@@ -157,6 +156,8 @@ body.tabbed{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.tabbed 
 .hero{display:grid;grid-template-columns:clamp(104px,30vw,150px) minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;margin-block:10px 0;padding:12px 16px 12px 12px;text-align:start;color:var(--ink);background:radial-gradient(70% 140% at 18% 45%,color-mix(in srgb,var(--glow) 34%,transparent),transparent),var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .hero svg{width:100%;height:auto;display:block}.hero small,.hero i,.hero b{display:block;font-style:normal}.hero small{color:var(--acc);font-size:13px;font-weight:600}.hero b{font-family:var(--title);font-weight:var(--tw);font-size:27px;line-height:1.15}.hero i{color:var(--soft);font-size:14px;margin-top:2px}.hero em{font:400 30px/1 "DM Sans",sans-serif;color:var(--acc)}
 .cat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-block:16px 7px}.cat h2{margin:0;font-family:var(--title);font-weight:var(--tw);font-size:22px;line-height:1.2}.cat span{color:var(--soft);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrem{display:flex;margin-top:10px;background:var(--chip);border-radius:14px;color:var(--ink)}.hrem[hidden]{display:none}.hrem button{border:0;background:none;color:inherit;min-height:44px;font-family:"DM Sans",system-ui,sans-serif;font-size:15px}.hrem button:first-child{flex:1;display:flex;align-items:center;gap:10px;padding:0 0 0 16px;text-align:start}.hrem b{flex:1;font-weight:600}.hrem em{font-style:normal;font-size:20px;color:var(--soft)}.hrem button:last-child{width:46px;color:var(--soft)}#hBell i{font-style:normal}#hBell:not(.on) i{filter:grayscale(1);opacity:.7}
+.remt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.remt button{min-height:50px;border:2px solid var(--line);border-radius:14px;background:var(--card2);color:var(--ink);font-size:16px;font-weight:600}.remt button[aria-pressed=true]{border-color:var(--acc);background:var(--chipon);color:var(--chipink)}
 .hpane .pics{margin-block:0}.hpane .pics button{min-height:94px;padding:9px 6px;justify-content:center;gap:5px}.hpane .pics svg{width:58px;height:47px;margin:0}.hpane .pics img{width:47px;height:47px;border-radius:50%}.pics.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-height:700px){.cat{margin-block:11px 5px}.hpane .pics button{min-height:80px;padding:6px}.hpane .pics svg{height:40px}.hpane .pics img{width:40px;height:40px}.hero{padding-block:8px}}
 @media(min-height:800px){.cat{margin-block:22px 9px}.hpane .pics button{min-height:108px;gap:7px}.hpane .pics svg{width:70px;height:57px}.hpane .pics img{width:57px;height:57px}}
@@ -351,12 +352,13 @@ footer .link{font-size:12px;color:var(--soft)}
 
 <div class="jpane" id="jpane" hidden></div>
 <section class="hpane" id="hpane" aria-label="Home">
-  <div class="hpt"><div class="brand">My Quran</div><button id="hStr" data-h="mem"></button><button data-h="set" aria-label="Settings">⚙︎</button></div>
+  <div class="hpt"><div class="brand">My Quran</div><button id="hStr" data-h="mem"></button><button id="hBell" data-h="rem" aria-label="Daily reminder"><i>🔔</i></button><button data-h="set" aria-label="Settings">⚙︎</button></div>
   <button class="hero" data-h="cont"><svg viewBox="70 22 180 112" aria-hidden="true"><ellipse cx="160" cy="126" rx="74" ry="5" fill="#000" opacity=".14"/>
       <g stroke="#7a4a1e" stroke-width="1" stroke-linejoin="round"><path fill="#a8703a" d="M92 78 L104 74 L222 120 L212 127Z"/><path fill="#c08748" d="M228 78 L216 74 L98 120 L108 127Z"/></g>
       <path fill="var(--cover)" d="M160 92 C144 80 114 75 78 80 L78 36 L242 36 L242 80 C206 75 176 80 160 92Z"/>
       <g stroke="#c9a25a" stroke-width="1.4" stroke-linejoin="round" fill="#fdf6e2"><path d="M160 84 C146 72 118 68 84 73 L84 32 C118 27 146 31 160 44Z"/><path d="M160 84 C174 72 202 68 236 73 L236 32 C202 27 174 31 160 44Z"/></g>
       <g fill="none" stroke="#8a7a55" stroke-width="1.5" stroke-linecap="round" opacity=".55"><path d="M94 42 C116 38 138 40 151 49"/><path d="M226 42 C204 38 182 40 169 49"/><path d="M94 51 C116 47 138 49 151 58"/><path d="M226 51 C204 47 182 49 169 58"/><path d="M94 60 C116 56 138 58 151 67"/><path d="M226 60 C204 56 182 58 169 67"/></g><path d="M160 44V84" stroke="#c9a25a" stroke-width="1.4"/><path d="M160 84 q3 12 -3 24 l5 -3 4 4 q4 -14 0 -26z" fill="var(--acc)"/></svg><span><small id="hcK">Continue reading</small><b id="hcN">&nbsp;</b><i id="hcP">&nbsp;</i></span><em aria-hidden="true">›</em></button>
+  <div class="hrem" id="hRem" hidden><button data-h="rem">🔔 <b>Remind me every day</b><em aria-hidden="true">›</em></button><button data-h="remx" aria-label="Hide this">✕</button></div>
   <div class="cat"><h2>Read</h2></div>
   <div class="pics"><button data-h="surahs"><svg viewBox="0 0 64 52" aria-hidden="true"><ellipse cx="32" cy="48" rx="22" ry="3" fill="#000" opacity=".12"/><path fill="var(--g2)" d="M32 14C25 9 15 7 5 8v32c10-1 20 1 27 6 7-5 17-7 27-6V8c-10-1-20 1-27 6z"/><g fill="#fdf6e2"><path d="M32 12C26 7 17 5 8 6v31c9-1 18 1 24 6z"/><path d="M32 12c6-5 15-7 24-6v31c-9-1-18 1-24 6z"/></g><path stroke="#c9b98f" stroke-width="2" stroke-linecap="round" fill="none" d="M14 14c5 0 9 1 12 3M14 21c5 0 9 1 12 3M14 28c5 0 9 1 12 3M50 14c-5 0-9 1-12 3M50 21c-5 0-9 1-12 3M50 28c-5 0-9 1-12 3"/><path stroke="#c9a25a" stroke-width="1.300" d="M32 12v31"/></svg><span>Surahs</span></button><button data-h="listen"><svg viewBox="0 0 64 52" aria-hidden="true"><ellipse cx="32" cy="48" rx="22" ry="3" fill="#000" opacity=".12"/><path fill="none" stroke="#e0ab42" stroke-width="5" stroke-linecap="round" d="M12 31v-4a20 20 0 0 1 40 0v4"/><g fill="var(--g1)"><rect x="6" y="27" width="13" height="19" rx="5.500"/><rect x="45" y="27" width="13" height="19" rx="5.500"/></g><path stroke="#b5543a" stroke-width="3" stroke-linecap="round" d="M25.500 31v6M32 26v16M38.500 31v6"/></svg><span>Listen</span></button><button data-h="tajweed"><svg viewBox="0 0 64 52" aria-hidden="true"><ellipse cx="32" cy="48" rx="22" ry="3" fill="#000" opacity=".12"/><rect x="8" y="4" width="48" height="42" rx="9" fill="var(--g1)"/><rect x="12" y="8" width="40" height="34" rx="6" fill="#fdf6e2"/><text x="32" y="33" text-anchor="middle" font-family="Amiri,serif" font-weight="700" font-size="27" fill="#b5543a">نّ</text><circle cx="19" cy="15" r="2.600" fill="#e0ab42"/><circle cx="45" cy="15" r="2.600" fill="var(--g1)"/></svg><span>Tajweed</span></button></div>
   <button class="tcard" data-h="topics"><svg viewBox="0 0 64 52" aria-hidden="true"><ellipse cx="32" cy="48" rx="22" ry="3" fill="#000" opacity=".12"/><path fill="var(--g2)" d="M10 6h36a4 4 0 0 1 4 4v36H14a6 6 0 0 1-6-6V8a2 2 0 0 1 2-2z"/><path fill="#fdf6e2" d="M14 37h36v7H14a3.500 3.500 0 0 1 0-7z"/><path fill="#c1503a" d="M34 6h7v15l-3.500-3-3.500 3z"/><path stroke="#e0ab42" stroke-width="2" stroke-linecap="round" d="M15 13h12M15 19h12M15 25h9"/><circle cx="46" cy="29" r="8.500" fill="#fdf6e2" stroke="#e0ab42" stroke-width="3.500"/><path stroke="#e0ab42" stroke-width="4.500" stroke-linecap="round" d="M52.500 35.500l6 6"/></svg><span><b>Topics</b><small>What does the Quran say about…</small></span><em aria-hidden="true">›</em></button>
@@ -713,9 +715,22 @@ async function onlyOne(){/* a phone that already gets the Lantern page's own nud
     if(p.landed)await c.put('/__prefs/lantern',new Response(JSON.stringify({lantern:false,landed:true}),{headers:{'Content-Type':'application/json'}}));
     else{const root=(await navigator.serviceWorker.getRegistrations()).find(g=>new URL(g.scope).pathname==='/'),s=root&&await root.pushManager.getSubscription();if(s)await s.unsubscribe();await c.delete('/__prefs/lantern')}
     const l=JSON.parse(localStorage.getItem('lantern.v1')||'{}');delete l.nudge;localStorage.setItem('lantern.v1',JSON.stringify(l))}catch(e){}}
-async function remindOff(){try{await dropPush()}catch(e){}setRem({hour:rem().hour})}
-const remindHtml=()=>{const on=remOn(),h=rem().hour||9;return `<h4 id="remh">Daily reminder</h4>   <div class="rem"><select id="remHour" aria-label="Time">${REM_HOURS.map(([v,l])=>`<option value="${v}"${v===h?' selected':''}>${l}</option>`).join('')}</select><button class="${on?'ghost':'go'}" data-rem="${on?'off':'on'}">${on?'Turn off':'Turn on'}</button></div><p class="hint" id="remMsg" role="status">${on?`On, around ${(REM_HOURS.find(x=>x[0]===h)||[9,'9am'])[1]} each day.`:''}</p>`};
-window.quranRemindOn=remOn;window.quranRemind=()=>{settingsSheet();const x=$('#remh');if(x)x.scrollIntoView({block:'start'})};
+async function remindOff(){try{await dropPush()}catch(e){}setRem({hour:rem().hour,hide:1})}
+/* one place to set it: opened by the bell and the line on the home page, by Settings and by Jamila's tab */
+const remLabel=h=>(REM_HOURS.find(x=>x[0]===h)||[9,'9am'])[1];
+function remindSheet(done){const sh=document.createElement('div');sh.className='sheet';let h=rem().hour||9,busy=false;
+  const draw=(msg='')=>{const on=remOn();sh.innerHTML=`<div role="dialog" aria-label="Daily reminder"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Daily reminder</h3><button class="ghost" id="shx" style="padding:8px 16px;min-height:0">Close</button></div>
+    <p class="hint" style="font-size:16px">${on?`On, around ${remLabel(rem().hour)} each day.`:'When should we remind you?'}</p>
+    <div class="remt">${REM_HOURS.map(([v,l])=>`<button data-rh="${v}" aria-pressed="${v===h}">${l}</button>`).join('')}</div>
+    <button class="${on?'ghost':'go'}" data-rem="${on?'off':'on'}" style="width:100%">${on?'Turn off':'Turn on'}</button><p class="hint" id="remMsg" role="status" style="margin-top:12px">${msg}</p></div>`};
+  const end=()=>{sh.remove();if(window.drawHub)drawHub();if(done)done()};
+  draw();document.body.append(sh);
+  sh.onclick=async e=>{if(busy)return;if(e.target===sh||e.target.id==='shx'){end();return}
+    const t=e.target.closest('[data-rh]');if(t){h=+t.dataset.rh;if(!remOn()){draw();return}
+      busy=true;draw('Changing the time…');const m=await remindOn(h);busy=false;if(m)draw(m);else{end();toast(`Done. Every day around ${remLabel(h)}.`)}return}
+    const b=e.target.closest('[data-rem]');if(!b)return;const on=b.dataset.rem==='on';busy=true;b.disabled=true;b.textContent=on?'Turning on…':'Turning off…';
+    const m=await(on?remindOn(h):remindOff());busy=false;if(m)draw(m);else{end();toast(on?`Done. Every day around ${remLabel(h)}.`:'Reminder off.')}}}
+window.quranRemindOn=remOn;window.quranRemind=()=>remindSheet();
 const palmLit=()=>{try{return Object.values((JSON.parse(localStorage.getItem('lantern.v1'))||{}).lit||{}).some(Boolean)}catch(e){return false}};
 
 function drawHome(){$('#hac').innerHTML=audioControls();
@@ -1060,22 +1075,20 @@ function settingsSheet(){
   const draw=()=>{const t=LOOKS[st.theme]?st.theme:'f';sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Settings</h3><button class="go" id="shx" style="padding:8px 16px;min-height:0">Done</button></div>
    <h4>Look</h4><div class="looks">${Object.entries(LOOKS).map(([k,l])=>`<button data-look="${k}" aria-pressed="${t===k}"><span class="sw ${k}"></span>${l.name}</button>`).join('')}</div>
    <h4>Recitation</h4>${audioControls()}
-   ${remindHtml()}
+   <h4>Daily reminder</h4><button class="ghost" id="sRem" style="width:100%">🔔 ${remOn()?`On, around ${remLabel(rem().hour)}`:'Remind me every day'}</button>
    <h4>Tajweed colours</h4><div class="ac"><span><button data-tj="1" aria-pressed="${tjOn()}">On</button><button data-tj="0" aria-pressed="${!tjOn()}">Off</button></span></div><div class="tjk open">${TJ_KEY.map(([k,l])=>`<div><i class="tj-${k}">●</i> ${l}</div>`).join('')}</div>
    <button class="ghost" data-tjg style="width:100%;margin-top:12px">Learn the tajweed rules</button>
    <h4>Your progress</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sCloud">☁️ Cloud save and code</button><button class="ghost" id="sSur">My surahs</button>${!jamKey()&&palmLit()?'<button class="ghost" id="sPalm">🌴 My palm</button>':''}<button class="ghost" id="exp">Backup file</button><button class="ghost" id="imp">Restore a backup</button></div>
    <h4>About</h4><p class="hint">Mushaf pages and lettering: King Fahd Glorious Quran Printing Complex, Madinah. Tajweed page fonts provided by <a class="link" href="https://quran.foundation" target="_blank" rel="noopener">Quran Foundation</a>. Arabic text: King Fahd Complex Uthmani text (QuranEnc). English: Saheeh International (Tanzil). Recitation and tajweed text: Quran data provided by Quran Foundation, and EveryAyah.</p><p class="hint"><a class="link" href="/quran/privacy/">Privacy</a> · <a class="link" href="/quran/terms/">Terms</a></p>
    <h4>More from Nafeezie</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="ghost" href="/" style="text-decoration:none">Now You Have Landed</a></div></div>`};
   draw();document.body.append(sh);
-  sh.onchange=e=>{if(e.target.id==='remHour'&&remOn()){const h=+e.target.value;$('#remMsg').textContent='Changing the time…';remindOn(h).then(m=>{const y=sh.firstChild.scrollTop;draw();sh.firstChild.scrollTop=y;if(m)$('#remMsg').textContent=m})}};
   sh.onclick=e=>{if(e.target===sh||e.target.id==='shx'){sh.remove();return}
     if(e.target.closest('[data-tjg]')){sh.remove();tajweedSheet();return}
     const tj=e.target.closest('[data-tj]');if(tj){st.tajweed=tj.dataset.tj==='1';save();draw();if(window.tajweedChanged)tajweedChanged();toast(st.tajweed?'Tajweed colours on.':'Tajweed colours off.');return}
     const l=e.target.closest('[data-look]');if(l){st.theme=l.dataset.look;save();applyLook();draw();return}
     if(e.target.id==='sCloud'){sh.remove();cloudSheet();return}
     if(e.target.id==='sPalm'){sh.remove();goTab('jamila');return}
-    const rb=e.target.closest('[data-rem]');if(rb){const y=sh.firstChild.scrollTop,on=rb.dataset.rem==='on',h=+$('#remHour').value;rb.disabled=true;rb.textContent=on?'Turning on…':'Turning off…';
-      (on?remindOn(h):remindOff()).then(m=>{draw();sh.firstChild.scrollTop=y;if(m)$('#remMsg').textContent=m;else toast(on?'Done. Jamila will find you.':'Reminder off.')});return}
+    if(e.target.id==='sRem'){sh.remove();remindSheet();return}
     if(e.target.id==='sSur'){sh.remove();surahSheet();return}
     if(e.target.id==='exp'){backupFile();return}
     if(e.target.id==='imp'){$('#impf').value='';$('#impf').click();sh.remove();return}
