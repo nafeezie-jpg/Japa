@@ -1,8 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>test</title><pre id="o">running</pre><script>
-const SB='https://mydzixaknqldrcfakirn.supabase.co',K='sb_publishable_lCKhdnVQ7-z5mv1iC565ow_EQr3H2Mk';
-(async()=>{const o=[];const t=async(n,u,h)=>{try{const r=await fetch(u,{headers:h||{}});const L=r.headers.get('content-length');r.body&&r.body.cancel&&r.body.cancel();o.push(n+' OK '+r.status+' '+L+' '+r.headers.get('content-type')+' '+u)}catch(e){o.push(n+' FAIL '+e+' '+u)}document.getElementById('o').textContent=o.join('\n')};
-for(const k of ['alafasy','sudais','abdulbasit','husary','minshawi','shuraim','shatri','rifai'])for(const c of k==='alafasy'?[1,2,18,36,67,112]:[2,36]){try{const j=await(await fetch(SB+'/functions/v1/quran-timing?reciter='+k+'&chapter='+c,{headers:{apikey:K,Authorization:'Bearer '+K}})).json();const f=j.audio_files&&j.audio_files[0];await t(k+' '+c+' size '+(f&&f.file_size),f&&f.audio_url)}catch(e){o.push(k+c+' timing '+e)}}
-await t('range','https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/1.mp3',{Range:'bytes=0-99'});
-for(const d of ['Alafasy_128kbps','Alafasy_64kbps','Abdurrahmaan_As-Sudais_192kbps'])await t('ea','https://everyayah.com/data/'+d+'/001001.mp3');
-await t('vq','https://verses.quran.com/Alafasy/mp3/001001.mp3');o.push('DONE');document.getElementById('o').textContent=o.join('\n')})()
-</script>
