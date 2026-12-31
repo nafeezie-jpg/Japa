@@ -86,8 +86,9 @@ $('#qbar').onclick=e=>{const[s,a]=(sel||'1:1').split(':').map(Number);
 async function reflectOn(s,a){await themesP;await tjWait(s);const d=await surah(s).catch(()=>null);const g=themeAt(s,a),sh=document.createElement('div');sh.className='sheet';
   const draw=()=>{const R=(st.reflections||[]).filter(r=>r.s===s&&(r.b||r.a)>=g[0]&&r.a<=g[1]);
     sh.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="ref" style="margin:0">${esc(M(s)[1])} · ${g[1]>g[0]?`ayat ${g[0]} to ${g[1]}`:`ayah ${g[0]}`}</div><button class="go" data-ok style="padding:8px 16px;min-height:0">Done</button></div>
-      ${d?`<div style="margin-top:8px">${d.slice(g[0]-1,g[1]).map((r,i)=>bothHtml(s,g[0]+i,r[0],r[1])).join('')}</div>`:''}<div class="pq" style="margin:14px 0">${esc(g[2])}</div>${R.map(r=>`<div class="mgr">${r.q!==g[2]?`<div class="rq">${esc(r.q)}</div>`:''}${wordsHtml(r)}<div class="ref" style="margin:0">${esc(r.d)}</div></div>`).join('')}
-      <textarea class="rxx" placeholder="Write your reflection or your prayer, if you like."></textarea><button class="go green" data-save style="width:100%;margin-top:10px">Save reflection</button></div>`};
+      <div class="pq" style="margin:14px 0">${esc(g[2])}</div>${R.map(r=>`<div class="mgr">${r.q!==g[2]?`<div class="rq">${esc(r.q)}</div>`:''}${wordsHtml(r)}<div class="ref" style="margin:0">${esc(r.d)}</div></div>`).join('')}
+      <textarea class="rxx" placeholder="Write your reflection or your prayer, if you like."></textarea><button class="go green" data-save style="width:100%;margin-top:10px">Save reflection</button>
+      ${d?`<div style="margin-top:26px">${d.slice(g[0]-1,g[1]).map((r,i)=>bothHtml(s,g[0]+i,r[0],r[1])).join('')}</div>`:''}</div>`};/* the question first, the ayat and their meaning below it: some passages are long */
   draw();document.body.append(sh);
   sh.onclick=e=>{if(e.target===sh||e.target.closest('[data-ok]')){sh.remove();return}
     if(e.target.closest('[data-save]')){const x=sh.querySelector('.rxx').value.trim();if(!x){toast('Write a few words first.');return}st.reflections.push({s,a:g[0],b:g[1],q:g[2],x,d:today()});save();draw();toast(['Saved',showedUp(1)].filter(Boolean).join('. '));redrawPages()}}}
@@ -152,6 +153,8 @@ $('#qlist').onclick=e=>{if(e.target.closest('#qSet')){settingsSheet();return}if(
   const l=e.target.closest('[data-play]');if(l){const[s,a]=l.dataset.play.split(':').map(Number);openAt(PG[s+':'+a]);listen(s,a);return}
   const b=e.target.closest('[data-go]');if(b){const g=b.dataset.go;quiet='q' in b.dataset;g[0]==='p'?openAt(+g.slice(1)):openAt(PG[g],/:1$/.test(g)&&!quiet?null:g);quiet=false}};
 $('#qIdx').onclick=qBack;
+/* reflect from the top of the page: the passage of the ayah chosen or being recited, otherwise the first one on the page */
+$('#qRef').onclick=()=>{if(!PAGES){toast('One moment, the Quran is loading.');return}const[s,a]=sel&&PG[sel]===page?sel.split(':').map(Number):ayatOn(page)[0];reflectOn(s,a)};
 $('#qTr').onclick=()=>{st.tr=!st.tr;save();$('#qTr').setAttribute('aria-pressed',!!st.tr);redrawPages()};
 $('#qAud').onclick=()=>audioSheet(qPlaying&&np?np.s:sel?+sel.split(':')[0]:surahOn(page));
 window.auRows=()=>{if(by==='surah'&&PAGES)$('#qlist .list').innerHTML=rows($('#qlist .find').value)};
