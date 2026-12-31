@@ -18,7 +18,7 @@ const pagesP=edition(colour).catch(()=>{colour=!colour;return edition(colour)}).
 /* change edition and stay on the same ayah */
 async function setColour(c){if(c===colour||!PAGES)return;let e;try{e=await edition(c)}catch(x){return}const at=sel||ayatOn(page)[0].join(':');colour=c;PAGES=e.j;PG=e.g;page=PG[at];st.page=page;save();if(reading)place();redrawPages(true)}
 window.tajweedChanged=()=>setColour(tjOn());
-let toldOff=false;function noColour(){if(!toldOff){toldOff=true;toast('Tajweed colours need the internet. Showing the plain mushaf.')}return setColour(false)}
+let toldOff=false;function noColour(){if(!toldOff){toldOff=true;toast('Tajweed colours need a good connection. Showing the plain mushaf.')}return setColour(false)}
 addEventListener('online',()=>{if(tjOn()&&!colour&&!L)setColour(true)});
 const ayatOn=p=>{const o=[],k=new Set();PAGES[p-1].forEach(l=>Array.isArray(l)&&l.forEach(([s,a])=>{if(!k.has(s+':'+a)){k.add(s+':'+a);o.push([s,a])}}));return o};
 /* the surah named at the top of a page: the one its first ayah belongs to */
@@ -29,6 +29,8 @@ const FF={};
 const FOX=/Firefox/.test(navigator.userAgent);/* Firefox reads the colours from a different font format */
 const fam=p=>(colour?'mt':'mu')+p;
 function font(p){const k=fam(p);if(!FF[k]){const f=new FontFace(k,`url(${colour?'https://verses.quran.foundation/fonts/quran/hafs/v4/'+(FOX?'ot-svg/light':'colrv1')+'/woff2':'/quran/data/mushaf'}/p${p}.woff2)`);FF[k]={f,p:f.load().then(()=>{document.fonts.add(f)}).catch(e=>{delete FF[k];throw e})}}return FF[k].p}
+/* with the plain mushaf saved on the phone, a coloured page gets six seconds to arrive, then the saved one is shown */
+const soon=x=>colour&&isKept()?Promise.race([x,new Promise((_,no)=>setTimeout(()=>no(0),6000))]):x;
 function dropFonts(){if(L)return;/* a lesson may be using its own pages */for(const k in FF){const n=+k.slice(2);if(n!==1&&Math.abs(n-page)>6){try{document.fonts.delete(FF[k].f)}catch(e){}delete FF[k]}}}
 
 /* ---------- drawing ---------- */
@@ -46,12 +48,12 @@ async function fill(p){const el=qp.children[p-1],v=`${!!st.tr} ${colour}`;if(!el
   try{
     if(st.tr){const A=ayatOn(p),D={};for(const[s]of A)if(!D[s]){D[s]=await surah(s);await tjWait(s)}if(el.dataset.v!==v)return;
       el.innerHTML=top+A.map(([s,a])=>`${a===1?`<div class="ms"><span class="qr">سُورَةُ ${esc(M(s)[3])}</span></div>`:''}<div class="mv" data-k="${s}:${a}"><div class="ayah qr">${arOf(s,a,D[s][a-1][0])} <span class="an">﴿${arNum(a)}﴾</span></div><p>${esc(D[s][a-1][1])}</p></div>`).join('')+num}
-    else{await Promise.all([font(p),font(1),themesP]);if(el.dataset.v!==v)return;
+    else{await Promise.all([soon(font(p)),soon(font(1)),themesP]);if(el.dataset.v!==v)return;
       /* the glyph codes mean nothing in any other font, so a page is never drawn without its own */
       if(![...document.fonts].some(f=>f.family.replace(/"/g,'')===fam(p)&&f.status==='loaded'))throw 0;
       el.innerHTML=top+`<div class="mls${PAGES[p-1].length<15?' few':''}" style="font-family:${fam(p)}">${PAGES[p-1].map(l=>lineHtml(l,p)).join('')}</div>`+num;fit(el)}
     paint()
-  }catch(e){if(c&&!st.tr){if(colour)noColour();return}delete el.dataset.v;el.innerHTML='<div class="mw">This page needs the internet the first time.<br><button class="ghost" data-again>Try again</button></div>'}}
+  }catch(e){if(c&&!st.tr){if(colour)noColour();return}delete el.dataset.v;el.innerHTML='<div class="mw">This page needs the internet the first time.<br>Settings can save the whole Quran on your phone.<br><button class="ghost" data-again>Try again</button></div>'}}
 /* one letter size for the whole page, so the longest line fills the width. Every line runs edge to edge, as in print:
    measured on all 604 pages of the plain edition, only a few closing lines on pages 602 to 604 are short there, and those sit in the middle */
 function fit(el){const box=el.querySelector('.mls');if(!box)return;const W=box.clientWidth,L=[...box.querySelectorAll('.ml')];if(!W||!L.length)return;

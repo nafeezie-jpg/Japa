@@ -1,17 +1,32 @@
-/* My Quran offline support: the page and the Quran text are kept on the phone, so lessons open without a connection.
-   Recitation audio still streams. Bump VERSION when the page changes in a way that must reach phones at once. */
+/* My Quran on the phone. It opens from the copy already on the phone, at once, whatever the connection, and looks for a newer version behind it
+   (31 Dec 2026: a tester in Nigeria needed a strong connection just to open it, because every file was asked for again first).
+   SHELL: the app itself. All of it is fetched and only then swapped, so an old page never meets a new script. The page is told ("fresh") and reloads
+   itself if the reader has not touched it yet; otherwise the new version is there next time. KEEP: files that never change. Recitation audio streams.
+   The cache keeps its name on purpose: a new name would throw away the pages readers have saved. */
 const VERSION='myquran-v1';
-const CORE=['/quran/','/quran/index.html','/quran/manifest.json','/quran/themes.json','/quran/mushaf.js','/quran/tajweed.js','/quran/topics.js','/quran/data/mushaf/pages.json','/quran/data/mushaf/pages-tajweed.json','/quran/data/mushaf/p1.woff2','/quran/privacy/','/quran/icons/icon-192.png','/lantern/jamila-192.png','/quran/data/ends.json','/quran/data/lessons.json','/install.js'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
+const SHELL=['/quran/','/quran/themes.json','/quran/mushaf.js','/quran/tajweed.js','/quran/topics.js','/quran/manifest.json','/install.js'];
+const KEEP=['/quran/data/ends.json','/quran/data/lessons.json','/quran/data/mushaf/pages-tajweed.json','/quran/data/mushaf/pages.json','/quran/data/mushaf/p1.woff2',
+  ...['eb-garamond-latin-400-normal','eb-garamond-latin-500-normal','eb-garamond-latin-600-normal','eb-garamond-latin-400-italic','dm-sans-latin-400-normal','dm-sans-latin-500-normal','dm-sans-latin-700-normal','amiri-arabic-400-normal','amiri-arabic-700-normal','amiri-latin-400-normal','amiri-quran-arabic-400-normal','amiri-quran-latin-400-normal'].map(f=>`/quran/fonts/${f}.woff2`),
+  '/quran/icons/icon-192.png','/lantern/jamila-192.png','/quran/privacy/'];
+let busy=null;
+function refresh(){return busy=busy||(async()=>{
+  const c=await caches.open(VERSION);let changed=false;
+  const got=await Promise.all(SHELL.map(async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;const old=await c.match(u);if(!old||await old.text()!==await r.clone().text())changed=true;return[u,r]}));
+  if(changed)await Promise.all(got.map(([u,r])=>c.put(u,r)));
+  return changed})().finally(()=>{busy=null})}
+const look=()=>refresh().then(async ch=>{if(ch)(await self.clients.matchAll({type:'window'})).forEach(w=>{if(new URL(w.url).pathname.startsWith('/quran/'))w.postMessage('fresh')})}).catch(()=>{});
+const kept=async(key,req)=>{const c=await caches.open(VERSION),r=await c.match(key);if(r)return r;const n=await fetch(req);if(n.ok&&n.status===200)c.put(key,n.clone());return n};
+self.addEventListener('install',e=>{e.waitUntil(refresh().then(()=>self.skipWaiting()).then(async()=>{const c=await caches.open(VERSION);await Promise.allSettled(KEEP.map(async u=>{if(!await c.match(u))await c.add(u)}))}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('myquran-')&&x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('message',e=>{if(e.data==='look')e.waitUntil(look())});
 self.addEventListener('fetch',e=>{
-  const u=new URL(e.request.url);
+  const u=new URL(e.request.url),p=u.pathname;
   if(e.request.method==='GET'&&u.origin==='https://verses.quran.foundation'&&u.pathname.startsWith('/fonts/')){/* tajweed page fonts: kept on the phone once read, as Quran Foundation's terms allow */
     e.respondWith(caches.open('quran-fonts').then(c=>c.match(e.request.url).then(r=>r||fetch(e.request).then(n=>{if(n.ok&&n.type==='cors')c.put(e.request.url,n.clone());return n}))));return}
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
-  if(u.pathname.startsWith('/quran/data/')){/* the Quran text never changes: cache first */
-    e.respondWith(caches.open(VERSION).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(n=>{if(n.ok)c.put(e.request,n.clone());return n}))));return}
-  if(e.request.mode==='navigate'||u.pathname.startsWith('/quran/')||u.pathname==='/lantern/jamila-192.png'){/* the page: fresh when online, saved copy when offline */
+  if(p==='/quran/'||p==='/quran/index.html'){e.respondWith(kept('/quran/',e.request));if(e.request.mode==='navigate')e.waitUntil(look());return}
+  if(SHELL.includes(p)||p.startsWith('/quran/data/')||p.startsWith('/quran/fonts/')||p.startsWith('/quran/icons/')||p==='/lantern/jamila-192.png'){e.respondWith(kept(p,e.request));return}
+  if(e.request.mode==='navigate'||p.startsWith('/quran/')){/* the rest: fresh when online, saved copy when offline */
     e.respondWith(fetch(e.request).then(n=>{if(n.ok){const cp=n.clone();caches.open(VERSION).then(c=>c.put(e.request,cp))}return n}).catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('/quran/'):Response.error()))))}
 });
 
