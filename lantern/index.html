@@ -236,6 +236,8 @@ main{padding-block:18px 40px}
 <script src="lines.js"></script>
 <script src="nudges.js"></script>
 <script>
+/* inside My Quran, today's lantern keeps the reader's streak there */
+function tellQuran(quiet){try{if(parent!==window&&parent.jamilaLit)parent.jamilaLit(quiet)}catch(e){}}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -425,7 +427,7 @@ function drawCard(m,d){
    <div class="dua"><p>${esc(C.dua)}</p><button class="ameen" id="ameen" ${lit?'disabled':''}>${lit?'🏮 Lit. Ameen.':'🤲 Ameen'}</button></div>
    <div class="share"><button id="shareImg">📤 Share today's note</button></div>`;
   $('#didb').onclick=e=>{st.did[k]=!st.did[k];save();e.target.setAttribute('aria-pressed',!!st.did[k]);e.target.textContent=st.did[k]?'Done ✓':"I'll try";if(st.did[k])say(deal('did',LANTERN_LINES.did),'happy')};
-  $('#ameen').onclick=e=>{st.lit[k]=true;save();chime();e.target.disabled=true;e.target.textContent='🏮 Lit. Ameen.';$('#fanous').classList.add('lit');drawMonth();drawGarden(true);
+  $('#ameen').onclick=e=>{st.lit[k]=true;save();if(isToday)tellQuran();chime();e.target.disabled=true;e.target.textContent='🏮 Lit. Ameen.';$('#fanous').classList.add('lit');drawMonth();drawGarden(true);
     say(isToday?deal('ameen',LANTERN_LINES.ameen):deal('ameenPast',LANTERN_LINES.ameenPast),'laugh')};
   const text=`🏮 ${C.t}\n\n${C.ar}\n\n"${C.en}"\n(${srcOf(C)})\n\nToday: ${C.do}\n\n${C.dua} Ameen.\n\nJamila's Lantern, a daily note from Rajab to Eid:\nhttps://nowyouhavelanded.com/lantern/`;
   $('#shareImg').onclick=()=>shareImage(C,m,d,text);
@@ -598,7 +600,7 @@ window.jamilaHello=()=>lvReady.then(()=>{if(!H||!M||!st.g)return;const k=keyOf(H
 /* start */
 drawDate();setupRemind();setupSalam();drawGarden();try{if(H)$('#moon').innerHTML=moonSVG(H.d)}catch(e){}
 if(H&&M){
-  if(st.lit[keyOf(H.m,H.d)])$('#fanous').classList.add('lit');
+  if(st.lit[keyOf(H.m,H.d)]){$('#fanous').classList.add('lit');tellQuran(1)}
   drawCard(H.m,H.d);drawMonth();
   if(inQuran&&H.m===10&&H.d===3)$('#card').insertAdjacentHTML('afterend','<p class="note" style="text-align:center;margin:16px 0 0">The lantern rests after today, until Rajab. Your palm will be waiting in Settings. If you turned on my reminder, I will keep nudging you about your Quran.</p>');
   say(todayHello(),'happy');
