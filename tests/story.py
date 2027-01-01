@@ -2,7 +2,7 @@
 # Checks: setup, stage labels, meters carry over, no scene repeats inside a life, goal scenes appear, the story ends at landing 19.
 # Run: python3 tests/story.py  (add "shots" to save screenshots in tests/shots/)
 import asyncio, os, sys, random, datetime
-PAGE = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
+PAGE = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'landed', 'index.html'))
 SHOTS = 'shots' in sys.argv
 from playwright.async_api import async_playwright
 issues = []

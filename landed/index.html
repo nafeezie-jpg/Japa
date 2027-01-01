@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://nowyouhavelanded.com/og-landed.png">
 <link rel="canonical" href="https://nowyouhavelanded.com/landed/">
 <link rel="manifest" href="/manifest.json">
-<meta name="build" content="20261201141011">
+<meta name="build" content="20270101143536">
 <link rel="apple-touch-icon" href="/hub-apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1580,11 +1580,16 @@ const EU = () => { const c = C(), lang = L.lang, shared = Math.round(RENT()*0.75
    {l:`Book her a taxi, ${M(A(40))}`, fx:{cash:-A(40), home:3}, r:"You book it from your phone. She tells the whole family you sent her a driver, and your account takes the applause quietly."}]},
  {day:15, auto:'pay1'},
  contribution(),
- {day:18, text: EN() ? `You have a fever, and the next GP appointment in ${T()} is in eleven days.` : `You have a fever, and the pharmacist only speaks ${lang}. You explain your symptoms by pointing at your body and making noises.`,
+ {day:18, when: s => pickV('eu18',grow(s,1,'2027-01-02'))===0, text: EN() ? `You have a fever, and the next GP appointment in ${T()} is in eleven days.` : `You have a fever, and the pharmacist only speaks ${lang}. You explain your symptoms by pointing at your body and making noises.`,
   choices:[
    {l: EN() ? "Ask the pharmacist instead" : "Point and perform", fx:{peace:-2}, r: EN() ? "The pharmacist is quick, kind, and asks which state you are from. She is from Edo." : "She understands everything from your performance and gives you the right tablets. You are a gifted actor."},
    {l:"Call a Nigerian nurse in the group", fx:{home:3, peace:4}, r:"She video calls you, sorts everything out, and scolds you for not wearing a hat."},
    {l:"Treat it with ginger at home", fx:{peace:-4, home:2}, r:"Ginger, lemon, and stubbornness. You recover in nine days instead of three."}]},
+ {day:18, art:'food', when: s => (!s.daily || s.daily >= '2027-01-02') && pickV('eu18',grow(s,1,'2027-01-02'))===1, text:`A ${STU() ? 'classmate' : 'colleague'} invites you to her birthday dinner. At the end the waiter brings twelve separate bills, and yours includes a slice of her cake.`,
+  choices:[
+   {l:"Pay your share and smile", fx:{cash:-A(35), peace:2, future:3}, r:`You pay ${M(A(35))} for pasta and a slice of someone else's birthday. In ${O()}, the celebrant feeds everybody, so you miss home a little.`},
+   {l:"Offer to pay for the whole table", fx:{cash:-A(120), peace:-3, future:2}, r:"The table goes quiet. Nobody here has ever seen it done, so they decide you are either very rich or related to Dangote. You become the story of the night."},
+   {l:`"I don chop before I come"`, fx:{peace:-3, future:-1}, r:"You sip tap water for two hours while everyone eats. On the way home you buy a kebab, the closest thing this city has to suya."}]},
  doubt(20, EN() ? `You sit on a wet bench in ${T()} after another rejection email.` : `You sit in a ${lang} class where the teenagers learn faster than you.`, "You write them in the back of your phrasebook. Safety, a future, and a passport that opens more doors."),
  farm(), promise(),
  {day:22, art:'food', when: s => pickV('eu22',grow(s,1,'2026-11-02'))===0, text:`The nearest African shop to your place is two trains away. The Nigerian community is small enough that everybody knows your business by Friday.`,
@@ -1597,11 +1602,16 @@ const EU = () => { const c = C(), lang = L.lang, shared = Math.round(RENT()*0.75
    {l:"Turn around and say hello", fx:{peace:4, home:3, future:2}, set:{network:true}, r:`"${c.exclaim} Naija?" you say. He laughs, and you both miss your stop to keep talking. By evening you are in his church group, his football group, and the planning group for his cousin's wedding.`},
    {l:"Ask where to buy palm oil", fx:{cash:-A(25), peace:5, home:2}, r:`He knows a man who knows a man with a shop behind the station. The palm oil costs ${M(A(25))} and tastes like Saturday in ${O()}.`},
    {l:"Pretend you heard nothing", fx:{peace:-3, future:1}, r:"You stare at your phone like a proper European. He gets off two stops later, and you spend the evening wondering if he knew where to find good pepper."}]},
- {day:23, art:'phone', text: EN() ? "An official letter about your permit arrives, written in English so formal that it might as well be Latin." : `An official letter arrives in ${lang}. The translation app turns it into a court summons. Your hands start shaking.`,
+ {day:23, art:'phone', when: s => pickV('eu23',grow(s,1,'2027-01-02'))===0, text: EN() ? "An official letter about your permit arrives, written in English so formal that it might as well be Latin." : `An official letter arrives in ${lang}. The translation app turns it into a court summons. Your hands start shaking.`,
   choices:[
    {l:"Take it to the migrant help office", fx:{peace:4, future:6}, r:"The adviser reads it in ten seconds. It is a reminder to renew something in four months. You laugh until you cry."},
    {l:"Ask the Naija group", fx:{peace:2, home:2}, r:"Thirty people reply with thirty translations. Two are correct, and one is a prayer."},
    {l:"Put it in a drawer and pray", fx:{peace:-6, future:-4}, r:"The drawer keeps it safe for three weeks. Then a second letter arrives, angrier."}]},
+ {day:23, art:'phone', when: s => (!s.daily || s.daily >= '2027-01-02') && pickV('eu23',grow(s,1,'2027-01-02'))===1, text:`Your landlord texts to say there will be no hot water for "a few days". He does not say how many.`,
+  choices:[
+   {l:`Buy a kettle, ${M(A(25))}`, fx:{cash:-A(25), peace:3}, r:"Three kettles of boiling water and one bucket. You bathe the way you did during every NEPA season, and it feels like home for ten minutes."},
+   {l:"Bathe at the gym", fx:{cash:-A(30), peace:2, future:2}, r:`You pay ${M(A(30))} for a month you will use only for showers. The staff think you are very dedicated.`},
+   {l:"Message him every morning", fx:{peace:-2, future:3}, r:`You text him daily in your best ${lang}. On day three he arrives with a plumber, mostly to make the messages stop.`}]},
  {day:25, auto:'pay2'},
  {day:27, when: s => s.f.sibling==='sent', auto:'roof'},
  friend(), finale()
@@ -4808,13 +4818,13 @@ function contScenes(){
     add(chap, want);
     if(out.length < want){   // a very long life: let the oldest memories come back
       const old = (S.cSeen || []).filter(k => !out.includes(k)), pool = new Map(chap.concat(gen).map(sc => [sceneKey(sc), sc]));
-      for(const k of old){ if(out.length >= want) break; if(pool.has(k)) out.push(k); }
+      for(const k of old){ if(out.length >= want) break; const sc = pool.get(k); if(sc && (!sc.when || sc.when(S))) out.push(k); }
     }
     S.cPick = out; S.cSeen = (S.cSeen || []).filter(k => !out.includes(k)).concat(out).slice(-500);
   }
   const byKey = new Map(goal.concat(deps, chap, gen).map(sc => [sceneKey(sc), sc]));
   const out = [{day:1, auto:'fortnight', label, core:1}];
-  S.cPick.forEach((k, i) => { const sc = byKey.get(k); if(sc) out.push(Object.assign({}, sc, {day:2 + i*2, label, core:1})); });
+  S.cPick.forEach((k, i) => { const sc = byKey.get(k); if(sc) out.push(Object.assign({}, sc, {day:2 + i*2, label, core:1, when:null})); });   // checked when picked, so a choice earlier in the chapter cannot drop it
   out.push({day:3, auto:'mini', mini:['shop','bus'][n % 2], art:'food', label, core:1});   // a little game in every chapter
   if(ending) out.push(Object.assign({}, ending, {day:2 + out.length*2, label, core:1}));
   CONT_MEMO = {id:memoId, pick:S.cPick.join('~'), out};

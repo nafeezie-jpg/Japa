@@ -109,7 +109,7 @@ Read this, then read landed/index.html, before changing the landing game.
 - **Migration.** Older players get lifeN(lf), which maps the month they had reached (two weeks a landing) onto the new road. For example, 15 landings is Month 8, so they carry on at Month 10. On setup, gp starts at n × 2.5.
 - The separate My Life Abroad card is gone from the home screen. Its CHAPTERS and lifeCh1 to lifeCh5 now feed the story. Old nyhl-life saves are left untouched.
 - Japa again and Japada are hidden in story games and stay in practice games.
-- **Testing.** `python3 tests/story.py` lives four whole stories (two new, two migrated) and must print `ISSUES: none`. `tests/full_games.py` still must pass.
+- **Testing.** `python3 tests/story.py` (opens landed/index.html) lives four whole stories (two new, two migrated) and must print `ISSUES: none`. `tests/full_games.py` still must pass.
 - **Fresh content.** The monthly story task should add to lateScenes, goalScenes, depScenes, and contGeneral. Scenes are 4 per chapter, so the pool covers a full life without repeats (about 70 per life today).
 
 ## Wahala Week (renamed from Rent Week, 20 Nov 2026): the city-map game at /week/
