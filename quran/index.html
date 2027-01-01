@@ -654,7 +654,7 @@ function bumpStreak(){
   return true;
 }
 
-/* A day counts when the reader spends time with the Quran in any way: half a minute on one mushaf page (reading or listening), a page turned by the reciter,
+/* A day counts when the reader spends time with the Quran in any way: half a minute on one mushaf page (reading or listening) or in one topic, a page turned by the reciter,
    a finished lesson or review, or a reflection written. Opening the app does not. st.days[day] is true, or the number of lessons finished that day. */
 const lessonsOn=t=>st.days[t]===true?0:st.days[t]||0;
 /* lighting today's lantern with Jamila counts as well (lantern/index.html calls this) */
@@ -662,7 +662,7 @@ window.jamilaLit=quiet=>showedUp(quiet);
 function showedUp(quiet){const t=today();if(st.days[t]||!bumpStreak())return'';st.days[t]=true;const sh=st._newShield;delete st._newShield;save();markRead();drawHome();
   const m=`🔥 ${st.streak} day streak${sh?'. You earned a rest day 🛡':''}`;if(!quiet)toast(m);return m}
 const PAGE_SECS=30;let onPg={k:'',n:0};
-setInterval(()=>{if(document.hidden||L||st.days[today()])return;const sh=$('.sheet'),k=sh?(sh.querySelector('.mg')?'sheet':''):tabNow==='quran'&&window.reading?'p'+st.page:'';
+setInterval(()=>{if(document.hidden||L||st.days[today()])return;const sh=$('.sheet'),k=sh?(sh.querySelector('.mg')?'sheet':sh.querySelector('.tp.one')?'t'+sh.querySelector('h3').textContent:''):tabNow==='quran'&&window.reading?'p'+st.page:'';
   if(!k)return;if(onPg.k!==k)onPg={k,n:0};if(++onPg.n>=PAGE_SECS){onPg.n=0;showedUp()}},1000);
 
 /* ---------- home ---------- */
