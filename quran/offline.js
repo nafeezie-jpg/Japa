@@ -69,7 +69,7 @@ function auList(){const K=Object.keys(AU).filter(k=>AU[k].done||AU[k].got||auNow
   return K.length?`<ul class="list">${K.map(k=>`<li class="s"><span class="nm">${auLine(k)}</span>${auSaved(k)?'':auNow.k===k?`<small>${auPct(k)}%</small>`:`<button class="mini-b" data-aus="${k}">Go on</button>`}<button class="mini-b" data-aud="${k}">Remove</button></li>`).join('')}</ul>`:''}
 function auDraw(){const b=$('#auS');if(b){const n=+b.dataset.n,k=tkey(n);b.innerHTML=auBox(n);const z=b.querySelector('[data-auz]');
     if(z&&!z.textContent)netAudio(recKey(),n).then(d=>sizeOf(d.url)).then(s=>{const y=$('#auS [data-auz]');if(y&&tkey(n)===k&&s)y.textContent=`${auMB(s)}, recited by ${reciter().name}${s>3e7?'. Use Wi-Fi if you can.':''}`}).catch(()=>{const y=$('#auS [data-auz]');if(y)y.textContent='You need internet to save it.'})}
-  const l=$('#auL');if(l)l.innerHTML=auList()}
+  const l=$('#auL');if(l)l.innerHTML=auList();if(window.plAu)plAu()}
 document.addEventListener('click',e=>{const t=e.target,s=t.closest('[data-aus]'),d=t.closest('[data-aud]');
   if(s)saveSurah(s.dataset.aus);else if(d)dropSurah(d.dataset.aud);else if(t.closest('[data-aux]')){auNow.stop=true;t.disabled=true}else if(t.closest('[data-rec]'))setTimeout(auDraw,0)});
 [...new Set(Object.keys(AU).map(k=>k.split(':')[0]))].forEach(r=>{if(RECITERS[r])bismOf(r)});setTimeout(auRenew,8000);
