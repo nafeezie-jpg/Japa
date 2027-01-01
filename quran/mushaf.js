@@ -79,7 +79,7 @@ $('#qbar').onclick=e=>{const[s,a]=(sel||'1:1').split(':').map(Number);
   if(e.target.closest('[data-stop]')){hush();ayahBar();return}
   if(e.target.closest('[data-loop]')){loopAyah(s,a);return}
   if(e.target.closest('[data-one]')){sel=null;ayahBar();paint();oneLesson(s,a).catch(()=>toast('Could not load the lesson. Check your connection.'));return}
-  if(e.target.closest('[data-lis]'))listen(s,a);
+  if(e.target.closest('[data-lis]')){goOn=true;listen(s,a)}
   if(e.target.closest('[data-refl]'))reflectOn(s,a);
   if(e.target.closest('[data-mem]')){$('#qbar .qbb').innerHTML=`<button class="ghost" data-one>Just this ayah</button>${full(s)?'':`<button class="ghost" data-sur>${esc(M(s)[1])} from ayah ${known(s)+1}</button>`}`;return}
   if(e.target.closest('[data-sur]')){st.cur=s;save();drawHome();goTab('mem');toast(`${M(s)[1]} is your next portion.`)}};
@@ -105,7 +105,7 @@ window.plPlay=i=>{const n=plSt()[i];if(!n)return;follow=false;plOn=true;plI=i;li
 const goNext=s=>{if(plOn){const i=plNext();if(i<0)return false;plPlay(i);return true}if(s>113)return false;listen(s+1,1,true);return true};
 const onMushaf=()=>!$('#qpane').hidden&&reading;
 window.quranPlaying=()=>qPlaying;
-window.quranResume=()=>{if(np)rep?loopAyah(np.s,np.a):listen(np.s,np.a,plOn)};
+window.quranResume=()=>{goOn=true;if(np)rep?loopAyah(np.s,np.a):listen(np.s,np.a,plOn)};
 window.mini=()=>{if(window.plDraw)plDraw();const b=$('#np'),on=!!np&&(qPlaying||keep)&&!onMushaf()&&$('#jpane').hidden;b.hidden=!on;document.body.classList.toggle('npon',on);if(!on)return;
   b.querySelector('b').textContent=M(np.s)[1];b.querySelector('small').textContent=`${rep?'Repeating ayah':'Ayah'} ${np.a} · ${reciter().name}${plOn?` · ${plI+1} of ${plSt().length}`:''}`;const g=b.querySelector('[data-np=go]');g.textContent=qPlaying?'⏸':'▶';g.setAttribute('aria-label',qPlaying?'Pause':'Play')};
 $('#np').onclick=e=>{const b=e.target.closest('[data-np]');if(!b||!np)return;const w=b.dataset.np;
@@ -133,7 +133,7 @@ function loopBar(){const b=$('#qbar');b.innerHTML=`<div class="qlo"><span>🔁 <
 /* something else is about to speak (a lesson, a sample, Jamila): pause, and leave the lock screen to it */
 window.hushNow=()=>{const n=np;if(qPlaying){hush(true);if(onMushaf())ayahBar()}np=null;media();np=n};
 function hush(k){if(!qPlaying)return;qPlaying=false;keep=!!k;setTimeout(()=>{if(np&&!qPlaying&&!L&&navigator.mediaSession&&navigator.mediaSession.metadata)media()},0);mini();if(looping){looping=0;$('#qbar').hidden=true}stopList();$('#qPlay').textContent='▶';$('#qPlay').setAttribute('aria-label','Play from here')}
-$('#qPlay').onclick=()=>{if(qPlaying){hush();ayahBar();return}$('#qbar').hidden=true;const A=ayatOn(page),c=sel&&PG[sel]===page?sel.split(':').map(Number):A[0];listen(c[0],c[1],plOn&&c[0]===plSt()[plI])};
+$('#qPlay').onclick=()=>{if(qPlaying){hush();ayahBar();return}$('#qbar').hidden=true;const A=ayatOn(page),c=sel&&PG[sel]===page?sel.split(':').map(Number):A[0];goOn=true;listen(c[0],c[1],plOn&&c[0]===plSt()[plI])};
 
 /* ---------- finding a place ---------- */
 const plain=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9:\u0621-\u064a]/g,'').replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u').replace(/q/g,'k').replace(/h$/,'');/* mulq and mulk, waaqiah and waqia */

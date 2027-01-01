@@ -585,7 +585,12 @@ function bismThen(items,go){
   y.muted=false;y._unlocked=true;begin(y,next,next);
   unlock(x).then(()=>surahAudio(s)).then(d=>{if(tok===listToken&&x._key!==d.url){x._key=d.url;x._srcs=null;x.src=d.url;x.load()}}).catch(()=>{});
 }
+/* Going on after a pause (Nafeezie, 1 Jan 2027: after a pause the ayat came with gaps between them). The player still stands where it stopped, so it only has
+   to play on. Jumping back to the start of the ayah could fail on a phone, and then every ayah came from a file of its own. goOn is set by the caller. */
+let goOn=false;
+const heldIn=it=>{const s=it[0]&&it[0].s,d=tdata[tkey(s)],x=P[act],r=d&&!d.whole&&d.t[it[0].a];return!!r&&x._key===d.url&&!x.ended&&x.readyState>0&&x.currentTime>0.05&&x.currentTime>=r[0]-0.3&&x.currentTime<r[1]+0.3};
 function playList(items,onAyah,onDone,waited,led){
+  const held=goOn&&heldIn(items);goOn=false;if(held)led=true;
   if(!led&&!waited&&needsBism(items))return bismThen(items,()=>playList(items,onAyah,onDone,false,true));
   const s=items[0]&&items[0].s,d=tdata[tkey(s)];
   const ok=d&&items.every((x,i)=>x.s===s&&x.a===items[0].a+i&&d.t[x.a]);
@@ -597,7 +602,7 @@ function playList(items,onAyah,onDone,waited,led){
     clearPlayer();const tok=++listToken,x=P[act];x._key=d.url;x._srcs=null;x._bad=false;x.src=d.url;x.muted=false;onAyah(0);begin(x,()=>{if(tok!==listToken)return;clearPlayer();onDone(true)},()=>{if(tok!==listToken)return;clearPlayer();onDone(false)});return}
   if(!ok){audioMode='ayah';showMode();if(s)surahAudio(s).catch(()=>{});return playListAyat(items,onAyah,onDone)}
   audioMode='continuous';audioWhy='';showMode();clearPlayer();const tok=++listToken,x=P[act];
-  const from=d.t[items[0].a][0],to=d.t[items[items.length-1].a][1]+0.25;let cur=-1,done=false,last=Date.now(),lastT=-1,top=0,landed=false,tries=0,next=0;
+  const from=d.t[items[0].a][0],to=d.t[items[items.length-1].a][1]+0.25;let cur=-1,done=false,last=Date.now(),lastT=-1,top=0,landed=held,tries=0,next=0;
   /* keep: the recording itself is fine, only the jump failed on this phone, so use it again next time */
   const finish=(good,keep)=>{if(done||tok!==listToken)return;done=true;clearInterval(watch);x.onended=x.onerror=null;x.muted=false;try{x.pause()}catch(e){}
     if(good)onDone(true);else{if(!keep)tdata[tkey(s)]=null;audioMode='ayah';audioWhy=audioWhy||'the recording could not play';showMode();playListAyat(items,onAyah,onDone)}};
@@ -606,12 +611,13 @@ function playList(items,onAyah,onDone,waited,led){
      the ayat asked for (landed), it stays silent and "ended" is not believed. After a few tries the same ayat play from their own files instead.
      (Nafeezie, 29 Dec 2026: Al-Qiyaama 27 was tapped and Al-Insaan began.) */
   const inside=t=>t>=from-0.3&&t<to,land=()=>{landed=true;x.muted=false};
-  const again=()=>{if(!live())return;if(++tries>4){audioWhy='the jump to this ayah failed';finish(false,true);return}next=Date.now()+900;seek();x.play().catch(()=>{})};
+  const again=()=>{if(!live())return;if(++tries>5){audioWhy='the jump to this ayah failed';finish(false,true);return}next=Date.now()+900;
+    if(tries===3){/* load it afresh, as on the very first play */x.src=d.url;x.addEventListener('loadedmetadata',seek,{once:true})}else seek();x.play().catch(()=>{})};
   x.onerror=()=>{audioWhy='the recording could not load';finish(false)};
   x.onended=()=>{if(!live())return;if(landed&&(cur===items.length-1||top>=to-2))finish(true);else if(landed){audioWhy='the recording stopped early';finish(false,true)}else again()};
-  x.muted=from>0.05||(x._key===d.url&&x.currentTime>0.05);
+  x.muted=!held&&(from>0.05||(x._key===d.url&&x.currentTime>0.05));
   const onSeek=()=>{if(!live()||landed){x.removeEventListener('seeked',onSeek);return}if(inside(x.currentTime)){x.removeEventListener('seeked',onSeek);land()}};x.addEventListener('seeked',onSeek);
-  if(x._key!==d.url){x._key=d.url;x._srcs=null;x.src=d.url;x.addEventListener('loadedmetadata',seek,{once:true})}else seek();
+  if(x._key!==d.url){x._key=d.url;x._srcs=null;x.src=d.url;x.addEventListener('loadedmetadata',seek,{once:true})}else if(!held)seek();
   applySpeed();x.play().catch(err=>{if(err&&err.name==='NotAllowedError')finish(false)});
   clearInterval(watch);watch=setInterval(()=>{if(tok!==listToken||done)return clearInterval(watch);const t=x.currentTime;
     if(t!==lastT){lastT=t;last=Date.now()}else if(Date.now()-last>15000){audioWhy='the recording stalled';return finish(false)}
