@@ -174,8 +174,8 @@ window.drawHub=()=>{if($('#hpane').hidden)return;const ro=remOn();$('#hBell').cl
   $('#hmN').textContent=c?M(c)[1]+(k?`, from ayah ${k+1}`:''):'';$('#hmB').textContent=k?'Continue':'Begin';$('[data-h=begin]').disabled=!c;
   const j=!!jamKey(),jb=$('[data-h=jamila]');jb.hidden=!j&&!palmLit();$('#hjN').textContent=j?'Jamila':'My palm'};
 $('#hpane').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=b.dataset.h;if(h==='rem'){remindSheet();return}if(h==='remx'){setRem({...rem(),hide:1});drawHub();toast('You can set it any time with the bell.');return}if(window.track)track('home-'+h);
-  if(/cont|listen/.test(h)&&!PAGES){toast('One moment, the Quran is loading.');return}
-  ({cont:()=>openAt(page),tajweed:tajweedSheet,topics:()=>topicsSheet(),surahs:()=>{browse('surah');goTab('quran');$('#qlist').scrollTop=0},listen:()=>listenSheet(),
+  if(/cont|listen|plist/.test(h)&&!PAGES){toast('One moment, the Quran is loading.');return}
+  ({cont:()=>openAt(page),tajweed:tajweedSheet,topics:()=>topicsSheet(),surahs:()=>{browse('surah');goTab('quran');$('#qlist').scrollTop=0},listen:()=>{openAt(page);if(qPlaying)hush();$('#qPlay').click()},plist:()=>listenSheet(),
     mem:()=>goTab('mem'),begin:()=>$('#mGo').click(),review:()=>{memOpen=true;drawHome();goTab('mem');$('#tMem').scrollIntoView({block:'start'})},mine:surahSheet,
     refl:()=>$('#myRef').click(),jamila:()=>goTab('jamila'),set:settingsSheet})[h]()};
 drawHub();
